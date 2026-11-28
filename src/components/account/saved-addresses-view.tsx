@@ -82,8 +82,6 @@ export function SavedAddressesView({ embeddedInAccount = false }: SavedAddresses
   const [stateVal, setStateVal] = useState('');
   const [addressType, setAddressType] = useState<AddressType>('Home');
   const [isDefault, setIsDefault] = useState(false);
-  const [deliveryHours, setDeliveryHours] = useState('Open all days • 9:00 AM – 8:00 PM');
-  const [doorstepInstructions, setDoorstepInstructions] = useState('Leave with security desk if unavailable; call before delivery');
 
   // Form Validation Errors
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
@@ -148,11 +146,11 @@ export function SavedAddressesView({ embeddedInAccount = false }: SavedAddresses
         }
         showToast(`Detected location: ${detectedCity}, ${detectedState}`, 'success');
       } else {
-        showToast(`PIN ${clean} verified for Pan-India express delivery`, 'info');
+        showToast("We couldn't find this PIN code. Check it, or enter the city and state yourself.", 'info');
       }
     } catch (e) {
       console.warn('[Pincode Lookup Error]:', e);
-      showToast(`PIN ${clean} verified for Pan-India delivery`, 'info');
+      showToast("Couldn't look up the PIN code. Enter the city and state yourself.", 'info');
     } finally {
       setIsDetectingPin(false);
     }
@@ -171,8 +169,6 @@ export function SavedAddressesView({ embeddedInAccount = false }: SavedAddresses
     setStateVal('');
     setAddressType('Home');
     setIsDefault(addresses.length === 0);
-    setDeliveryHours('Open all days • 9:00 AM – 8:00 PM');
-    setDoorstepInstructions('Leave with security desk if unavailable; call before delivery');
     setFormErrors({});
     setIsDrawerOpen(true);
   };
@@ -190,8 +186,6 @@ export function SavedAddressesView({ embeddedInAccount = false }: SavedAddresses
     setStateVal(addr.state);
     setAddressType(addr.type);
     setIsDefault(addr.isDefault);
-    setDeliveryHours(addr.deliveryHours || 'Open all days • 9:00 AM – 8:00 PM');
-    setDoorstepInstructions(addr.doorstepInstructions || '');
     setFormErrors({});
     setIsDrawerOpen(true);
   };
@@ -202,23 +196,23 @@ export function SavedAddressesView({ embeddedInAccount = false }: SavedAddresses
     const errors: Record<string, string> = {};
 
     if (!pincode.trim() || !/^\d{6}$/.test(pincode.trim())) {
-      errors.pincode = 'Please enter a valid 6-digit Indian PIN code';
+      errors.pincode = 'Enter a 6-digit PIN code.';
     }
     if (!name.trim()) {
-      errors.name = 'Recipient name is required';
+      errors.name = 'Enter the name of the person receiving it.';
     }
     const cleanPhone = phone.trim().replace(/\D/g, '');
     if (!cleanPhone || cleanPhone.length !== 10) {
-      errors.phone = 'Please enter a valid 10-digit mobile number';
+      errors.phone = 'Enter a 10-digit mobile number.';
     }
     if (!flat.trim()) {
-      errors.flat = 'Flat / House No. / Building is required';
+      errors.flat = 'Enter the flat, house number or building.';
     }
     if (!area.trim()) {
-      errors.area = 'Area / Colony / Street is required';
+      errors.area = 'Enter the area, street or village.';
     }
     if (!city.trim()) {
-      errors.city = 'Town / City is required';
+      errors.city = 'Enter the town or city.';
     }
 
     if (Object.keys(errors).length > 0) {
@@ -241,10 +235,8 @@ export function SavedAddressesView({ embeddedInAccount = false }: SavedAddresses
         state: stateVal,
         type: addressType,
         isDefault,
-        deliveryHours,
-        doorstepInstructions,
       });
-      showToast(`Address updated successfully!`, 'success');
+      showToast('Address saved.', 'success');
     } else {
       // Add new
       addAddress({
@@ -258,11 +250,8 @@ export function SavedAddressesView({ embeddedInAccount = false }: SavedAddresses
         state: stateVal,
         type: addressType,
         isDefault,
-        isVerified: true,
-        deliveryHours,
-        doorstepInstructions,
       });
-      showToast(`New address added to your account!`, 'success');
+      showToast('Address added.', 'success');
     }
 
     setIsDrawerOpen(false);
@@ -271,7 +260,7 @@ export function SavedAddressesView({ embeddedInAccount = false }: SavedAddresses
   // Handle Set Default
   const handleSetDefault = (id: string, name: string) => {
     setDefaultAddress(id);
-    showToast(`Default address set to ${name}!`, 'success');
+    showToast(`${name}'s address is now your default.`, 'success');
   };
 
   // Handle Confirm Delete
@@ -282,323 +271,174 @@ export function SavedAddressesView({ embeddedInAccount = false }: SavedAddresses
     setAddressToDelete(null);
   };
 
+  // Esc closes the open form or confirmation.
+  useEffect(() => {
+    if (!isDrawerOpen && !addressToDelete) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setIsDrawerOpen(false);
+      setAddressToDelete(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isDrawerOpen, addressToDelete]);
+
   // Prevent SSR hydration mismatch
   if (!mounted) {
     return (
       <div className="w-full min-h-[400px] flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <CometSpinner className="h-12 w-12" />
-          <p className="text-xs text-[#565959] font-medium">Loading saved delivery addresses...</p>
+          <p className="text-sm text-[#565959]">Loading your addresses…</p>
         </div>
       </div>
     );
   }
 
+  const input = (err?: string) =>
+    `w-full rounded-lg border bg-white px-3 py-2 text-sm text-[#0F1111] focus:outline-none focus:ring-1 ${
+      err ? 'border-rose-500 focus:ring-rose-500' : 'border-[#D5D9D9] focus:border-[#007185] focus:ring-[#007185]'
+    }`;
+  const fieldError = (key: string) =>
+    formErrors[key] ? (
+      <p id={`addr-${key}-error`} className="mt-1 text-xs text-[#B12704]">
+        {formErrors[key]}
+      </p>
+    ) : null;
+
   return (
-    <div className="w-full flex flex-col gap-8 pb-12 antialiased text-[#0F1111]">
-      {/* Toast Alert */}
-      {toast.show && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#0F1111] text-white px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-xs font-semibold animate-in fade-in slide-in-from-bottom-3 duration-200">
-          <Sparkles className="h-4 w-4 text-[#FF9900]" />
-          <span>{toast.message}</span>
-          <button
-            onClick={() => setToast({ show: false, message: '' })}
-            className="text-white/60 hover:text-white ml-2"
-          >
-            <X className="h-4 w-4" />
-          </button>
+    <div className="flex w-full flex-col gap-5 text-[#0F1111]">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">Addresses</h1>
+          <p className="mt-1 text-sm text-[#565959]">Where your orders are delivered. The default one is chosen at checkout.</p>
         </div>
-      )}
+        <button
+          type="button"
+          onClick={handleOpenAdd}
+          className="inline-flex items-center gap-1.5 self-start rounded-full border border-[#FCD200] bg-[#FFD814] px-4 py-2 text-sm font-semibold hover:bg-[#F7CA00] sm:self-auto"
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          Add an address
+        </button>
+      </div>
 
-      {/* Top Header & Breadcrumb */}
-      <header className="flex flex-col gap-4">
-        {!embeddedInAccount && (
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-label text-[#565959] tracking-wide">
-            <Link href="/" className="hover:text-[#007185] transition-colors">
-              Home
-            </Link>
-            <span className="text-[#c4c5d5] select-none">/</span>
-            <Link href="/account" className="hover:text-[#007185] transition-colors">
-              My Account
-            </Link>
-            <span className="text-[#c4c5d5] select-none">/</span>
-            <span className="text-[#007185] font-semibold">Saved Addresses</span>
-          </nav>
-        )}
-
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-headline font-extrabold tracking-tight text-[#0F1111]">
-                Saved Addresses
-              </h1>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-label font-bold bg-[#FFE4B5] text-[#0F1111]">
-                {addresses.length} Active
-              </span>
-            </div>
-            <p className="text-sm text-[#444653] font-body max-w-2xl leading-relaxed">
-              Manage your delivery locations, default addresses, and doorstep instructions for streamlined, touch-free express dispatch.
-            </p>
-          </div>
-
-          {/* Primary Action Trigger */}
-          <button
-            type="button"
-            onClick={handleOpenAdd}
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#004B57] hover:bg-[#007185] text-white font-label font-semibold text-sm shadow-md active:scale-[0.98] transition-all self-start md:self-auto cursor-pointer"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Add New Address</span>
-          </button>
-        </div>
-      </header>
-
-      {/* Address Cards Grid */}
       {addresses.length === 0 ? (
-        /* Empty State */
-        <div className="rounded-2xl border-2 border-dashed border-[#c4c5d5] bg-white p-12 text-center flex flex-col items-center justify-center gap-4">
-          <div className="w-16 h-16 rounded-full bg-[#F7F8F8] text-[#007185] flex items-center justify-center shadow-inner">
-            <MapPin className="h-8 w-8 text-[#007185]" />
-          </div>
-          <div className="space-y-1 max-w-md">
-            <h3 className="font-headline font-bold text-lg text-[#0F1111]">
-              No Saved Addresses Found
-            </h3>
-            <p className="text-xs text-[#565959] leading-relaxed">
-              You haven't saved any delivery destinations yet. Add your home, workplace, or atelier address for rapid one-click checkout.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={handleOpenAdd}
-            className="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#007185] text-white text-xs font-bold shadow-sm hover:bg-[#004B57] transition-all"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Add Your First Address</span>
-          </button>
+        <div className="space-y-3 rounded-xl border border-dashed border-[#D5D9D9] bg-white p-10 text-center">
+          <MapPin className="mx-auto h-8 w-8 text-[#8A8F8F]" aria-hidden="true" />
+          <h2 className="text-base font-semibold">No addresses yet</h2>
+          <p className="mx-auto max-w-sm text-sm text-[#565959]">Add one now and checkout will fill it in for you.</p>
         </div>
       ) : (
-        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {addresses.map((addr) => {
-            const isHome = addr.type === 'Home';
-            const isWork = addr.type === 'Work';
-
-            return (
-              <article
-                key={addr.id}
-                className={`flex flex-col justify-between bg-white rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group border ${
-                  addr.isDefault ? 'border-[#007185] ring-1 ring-[#007185]/20' : 'border-[#D5D9D9]'
-                }`}
-              >
-                {/* Accent Top Bar for Primary Default */}
-                {addr.isDefault && (
-                  <div className="absolute top-0 left-0 right-0 h-1.5 bg-[#004B57]" />
-                )}
-
-                <div className="flex flex-col gap-4">
-                  {/* Badges & Status */}
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      {addr.isDefault && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-label font-bold bg-[#dde1ff] text-[#001453]">
-                          <CheckCircle2 className="h-3.5 w-3.5 fill-[#001453] text-[#dde1ff]" />
-                          DEFAULT ADDRESS
-                        </span>
-                      )}
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-label font-semibold bg-[#D5D9D9] text-[#0F1111]">
-                        {isHome ? (
-                          <Home className="h-3.5 w-3.5 text-[#007185]" />
-                        ) : isWork ? (
-                          <Briefcase className="h-3.5 w-3.5 text-[#904d00]" />
-                        ) : (
-                          <Users className="h-3.5 w-3.5 text-[#444653]" />
-                        )}
-                        {addr.type.toUpperCase()}
-                      </span>
-                    </div>
-
-                    {/* Star bookmark indicator for default / Set as default CTA for others */}
-                    {addr.isDefault ? (
-                      <span className="text-[#FF9900]" title="Default Starred">
-                        <Star className="h-5 w-5 fill-[#FF9900]" />
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => handleSetDefault(addr.id, addr.name)}
-                        className="text-xs font-label font-semibold text-[#007185] hover:text-[#004B57] underline decoration-[#007185]/40 underline-offset-4 transition-colors"
-                      >
-                        Set as Default
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Recipient Name & Contact Pill */}
-                  <div className="flex flex-col gap-1.5">
-                    <div className="flex items-baseline justify-between">
-                      <h3 className="text-lg font-headline font-bold text-[#0F1111]">
-                        {addr.name}
-                      </h3>
-                      {addr.isVerified ? (
-                        <span className="text-xs font-label font-medium px-2 py-0.5 rounded bg-[#e2e7ff] text-[#444653] flex items-center gap-1">
-                          <Check className="h-3 w-3 text-[#007185] stroke-[3]" /> Verified
-                        </span>
-                      ) : addr.relationTag ? (
-                        <span className="text-xs font-label text-[#904d00] font-semibold">
-                          {addr.relationTag}
-                        </span>
-                      ) : null}
-                    </div>
-                    <p className="text-sm font-label font-medium text-[#0F1111] tracking-wide flex items-center gap-1.5">
-                      <Phone className="h-3.5 w-3.5 text-[#565959]" />
-                      +91 {addr.phone}
-                    </p>
-                  </div>
-
-                  {/* Postal Detail Block */}
-                  <div className="text-sm font-body text-[#444653] space-y-1 leading-relaxed">
-                    <p className="text-[#0F1111] font-medium">{addr.flat}</p>
-                    <p>{addr.area}</p>
-                    <p className="font-semibold text-[#0F1111]">
-                      {addr.city}, {addr.state} — {addr.pincode}
-                    </p>
-                    {addr.landmark && (
-                      <div className="pt-1 flex items-start gap-1.5 text-xs text-[#444653]/90">
-                        <MapPin className="h-3.5 w-3.5 text-[#FF9900] shrink-0 mt-0.5" />
-                        <span>{addr.landmark}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Doorstep Delivery Specifics */}
-                  <div className="flex flex-col gap-2 pt-2">
-                    {addr.deliveryHours && (
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F7F8F8] text-xs font-label text-[#0F1111] border border-[#D5D9D9]">
-                        <Clock className="h-3.5 w-3.5 text-[#007185] shrink-0" />
-                        <span>{addr.deliveryHours}</span>
-                      </div>
-                    )}
-                    {addr.doorstepInstructions && (
-                      <div className="p-2.5 rounded-lg bg-[#D5D9D9] text-xs font-body text-[#444653] flex items-start gap-2 border border-[#dae2fd]">
-                        <Info className="h-3.5 w-3.5 text-[#565959] shrink-0 mt-0.5" />
-                        <span className="leading-snug">{addr.doorstepInstructions}</span>
-                      </div>
-                    )}
-                  </div>
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" role="list">
+          {addresses.map((addr) => (
+            <li
+              key={addr.id}
+              className={`flex flex-col justify-between rounded-xl border bg-white p-5 ${addr.isDefault ? 'border-[#007185] ring-1 ring-[#007185]' : 'border-[#D5D9D9]'}`}
+            >
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#F0F2F2] px-2.5 py-0.5 text-xs font-medium">
+                    {addr.type === 'Home' ? <Home className="h-3.5 w-3.5" aria-hidden="true" /> : addr.type === 'Work' ? <Briefcase className="h-3.5 w-3.5" aria-hidden="true" /> : <MapPin className="h-3.5 w-3.5" aria-hidden="true" />}
+                    {addr.type}
+                  </span>
+                  {addr.isDefault && <span className="rounded-full bg-[#007185]/10 px-2.5 py-0.5 text-xs font-semibold text-[#005B6B]">Default</span>}
                 </div>
-
-                {/* Footer Actions */}
-                <div className="pt-6 mt-4 flex items-center justify-between border-t border-[#D5D9D9]">
-                  {addr.isDefault ? (
-                    <div className="flex items-center gap-1.5 text-xs font-label font-semibold text-[#007185]">
-                      <Check className="h-4 w-4 stroke-[3]" />
-                      <span>Primary Delivery Location</span>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleSetDefault(addr.id, addr.name)}
-                      className="text-xs font-label font-semibold text-[#444653] hover:text-[#007185] transition-colors flex items-center gap-1"
-                    >
-                      <div className="w-4 h-4 rounded-full border-2 border-[#565959] flex items-center justify-center" />
-                      <span>Set as Default</span>
-                    </button>
+                <p className="font-semibold">{addr.name}</p>
+                <p className="text-sm leading-relaxed text-[#565959]">
+                  {addr.flat}
+                  <br />
+                  {addr.area}
+                  {addr.landmark && (
+                    <>
+                      <br />
+                      Near {addr.landmark}
+                    </>
                   )}
-
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => handleOpenEdit(addr)}
-                      className="p-2 rounded-lg text-[#444653] hover:text-[#007185] hover:bg-[#F7F8F8] transition-colors"
-                      title="Edit Address"
-                    >
-                      <Edit2 className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setAddressToDelete(addr)}
-                      disabled={addr.isDefault && addresses.length > 1}
-                      className={`p-2 rounded-lg transition-colors ${
-                        addr.isDefault && addresses.length > 1
-                          ? 'text-[#c4c5d5] cursor-not-allowed'
-                          : 'text-[#565959] hover:text-rose-600 hover:bg-rose-50'
-                      }`}
-                      title={
-                        addr.isDefault && addresses.length > 1
-                          ? 'Cannot delete default address directly. Set another as default first.'
-                          : 'Delete Address'
-                      }
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-
-          {/* Add New Address Outline Card (matches Stitch 4th card) */}
-          <article
-            onClick={handleOpenAdd}
-            className="flex flex-col items-center justify-center p-8 rounded-2xl bg-[#F7F8F8]/70 hover:bg-[#D5D9D9] border-2 border-dashed border-[#c4c5d5] hover:border-[#007185] transition-all cursor-pointer min-h-[340px] group text-center shadow-xs"
-          >
-            <div className="w-14 h-14 rounded-full bg-[#dde1ff] flex items-center justify-center text-[#007185] group-hover:scale-110 transition-transform mb-4 shadow-sm">
-              <MapPin className="h-7 w-7 text-[#007185]" />
-            </div>
-            <h3 className="text-base font-headline font-bold text-[#0F1111] mb-2">
-              Add a New Delivery Address
-            </h3>
-            <p className="text-xs font-body text-[#444653] max-w-xs leading-relaxed mb-5">
-              Add a home, corporate campus, or vacation retreat with instant PIN code validation & doorstep instructions.
-            </p>
-            <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#dae2fd] text-[#007185] font-label font-bold text-xs group-hover:bg-[#007185] group-hover:text-white transition-colors shadow-sm">
-              <Plus className="h-3.5 w-3.5" />
-              <span>New Address</span>
-            </span>
-          </article>
-        </section>
+                  <br />
+                  {addr.city}, {addr.state} <span className="tabular-nums">{addr.pincode}</span>
+                </p>
+                <p className="flex items-center gap-1.5 text-sm">
+                  <Phone className="h-3.5 w-3.5 text-[#565959]" aria-hidden="true" />
+                  <span className="tabular-nums">+91 {addr.phone}</span>
+                </p>
+              </div>
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#EAEDED] pt-3 text-sm">
+                <button type="button" onClick={() => handleOpenEdit(addr)} className="font-medium text-[#007185] hover:underline">
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAddressToDelete(addr)}
+                  disabled={addr.isDefault && addresses.length > 1}
+                  title={addr.isDefault && addresses.length > 1 ? 'Make another address the default first' : undefined}
+                  className="font-medium text-[#007185] hover:underline disabled:cursor-not-allowed disabled:text-[#8A8F8F] disabled:no-underline"
+                >
+                  Remove
+                </button>
+                {!addr.isDefault && (
+                  <button type="button" onClick={() => handleSetDefault(addr.id, addr.name)} className="font-medium text-[#007185] hover:underline">
+                    Make default
+                  </button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
 
-      {/* ========================================================= */}
-      {/* ADD / EDIT ADDRESS SLIDE-OVER DRAWER MODAL */}
-      {/* ========================================================= */}
+      {/* Add / edit */}
       {isDrawerOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex justify-end animate-in fade-in duration-200">
-          <div className="w-full max-w-xl h-full bg-white shadow-2xl flex flex-col justify-between overflow-y-auto animate-in slide-in-from-right duration-300 border-l border-[#D5D9D9]">
-            {/* Drawer Header */}
-            <div className="px-6 py-5 bg-[#F7F8F8] border-b border-[#D5D9D9] flex items-center justify-between sticky top-0 z-20">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#dde1ff] flex items-center justify-center text-[#007185]">
-                  <MapPin className="h-5 w-5 text-[#007185]" />
-                </div>
-                <div>
-                  <h2 className="font-headline font-bold text-lg text-[#0F1111]">
-                    {editingAddressId ? 'Edit Address' : 'Add New Address'}
-                  </h2>
-                  <p className="text-xs font-body text-[#444653]">
-                    Enter verified delivery location details
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsDrawerOpen(false)}
-                className="p-2 rounded-lg text-[#444653] hover:text-[#0F1111] hover:bg-[#D5D9D9] transition-colors"
-              >
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/50" onClick={() => setIsDrawerOpen(false)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="address-form-title"
+            onClick={(e) => e.stopPropagation()}
+            className="flex h-full w-full max-w-lg flex-col overflow-y-auto bg-white shadow-xl"
+          >
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#EAEDED] bg-white px-5 py-4">
+              <h2 id="address-form-title" className="text-lg font-semibold">
+                {editingAddressId ? 'Edit address' : 'Add an address'}
+              </h2>
+              <button type="button" onClick={() => setIsDrawerOpen(false)} className="rounded-lg p-1 text-[#565959] hover:bg-[#F7F8F8]" aria-label="Close">
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            {/* Drawer Form Body */}
-            <form onSubmit={handleSaveForm} className="p-6 flex flex-col gap-5 flex-1">
-              {/* Postal PIN Code with auto-detect */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-label font-bold uppercase tracking-wider text-[#444653]">
-                  Postal PIN Code *
-                </label>
+            <form onSubmit={handleSaveForm} className="flex flex-1 flex-col gap-4 p-5" noValidate>
+              <div>
+                <label htmlFor="addr-name" className="mb-1 block text-sm font-semibold">Full name</label>
+                <input id="addr-name" type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={input(formErrors.name)} aria-invalid={Boolean(formErrors.name)} aria-describedby={formErrors.name ? 'addr-name-error' : undefined} />
+                {fieldError('name')}
+              </div>
+              <div>
+                <label htmlFor="addr-phone" className="mb-1 block text-sm font-semibold">Mobile number</label>
+                <div className="flex">
+                  <span className="inline-flex items-center rounded-l-lg border border-r-0 border-[#D5D9D9] bg-[#F7F8F8] px-3 text-sm text-[#565959]">+91</span>
+                  <input
+                    id="addr-phone"
+                    type="tel"
+                    inputMode="numeric"
+                    autoComplete="tel-national"
+                    maxLength={10}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
+                    className={`${input(formErrors.phone)} rounded-l-none tabular-nums`}
+                    aria-invalid={Boolean(formErrors.phone)}
+                    aria-describedby={formErrors.phone ? 'addr-phone-error' : 'addr-phone-hint'}
+                  />
+                </div>
+                {formErrors.phone ? fieldError('phone') : <p id="addr-phone-hint" className="mt-1 text-xs text-[#565959]">The courier may call this number.</p>}
+              </div>
+              <div>
+                <label htmlFor="addr-pin" className="mb-1 block text-sm font-semibold">PIN code</label>
                 <div className="flex gap-2">
                   <input
+                    id="addr-pin"
                     type="text"
+                    inputMode="numeric"
+                    autoComplete="postal-code"
                     maxLength={6}
                     value={pincode}
                     onChange={(e) => {
@@ -606,145 +446,40 @@ export function SavedAddressesView({ embeddedInAccount = false }: SavedAddresses
                       setPincode(val);
                       if (val.length === 6) handleAutoDetectPincode(val);
                     }}
-                    placeholder="e.g. 560001"
-                    className={`flex-1 h-11 px-3.5 rounded-xl bg-[#F7F8F8] text-sm font-label text-[#0F1111] focus:outline-none focus:bg-white border transition-all ${
-                      formErrors.pincode ? 'border-rose-500' : 'border-[#D5D9D9] focus:border-[#007185]'
-                    }`}
+                    className={`${input(formErrors.pincode)} tabular-nums`}
+                    aria-invalid={Boolean(formErrors.pincode)}
+                    aria-describedby={formErrors.pincode ? 'addr-pincode-error' : 'addr-pin-hint'}
                   />
-                  <button
-                    type="button"
-                    disabled={isDetectingPin}
-                    onClick={() => handleAutoDetectPincode(pincode)}
-                    className="px-4 h-11 rounded-xl bg-[#dae2fd] text-[#007185] font-label font-bold text-xs hover:bg-[#b8c4ff] transition-colors shrink-0 disabled:opacity-60"
-                  >
-                    {isDetectingPin ? 'Detecting...' : 'Auto-detect'}
-                  </button>
+                  {isDetectingPin && <CometSpinner className="mt-2.5 h-4 w-4" label="Looking up the PIN code" />}
                 </div>
-                {formErrors.pincode ? (
-                  <span className="text-[11px] text-rose-600 font-medium">{formErrors.pincode}</span>
-                ) : null}
+                {formErrors.pincode ? fieldError('pincode') : <p id="addr-pin-hint" className="mt-1 text-xs text-[#565959]">We fill in the city and state from it.</p>}
               </div>
-
-              {/* Name & Mobile Number */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-label font-bold uppercase tracking-wider text-[#444653]">
-                    Recipient Full Name *
-                  </label>
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Arya Sharma"
-                    className={`h-11 px-3.5 rounded-xl bg-[#F7F8F8] text-sm font-label text-[#0F1111] focus:outline-none focus:bg-white border transition-all ${
-                      formErrors.name ? 'border-rose-500' : 'border-[#D5D9D9] focus:border-[#007185]'
-                    }`}
-                  />
-                  {formErrors.name && (
-                    <span className="text-[11px] text-rose-600 font-medium">{formErrors.name}</span>
-                  )}
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-label font-bold uppercase tracking-wider text-[#444653]">
-                    10-Digit Mobile Number *
-                  </label>
-                  <div className="relative flex items-center">
-                    <span className="absolute left-3.5 text-xs font-bold text-[#444653]">
-                      +91
-                    </span>
-                    <input
-                      type="tel"
-                      maxLength={10}
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                      placeholder="98765 00000"
-                      className={`w-full h-11 pl-12 pr-3.5 rounded-xl bg-[#F7F8F8] text-sm font-label text-[#0F1111] focus:outline-none focus:bg-white border transition-all ${
-                        formErrors.phone ? 'border-rose-500' : 'border-[#D5D9D9] focus:border-[#007185]'
-                      }`}
-                    />
-                  </div>
-                  {formErrors.phone && (
-                    <span className="text-[11px] text-rose-600 font-medium">{formErrors.phone}</span>
-                  )}
-                </div>
+              <div>
+                <label htmlFor="addr-flat" className="mb-1 block text-sm font-semibold">Flat, house no., building</label>
+                <input id="addr-flat" type="text" autoComplete="address-line1" value={flat} onChange={(e) => setFlat(e.target.value)} className={input(formErrors.flat)} aria-invalid={Boolean(formErrors.flat)} />
+                {fieldError('flat')}
               </div>
-
-              {/* Flat, House No., Building */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-label font-bold uppercase tracking-wider text-[#444653]">
-                  Flat, House No., Building, Company *
+              <div>
+                <label htmlFor="addr-area" className="mb-1 block text-sm font-semibold">Area, street, village</label>
+                <input id="addr-area" type="text" autoComplete="address-line2" value={area} onChange={(e) => setArea(e.target.value)} className={input(formErrors.area)} aria-invalid={Boolean(formErrors.area)} />
+                {fieldError('area')}
+              </div>
+              <div>
+                <label htmlFor="addr-landmark" className="mb-1 block text-sm font-semibold">
+                  Landmark <span className="font-normal text-[#565959]">(optional)</span>
                 </label>
-                <input
-                  type="text"
-                  value={flat}
-                  onChange={(e) => setFlat(e.target.value)}
-                  placeholder="e.g. Suite 402, Tower B, Palm Residences"
-                  className={`h-11 px-3.5 rounded-xl bg-[#F7F8F8] text-sm font-label text-[#0F1111] focus:outline-none focus:bg-white border transition-all ${
-                    formErrors.flat ? 'border-rose-500' : 'border-[#D5D9D9] focus:border-[#007185]'
-                  }`}
-                />
-                {formErrors.flat && (
-                  <span className="text-[11px] text-rose-600 font-medium">{formErrors.flat}</span>
-                )}
+                <input id="addr-landmark" type="text" value={landmark} onChange={(e) => setLandmark(e.target.value)} placeholder="For example: near the post office" className={input()} />
               </div>
-
-              {/* Area, Colony, Street */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-label font-bold uppercase tracking-wider text-[#444653]">
-                  Area, Colony, Street, Sector *
-                </label>
-                <input
-                  type="text"
-                  value={area}
-                  onChange={(e) => setArea(e.target.value)}
-                  placeholder="e.g. 100 Feet Road, Indiranagar"
-                  className={`h-11 px-3.5 rounded-xl bg-[#F7F8F8] text-sm font-label text-[#0F1111] focus:outline-none focus:bg-white border transition-all ${
-                    formErrors.area ? 'border-rose-500' : 'border-[#D5D9D9] focus:border-[#007185]'
-                  }`}
-                />
-                {formErrors.area && (
-                  <span className="text-[11px] text-rose-600 font-medium">{formErrors.area}</span>
-                )}
-              </div>
-
-              {/* Landmark */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-label font-bold uppercase tracking-wider text-[#444653]">
-                  Landmark (Optional)
-                </label>
-                <input
-                  type="text"
-                  value={landmark}
-                  onChange={(e) => setLandmark(e.target.value)}
-                  placeholder="e.g. Opposite Metro Pillar 128"
-                  className="h-11 px-3.5 rounded-xl bg-[#F7F8F8] text-sm font-label text-[#0F1111] focus:outline-none focus:bg-white border border-[#D5D9D9] focus:border-[#007185] transition-all"
-                />
-              </div>
-
-              {/* City & State */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-label font-bold uppercase tracking-wider text-[#444653]">
-                    Town / City *
-                  </label>
-                  <input
-                    type="text"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    className="h-11 px-3.5 rounded-xl bg-[#F7F8F8] text-sm font-label text-[#0F1111] focus:outline-none focus:bg-white border border-[#D5D9D9] focus:border-[#007185] transition-all"
-                  />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="addr-city" className="mb-1 block text-sm font-semibold">Town or city</label>
+                  <input id="addr-city" type="text" autoComplete="address-level2" value={city} onChange={(e) => setCity(e.target.value)} className={input(formErrors.city)} aria-invalid={Boolean(formErrors.city)} />
+                  {fieldError('city')}
                 </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-label font-bold uppercase tracking-wider text-[#444653]">
-                    State *
-                  </label>
-                  <select
-                    value={stateVal}
-                    onChange={(e) => setStateVal(e.target.value)}
-                    className="h-11 px-3 rounded-xl bg-[#F7F8F8] text-sm font-label text-[#0F1111] focus:outline-none focus:bg-white border border-[#D5D9D9] focus:border-[#007185] transition-all"
-                  >
+                <div>
+                  <label htmlFor="addr-state" className="mb-1 block text-sm font-semibold">State</label>
+                  <select id="addr-state" value={stateVal} onChange={(e) => setStateVal(e.target.value)} className={input()}>
+                    <option value="">Choose</option>
                     {INDIAN_STATES.map((st) => (
                       <option key={st} value={st}>
                         {st}
@@ -753,93 +488,33 @@ export function SavedAddressesView({ embeddedInAccount = false }: SavedAddresses
                   </select>
                 </div>
               </div>
-
-              {/* Address Category Cards */}
-              <div className="flex flex-col gap-2 pt-1">
-                <label className="text-xs font-label font-bold uppercase tracking-wider text-[#444653]">
-                  Address Category
-                </label>
-                <div className="grid grid-cols-3 gap-2.5">
-                  {(['Home', 'Work', 'Other'] as AddressType[]).map((type) => {
-                    const isSelected = addressType === type;
-                    return (
-                      <button
-                        key={type}
-                        type="button"
-                        onClick={() => {
-                          setAddressType(type);
-                          if (type === 'Home') {
-                            setDeliveryHours('Open all days • 9:00 AM – 8:00 PM');
-                          } else if (type === 'Work') {
-                            setDeliveryHours('Weekdays Only (Mon–Fri) • 9:30 AM – 6:00 PM');
-                          } else {
-                            setDeliveryHours('Deliver anytime • Call upon arrival');
-                          }
-                        }}
-                        className={`flex flex-col items-center justify-center p-3 rounded-xl border text-center transition-all ${
-                          isSelected
-                            ? 'bg-[#dde1ff] border-[#007185] text-[#007185] font-bold shadow-xs'
-                            : 'bg-[#F7F8F8] border-[#D5D9D9] text-[#444653] hover:bg-[#D5D9D9]'
-                        }`}
-                      >
-                        {type === 'Home' && <Home className="h-5 w-5 mb-1 text-[#007185]" />}
-                        {type === 'Work' && <Briefcase className="h-5 w-5 mb-1 text-[#904d00]" />}
-                        {type === 'Other' && <Users className="h-5 w-5 mb-1 text-[#444653]" />}
-                        <span className="text-xs font-semibold">{type}</span>
-                        <span className="text-[10px] opacity-75 font-body">
-                          {type === 'Home' ? 'All Day' : type === 'Work' ? '10AM-6PM' : 'Flexible'}
-                        </span>
-                      </button>
-                    );
-                  })}
+              <fieldset>
+                <legend className="mb-1.5 text-sm font-semibold">Address type</legend>
+                <div className="flex gap-2">
+                  {(['Home', 'Work', 'Other'] as AddressType[]).map((type) => (
+                    <label
+                      key={type}
+                      className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm ${
+                        addressType === type ? 'border-[#007185] bg-[#007185]/5 font-semibold' : 'border-[#D5D9D9] hover:bg-[#F7F8F8]'
+                      }`}
+                    >
+                      <input type="radio" name="addr-type" checked={addressType === type} onChange={() => setAddressType(type)} className="sr-only" />
+                      {type}
+                    </label>
+                  ))}
                 </div>
-              </div>
+              </fieldset>
+              <label className="flex cursor-pointer items-center gap-2 text-sm">
+                <input type="checkbox" checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)} className="h-4 w-4 accent-[#007185]" />
+                Make this my default address
+              </label>
 
-              {/* Doorstep Delivery Notes */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-label font-bold uppercase tracking-wider text-[#444653]">
-                  Doorstep Delivery Instructions
-                </label>
-                <input
-                  type="text"
-                  value={doorstepInstructions}
-                  onChange={(e) => setDoorstepInstructions(e.target.value)}
-                  placeholder="e.g. Leave with security desk, or ring bell"
-                  className="h-11 px-3.5 rounded-xl bg-[#F7F8F8] text-sm font-label text-[#0F1111] focus:outline-none focus:bg-white border border-[#D5D9D9] focus:border-[#007185] transition-all"
-                />
-              </div>
-
-              {/* Make Default Checkbox */}
-              <div className="flex items-center gap-3 pt-2">
-                <input
-                  type="checkbox"
-                  id="make_default"
-                  checked={isDefault}
-                  onChange={(e) => setIsDefault(e.target.checked)}
-                  className="w-4 h-4 rounded text-[#007185] accent-[#007185] cursor-pointer"
-                />
-                <label
-                  htmlFor="make_default"
-                  className="text-xs font-label font-semibold text-[#0F1111] cursor-pointer select-none"
-                >
-                  Make this my primary default delivery address
-                </label>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="pt-4 flex items-center justify-end gap-3 sticky bottom-0 bg-white py-3 border-t border-[#D5D9D9] mt-auto">
-                <button
-                  type="button"
-                  onClick={() => setIsDrawerOpen(false)}
-                  className="px-5 py-2.5 rounded-xl bg-[#F7F8F8] text-[#0F1111] font-label font-semibold text-xs hover:bg-[#D5D9D9] transition-colors"
-                >
+              <div className="mt-auto flex justify-end gap-2 border-t border-[#EAEDED] pt-4">
+                <button type="button" onClick={() => setIsDrawerOpen(false)} className="rounded-full border border-[#D5D9D9] bg-white px-4 py-2 text-sm font-semibold hover:bg-[#F7F8F8]">
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-[#007185] text-white font-label font-bold text-xs hover:bg-[#004B57] transition-colors shadow-md"
-                >
-                  {editingAddressId ? 'Update Address' : 'Save Address'}
+                <button type="submit" className="rounded-full border border-[#FCD200] bg-[#FFD814] px-5 py-2 text-sm font-semibold hover:bg-[#F7CA00]">
+                  {editingAddressId ? 'Save changes' : 'Save address'}
                 </button>
               </div>
             </form>
@@ -847,55 +522,33 @@ export function SavedAddressesView({ embeddedInAccount = false }: SavedAddresses
         </div>
       )}
 
-      {/* ========================================================= */}
-      {/* DELETE CONFIRMATION MODAL */}
-      {/* ========================================================= */}
+      {/* Remove */}
       {addressToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl flex flex-col gap-4 border border-[#D5D9D9]">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-                <AlertTriangle className="h-5 w-5" />
-              </div>
-              <div>
-                <h4 className="text-base font-headline font-bold text-[#0F1111]">
-                  Delete Saved Address?
-                </h4>
-                <p className="text-xs text-[#565959]">
-                  This action will remove the address from your saved delivery locations.
-                </p>
-              </div>
-            </div>
-
-            <div className="p-3 bg-[#F7F8F8] rounded-xl text-xs space-y-1">
-              <div className="font-bold text-[#0F1111]">{addressToDelete.name} ({addressToDelete.type})</div>
-              <div className="text-[#444653]">{addressToDelete.flat}, {addressToDelete.area}</div>
-              <div className="text-[#444653]">{addressToDelete.city}, {addressToDelete.state} — {addressToDelete.pincode}</div>
-            </div>
-
-            {addressToDelete.isDefault && (
-              <p className="text-[11px] text-amber-800 bg-amber-50 p-2.5 rounded-lg border border-amber-200">
-                <strong>Note:</strong> This is currently your default shipping address. Deleting it will reassign the next available address as default.
-              </p>
-            )}
-
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#D5D9D9]">
-              <button
-                type="button"
-                onClick={() => setAddressToDelete(null)}
-                className="px-4 py-2 text-xs font-semibold text-[#444653] hover:bg-[#F7F8F8] rounded-xl"
-              >
-                Cancel
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setAddressToDelete(null)}>
+          <div role="dialog" aria-modal="true" aria-labelledby="remove-address-title" onClick={(e) => e.stopPropagation()} className="w-full max-w-sm space-y-4 rounded-xl border border-[#D5D9D9] bg-white p-5 shadow-xl">
+            <h2 id="remove-address-title" className="text-lg font-semibold">Remove this address?</h2>
+            <p className="text-sm text-[#565959]">
+              {addressToDelete.name}, {addressToDelete.flat}, {addressToDelete.city} <span className="tabular-nums">{addressToDelete.pincode}</span>
+            </p>
+            <p className="text-sm text-[#565959]">Orders already placed to it are not affected.</p>
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setAddressToDelete(null)} className="rounded-full border border-[#D5D9D9] bg-white px-4 py-2 text-sm font-semibold hover:bg-[#F7F8F8]">
+                Keep it
               </button>
-              <button
-                type="button"
-                onClick={handleConfirmDelete}
-                className="px-4 py-2 text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 rounded-xl shadow-sm"
-              >
-                Yes, Delete Address
+              <button type="button" onClick={handleConfirmDelete} className="rounded-full bg-[#B12704] px-4 py-2 text-sm font-semibold text-white hover:bg-[#8F1F03]">
+                Remove
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {toast.show && (
+        <div
+          role="status"
+          className={`fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full px-4 py-2.5 text-sm font-medium text-white shadow-lg ${toast.type === 'error' ? 'bg-rose-700' : 'bg-[#0F1111]'}`}
+        >
+          {toast.message}
         </div>
       )}
     </div>

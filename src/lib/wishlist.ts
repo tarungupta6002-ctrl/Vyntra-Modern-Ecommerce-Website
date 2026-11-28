@@ -54,29 +54,23 @@ export async function getFormattedWishlist(userId: string): Promise<WishlistItem
 
   return records.map((record: any) => {
     const p = record.product;
-    const defaultVariant = p.variants?.[0];
-
-    const currentPrice = Number(defaultVariant?.price ?? p.basePrice);
-    const originalPrice = Number(defaultVariant?.originalPrice ?? p.discountPrice ?? currentPrice);
+    const available = (v: any) =>
+      (v.inventories || []).reduce((n: number, inv: any) => n + Math.max(0, (inv.quantity || 0) - (inv.reservedQuantity || 0)), 0);
+    const variants = (p.variants || []).map((v: any) => ({
+      id: v.id,
+      size: v.size || null,
+      color: v.color || null,
+      price: Number(v.price ?? p.basePrice),
+      originalPrice: Number(v.originalPrice ?? v.price ?? p.basePrice),
+      inStock: available(v) > 0,
+    }));
+    // Lead with the cheapest variant that is in stock (else the first), as the listing does.
+    const lead = variants.filter((v: any) => v.inStock).sort((a: any, b: any) => a.price - b.price)[0] || variants[0];
+    const currentPrice = lead ? lead.price : Number(p.discountPrice ?? p.basePrice);
+    const originalPrice = Math.max(currentPrice, lead ? lead.originalPrice : Number(p.basePrice));
     const discount =
-      originalPrice > currentPrice
-        ? `${Math.round(((originalPrice - currentPrice) / originalPrice) * 100)}% OFF`
-        : undefined;
-
-    const totalStock = (p.variants || []).reduce(
-      (acc: number, v: any) =>
-        acc +
-        (v.inventories || []).reduce(
-          (invAcc: number, inv: any) => invAcc + (inv.quantity || 0),
-          0
-        ),
-      0
-    );
-    const inStock = totalStock > 0;
-
-    const imageUrl =
-      p.images?.[0]?.url ||
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuCpwrNsj5YPVo1vY-tBQP-nqo5OW28cUelkKu1fAIXjy8j8ybHKnia7QJpGxGZhojsR8aMRp25Fed9Hz54OYs2zdU1dPdeWd0iIfWJP9sfnGF9N9j1pnBt57PEOxYqJDmj9ZWoNqXngWuiQYKDA45JQ5i5iQ3m6yVpn2Anz1lWxSbLNQDloCdeRUkTjPUkUaXvgnwcXMatjaiNym-yhEVb5gjtPFsoJ7AJMY4cyuN4';
+      originalPrice > currentPrice ? `${Math.round(((originalPrice - currentPrice) / originalPrice) * 100)}% off` : undefined;
+    const inStock = variants.some((v: any) => v.inStock);
 
     return {
       id: record.id,
@@ -84,21 +78,21 @@ export async function getFormattedWishlist(userId: string): Promise<WishlistItem
       slug: p.slug,
       title: p.title,
       subtitle: p.subtitle || undefined,
-      brand: p.vendor?.storeName || p.brand || 'Vyntra Atelier',
-      brandTag: 'Verified Luxe',
-      category: p.category?.slug || 'ethnic',
+      brand: p.brand || '',
+      sellerName: p.vendor?.storeName || undefined,
+      category: p.category?.slug || undefined,
       price: currentPrice,
-      originalPrice: originalPrice,
-      discount: discount,
-      rating: p.rating || 4.8,
-      reviewCount: p.reviewCount || 120,
-      image: imageUrl,
-      inStock: inStock,
-      stockNote: inStock ? 'In Stock • Ready for Delivery' : 'Out of Stock',
+      originalPrice,
+      discount,
+      rating: Number(p.rating) || 0,
+      reviewCount: Number(p.reviewCount) || 0,
+      image: p.images?.[0]?.url || '',
+      inStock,
+      stockNote: inStock ? 'In stock' : 'Out of stock',
       boardIds: (record.boardMemberships || []).map((b: any) => b.boardId),
       selectedSize: record.selectedSize || undefined,
-      sizeOptions: (p.variants || []).map((v: any) => v.size).filter(Boolean) as string[],
-      express24h: true,
+      sizeOptions: variants.map((v: any) => v.size).filter(Boolean) as string[],
+      variants,
     };
   });
 }

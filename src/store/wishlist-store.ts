@@ -52,6 +52,10 @@ export interface WishlistItem {
   express24h?: boolean;
   sizeOptions?: string[];
   selectedSize?: string;
+  /** The listing's variants (real IDs), so adding to cart uses the size the shopper picks. */
+  variants?: Array<{ id: string; size: string | null; color: string | null; price: number; originalPrice: number; inStock: boolean }>;
+  /** The store selling it. */
+  sellerName?: string;
 }
 
 export interface CuratedBoard {

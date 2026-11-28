@@ -169,25 +169,25 @@ export function CustomerReviewsView() {
     switch (status) {
       case 'APPROVED':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
             <CheckCircle className="h-3 w-3" /> Published
           </span>
         );
       case 'PENDING':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
             <Clock className="h-3 w-3" /> Awaiting Moderation
           </span>
         );
       case 'REJECTED':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
             <XCircle className="h-3 w-3" /> Rejected
           </span>
         );
       case 'FLAGGED':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200">
             <AlertTriangle className="h-3 w-3" /> Flagged for Review
           </span>
         );
@@ -230,7 +230,7 @@ export function CustomerReviewsView() {
 
       {/* Loading State */}
       {isLoading && (
-        <div className="p-12 text-center space-y-3 bg-surface-container-lowest rounded-2xl border border-surface-container">
+        <div className="p-12 text-center space-y-3 bg-surface-container-lowest rounded-xl border border-surface-container">
           <CometSpinner className="h-12 w-12 mx-auto block" />
           <p className="text-xs text-on-surface-variant">Loading your reviews...</p>
         </div>
@@ -238,7 +238,7 @@ export function CustomerReviewsView() {
 
       {/* Error State */}
       {!isLoading && error && (
-        <div className="p-6 bg-rose-50 border border-rose-200 rounded-2xl text-rose-800 text-xs flex items-center justify-between">
+        <div className="p-6 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs flex items-center justify-between">
           <span>{error}</span>
           <button
             type="button"
@@ -252,7 +252,7 @@ export function CustomerReviewsView() {
 
       {/* Empty State */}
       {!isLoading && !error && reviews.length === 0 && (
-        <div className="p-12 text-center space-y-3 bg-surface-container-lowest rounded-2xl border border-surface-container">
+        <div className="p-12 text-center space-y-3 bg-surface-container-lowest rounded-xl border border-surface-container">
           <div className="w-12 h-12 rounded-full bg-surface-container-high flex items-center justify-center mx-auto text-on-surface-variant">
             <Star className="h-6 w-6 text-outline-variant" />
           </div>
@@ -278,7 +278,7 @@ export function CustomerReviewsView() {
           {reviews.map((rev) => (
             <div
               key={rev.id}
-              className="p-5 rounded-2xl bg-surface-container-lowest border border-surface-container shadow-sm space-y-4"
+              className="p-5 rounded-xl bg-surface-container-lowest border border-surface-container shadow-sm space-y-4"
             >
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 {/* Product Info */}
@@ -305,7 +305,7 @@ export function CustomerReviewsView() {
                       <span className="truncate max-w-xs sm:max-w-md">{rev.product?.title}</span>
                       <ExternalLink className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity" />
                     </Link>
-                    <p className="text-[11px] text-on-surface-variant">
+                    <p className="text-xs text-on-surface-variant">
                       Brand: <span className="font-semibold">{rev.product?.brand}</span> &bull; Submitted on{' '}
                       {new Date(rev.createdAt).toLocaleDateString('en-IN', {
                         day: 'numeric',
@@ -380,10 +380,10 @@ export function CustomerReviewsView() {
       {/* Edit Review Modal */}
       {editingReview && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-surface-container-lowest rounded-2xl max-w-md w-full p-6 shadow-2xl border border-surface-container space-y-5">
+          <div className="bg-surface-container-lowest rounded-xl max-w-md w-full p-6 shadow-2xl border border-surface-container space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-surface-container">
               <div>
-                <span className="text-[10px] font-headline font-bold uppercase tracking-widest text-primary">
+                <span className="text-xs font-headline font-bold text-primary">
                   Update Feedback
                 </span>
                 <h3 className="font-headline font-bold text-base text-on-surface">Edit Your Review</h3>
@@ -447,7 +447,7 @@ export function CustomerReviewsView() {
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="block text-xs font-bold text-on-surface">Review Comment</label>
-                  <span className="text-[10px] text-on-surface-variant">
+                  <span className="text-xs text-on-surface-variant">
                     {editComment.trim().length} / 1000
                   </span>
                 </div>
