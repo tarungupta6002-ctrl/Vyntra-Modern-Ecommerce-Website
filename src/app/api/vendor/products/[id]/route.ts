@@ -191,7 +191,7 @@ export async function PUT(request: Request, context: RouteContext) {
       existingProduct?.categoryId === categoryId
         ? { path: await getCategoryPathSlugs(categoryId) }
         : await checkListingCategory(categoryId);
-    if (categoryCheck.error) {
+    if ('error' in categoryCheck && categoryCheck.error) {
       return apiError(categoryCheck.error, 400, null, 'INVALID_CATEGORY');
     }
     const sizeChart = sizeChartKindFor(categoryCheck.path ?? []) === body.sizeChart?.kind ? sanitizeSizeChart(body.sizeChart) : null;

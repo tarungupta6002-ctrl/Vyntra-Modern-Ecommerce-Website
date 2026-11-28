@@ -40,3 +40,6 @@ tsconfig.tsbuildinfo
 
 # Local email previews (written when RESEND_API_KEY is not set)
 .email-previews/
+
+# production build run beside the dev server
+/.next-build/

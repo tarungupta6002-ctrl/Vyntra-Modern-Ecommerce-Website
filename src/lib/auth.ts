@@ -82,6 +82,9 @@ export async function getAuthenticatedUser(): Promise<AuthContext | null> {
       dbUser,
     };
   } catch (err) {
+    // Next.js signals "this page reads cookies, render it per request" with a special error;
+    // it must reach Next.js rather than be treated as a failed sign-in.
+    if ((err as { digest?: string })?.digest === 'DYNAMIC_SERVER_USAGE') throw err;
     console.error('[getAuthenticatedUser error]:', err);
     return null;
   }

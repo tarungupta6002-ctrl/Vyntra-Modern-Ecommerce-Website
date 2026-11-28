@@ -9,6 +9,9 @@ export const metadata = {
   description: 'Manage your products, orders, returns and payouts on Vyntra.',
 };
 
+// Every Seller Central page depends on the signed-in seller, so it is rendered per request.
+export const dynamic = 'force-dynamic';
+
 export default async function VendorLayout({ children }: { children: React.ReactNode }) {
   const auth = await getAuthenticatedUser();
 
