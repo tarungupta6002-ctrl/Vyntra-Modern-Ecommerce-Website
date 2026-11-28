@@ -1,49 +1,26 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import {
-  Sparkles,
-  CheckCircle,
-  Truck,
-  RotateCcw,
-  ShieldCheck,
-  Star,
-  Heart,
-  ShoppingCart,
-  Zap,
-  ChevronRight,
-  Share2,
-  MapPin,
-  Info,
-  Ruler,
-  Clock,
-  Eye,
-  CreditCard,
-  Percent,
-  Package,
-  ThumbsUp,
-  Lock,
-  ChevronDown,
-  Award,
-  Store,
   Check,
-  Layers,
+  ChevronLeft,
+  ChevronRight,
+  Heart,
+  ImageOff,
+  MapPin,
+  Minus,
+  Plus,
+  RotateCcw,
+  Ruler,
+  Share2,
+  ShoppingCart,
+  Star,
+  Store,
+  Truck,
+  Wallet,
   X,
-  Smartphone,
-  Cpu,
-  Battery,
-  Camera,
-  Wifi,
-  Laptop,
-  Monitor,
-  HardDrive,
-  Headphones,
-  Watch,
-  BookOpen,
-  FileText,
-  Globe,
 } from 'lucide-react';
 import { useCartStore } from '@/store/cart-store';
 import { useWishlistStore, WishlistAuthError } from '@/store/wishlist-store';
@@ -53,767 +30,158 @@ import { APlusContentDisplay } from '@/components/products/aplus-content-display
 import { SizeChartTable, hasSizeGuide } from '@/components/products/size-chart-table';
 import { ProductReviewsSection } from '@/components/products/product-reviews-section';
 import { SellerOfferItem } from '@/types/multiseller';
-import {
-  DetailedProduct,
-  ProductColor,
-  ProductSize,
-} from '@/data/products';
-import { DEFAULT_RETURN_WINDOW_DAYS } from '@/lib/policy-constants';
+import { DetailedProduct, ProductColor } from '@/data/products';
+import { DEFAULT_RETURN_WINDOW_DAYS, NON_RETURNABLE_CATEGORY_SLUGS } from '@/lib/policy-constants';
 
 interface ProductDetailViewProps {
   product: DetailedProduct;
 }
 
-/**
- * "At a glance" spec cards per product kind. A card shows only when the seller's specs contain a
- * matching row: `keys` match the spec label (a leading "=" means exact match, otherwise "contains").
- */
-type SpecCard = { label: string; icon: React.ElementType; keys: string[]; useSelectedSize?: boolean };
-const SPEC_SUMMARY_CARDS: Record<string, SpecCard[]> = {
-  laptop: [
-    { label: 'Processor', icon: Cpu, keys: ['processor', 'cpu'] },
-    { label: 'Display', icon: Laptop, keys: ['display', 'screen'] },
-    { label: 'RAM / Memory', icon: HardDrive, keys: ['=ram', 'memory'] },
-    { label: 'Battery', icon: Battery, keys: ['battery'] },
-  ],
-  phone: [
-    { label: 'Processor', icon: Cpu, keys: ['=processor'] },
-    { label: 'Display', icon: Smartphone, keys: ['=display'] },
-    { label: 'Camera', icon: Camera, keys: ['=primary camera'] },
-    { label: 'Battery', icon: Battery, keys: ['=battery'] },
-  ],
-  audio: [
-    { label: 'Audio & Driver', icon: Headphones, keys: ['audio', 'driver'] },
-    { label: 'Battery / Playtime', icon: Battery, keys: ['battery', 'playtime'] },
-    { label: 'Noise Cancellation', icon: Sparkles, keys: ['noise', 'anc'] },
-    { label: 'Connectivity', icon: Wifi, keys: ['connect', 'bluetooth'] },
-  ],
-  camera: [
-    { label: 'Photo Sensor', icon: Camera, keys: ['sensor'] },
-    { label: 'Stabilisation', icon: Sparkles, keys: ['stabilis', 'stabiliz'] },
-    { label: 'Lens Mounting', icon: Zap, keys: ['mount'] },
-    { label: 'Connectivity', icon: Wifi, keys: ['connect', 'wireless'] },
-  ],
-  smartwatch: [
-    { label: 'Display', icon: Watch, keys: ['display'] },
-    { label: 'Battery', icon: Battery, keys: ['battery'] },
-    { label: 'Sensors & Health', icon: Sparkles, keys: ['sensor', 'health'] },
-    { label: 'Water Resistance', icon: ShieldCheck, keys: ['water', 'ip'] },
-  ],
-  book: [
-    { label: 'Print Length', icon: FileText, keys: ['page', 'length'] },
-    { label: 'Language', icon: Globe, keys: ['language'] },
-    { label: 'Format & Binding', icon: BookOpen, keys: ['binding', 'format'], useSelectedSize: true },
-    { label: 'Publisher', icon: Award, keys: ['publisher'] },
-  ],
-  appliance: [
-    { label: 'Energy Star Rating', icon: Star, keys: ['energy', 'star'] },
-    { label: 'Capacity / Size', icon: Layers, keys: ['capacity', 'tank', 'wattage', 'suction'], useSelectedSize: true },
-    { label: 'Compressor / Motor', icon: Zap, keys: ['compressor', 'motor'] },
-  ],
-  electronics: [
-    { label: 'Processor', icon: Cpu, keys: ['processor'] },
-    { label: 'Display', icon: Monitor, keys: ['display'] },
-    { label: 'Connectivity', icon: Wifi, keys: ['connect'] },
-    { label: 'Battery', icon: Battery, keys: ['=battery'] },
-  ],
-};
+const same = (a?: string | null, b?: string | null) => (a || '').trim().toLowerCase() === (b || '').trim().toLowerCase();
+const MAX_QTY = 5;
 
 export default function ProductDetailView({ product }: ProductDetailViewProps) {
+  const router = useRouter();
   const { addItem, openCart } = useCartStore();
   const { getDefaultAddress, getSelectedAddress } = useAddressStore();
-  const activeAddress = getSelectedAddress() || getDefaultAddress();
-
-  // Active Gallery Image
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
-  const [isZooming, setIsZooming] = useState(false);
-  const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
-
-  // Partition offers: Original Creator on top, followed by Other Sellers (Sell Existing Product)
-  const allAvailableOffers = product.sellerOffers || [];
-  const originalCreatorOffer =
-    allAvailableOffers.find(
-      (o) =>
-        o.isOriginalCreator ||
-        o.vendorId === product.originalVendorId ||
-        o.vendor.storeName === product.originalVendorName ||
-        o.vendor.storeName === product.vendorName
-    ) || allAvailableOffers[0];
-
-  const existingSellersOffers = allAvailableOffers.filter(
-    (o) => o.id !== originalCreatorOffer?.id
-  );
-
-  const drawerOffers = originalCreatorOffer
-    ? [originalCreatorOffer, ...existingSellersOffers.sort((a, b) => a.sellingPrice - b.sellingPrice)]
-    : allAvailableOffers;
-
-  // Selections: Default to the Original Creator who listed the product (e.g. Varun Store)
-  const defaultWinner = originalCreatorOffer || product.buyBox?.winner || product.sellerOffers?.[0];
-  const [selectedOffer, setSelectedOffer] = useState<SellerOfferItem | undefined>(defaultWinner);
-
-  useEffect(() => {
-    const creator =
-      (product.sellerOffers || []).find(
-        (o) =>
-          o.isOriginalCreator ||
-          o.vendorId === product.originalVendorId ||
-          o.vendor.storeName === product.originalVendorName ||
-          o.vendor.storeName === product.vendorName
-      ) || product.buyBox?.winner || product.sellerOffers?.[0];
-    if (creator) {
-      setSelectedOffer(creator);
-    }
-  }, [product.id, product.sellerOffers, product.originalVendorId]);
-
-  const [selectedColor, setSelectedColor] = useState<ProductColor | undefined>(
-    product.colors?.[0]
-  );
-
-  const isFootwear = useMemo(() => {
-    const titleLower = (product.title || '').toLowerCase();
-    const catLower = (product.category || '').toLowerCase();
-    const subCatLower = (product.subCategory || '').toLowerCase();
-    const hasUkSizes = (product.sizes || []).some((s) => s.size?.toUpperCase().includes('UK'));
-    return (
-      hasUkSizes ||
-      titleLower.includes('shoe') ||
-      titleLower.includes('sneaker') ||
-      titleLower.includes('sandal') ||
-      titleLower.includes('boot') ||
-      titleLower.includes('loafer') ||
-      titleLower.includes('footwear') ||
-      catLower.includes('shoe') ||
-      catLower.includes('footwear') ||
-      subCatLower.includes('shoe') ||
-      subCatLower.includes('footwear')
-    );
-  }, [product]);
-
-  const isWomenFootwear = useMemo(() => {
-    if (!isFootwear) return false;
-    const combined = `${product.title || ''} ${product.category || ''} ${product.subCategory || ''}`.toLowerCase();
-    return (
-      combined.includes('women') ||
-      combined.includes('girl') ||
-      combined.includes('female') ||
-      combined.includes('ladies') ||
-      (product.sizes || []).some((s) => ['3 UK', '4 UK', '5 UK'].includes(s.size))
-    );
-  }, [isFootwear, product]);
-
-  const isLaptopOrComputer = useMemo(() => {
-    const cat = (product.category || '').toLowerCase();
-    const subCat = (product.subCategory || '').toLowerCase();
-    const title = (product.title || '').toLowerCase();
-    const slug = (product.slug || '').toLowerCase();
-    return (
-      cat.includes('laptop') ||
-      cat.includes('computer') ||
-      subCat.includes('laptop') ||
-      subCat.includes('computer') ||
-      subCat.includes('macbook') ||
-      title.includes('laptop') ||
-      title.includes('macbook') ||
-      title.includes('ultrabook') ||
-      title.includes('notebook') ||
-      title.includes('ai pc') ||
-      title.includes('intel core') ||
-      title.includes('ryzen') ||
-      slug.includes('laptop') ||
-      slug.includes('macbook') ||
-      slug.includes('swift') ||
-      slug.includes('xps') ||
-      slug.includes('zenbook') ||
-      slug.includes('thinkpad') ||
-      slug.includes('rog') ||
-      slug.includes('predator') ||
-      slug.includes('ideapad')
-    );
-  }, [product]);
-
-  const isAudioOrHeadphones = useMemo(() => {
-    const cat = (product.category || '').toLowerCase();
-    const subCat = (product.subCategory || '').toLowerCase();
-    const title = (product.title || '').toLowerCase();
-    const slug = (product.slug || '').toLowerCase();
-    return (
-      cat.includes('audio') ||
-      cat.includes('headphone') ||
-      subCat.includes('audio') ||
-      subCat.includes('headphone') ||
-      subCat.includes('earphone') ||
-      subCat.includes('earbud') ||
-      subCat.includes('speaker') ||
-      title.includes('headphone') ||
-      title.includes('earbud') ||
-      title.includes('airpods') ||
-      title.includes('soundbar') ||
-      title.includes('tws') ||
-      slug.includes('wh-1000') ||
-      slug.includes('airdopes') ||
-      slug.includes('airpods')
-    );
-  }, [product]);
-
-  const isSmartwatch = useMemo(() => {
-    const cat = (product.category || '').toLowerCase();
-    const subCat = (product.subCategory || '').toLowerCase();
-    const title = (product.title || '').toLowerCase();
-    const slug = (product.slug || '').toLowerCase();
-    return (
-      cat.includes('smartwatch') ||
-      subCat.includes('smartwatch') ||
-      subCat.includes('wearable') ||
-      title.includes('smartwatch') ||
-      title.includes('apple watch') ||
-      title.includes('galaxy watch') ||
-      title.includes('smart watch') ||
-      slug.includes('watch-series') ||
-      slug.includes('smartwatch')
-    );
-  }, [product]);
-
-  const isCamera = useMemo(() => {
-    const cat = (product.category || '').toLowerCase();
-    const subCat = (product.subCategory || '').toLowerCase();
-    const title = (product.title || '').toLowerCase();
-    const slug = (product.slug || '').toLowerCase();
-    return (
-      cat.includes('camera') ||
-      subCat.includes('camera') ||
-      subCat.includes('photography') ||
-      title.includes('camera') ||
-      title.includes('mirrorless') ||
-      title.includes('dslr') ||
-      title.includes('alpha ilce') ||
-      title.includes('eos r') ||
-      title.includes('gopro') ||
-      title.includes('lumix') ||
-      slug.includes('camera') ||
-      slug.includes('ilce')
-    );
-  }, [product]);
-
-  const isAppliance = useMemo(() => {
-    const cat = (product.category || '').toLowerCase();
-    const subCat = (product.subCategory || '').toLowerCase();
-    const title = (product.title || '').toLowerCase();
-    const slug = (product.slug || '').toLowerCase();
-    return (
-      cat.includes('appliance') ||
-      subCat.includes('appliance') ||
-      subCat.includes('refrigerator') ||
-      subCat.includes('washing') ||
-      subCat.includes('conditioner') ||
-      subCat.includes('microwave') ||
-      title.includes('refrigerator') ||
-      title.includes('fridge') ||
-      title.includes('washing machine') ||
-      title.includes('air conditioner') ||
-      title.includes('split ac') ||
-      title.includes('microwave') ||
-      title.includes('chimney') ||
-      title.includes('water purifier') ||
-      title.includes('geyser') ||
-      title.includes('vacuum cleaner') ||
-      title.includes('cooler') ||
-      slug.includes('fridge') ||
-      slug.includes('washing') ||
-      slug.includes('ac-') ||
-      slug.includes('app-')
-    );
-  }, [product]);
-
-  const isBook = useMemo(() => {
-    // "Laptops & Ultrabooks" / "notebook" are not books: match whole words only.
-    if (isLaptopOrComputer) return false;
-    const cat = (product.category || '').toLowerCase();
-    const subCat = (product.subCategory || '').toLowerCase();
-    const title = (product.title || '').toLowerCase();
-    const slug = (product.slug || '').toLowerCase();
-    const bookWord = /(^|[^a-z])books?([^a-z]|$)/;
-    return (
-      cat === 'books' ||
-      bookWord.test(cat) ||
-      bookWord.test(subCat) ||
-      subCat.includes('literature') ||
-      title.includes('hardcover') ||
-      title.includes('paperback') ||
-      title.includes('novel') ||
-      bookWord.test(slug) ||
-      slug.includes('habits') ||
-      slug.includes('psychology-of-money') ||
-      slug.includes('rich-dad') ||
-      slug.includes('meluha') ||
-      slug.includes('grandma') ||
-      slug.includes('ikigai')
-    );
-  }, [product, isLaptopOrComputer]);
-
-  const isMobilePhone = useMemo(() => {
-    // If it's a laptop, audio device, smartwatch, camera, appliance, or book, it is NOT a mobile phone
-    if (isLaptopOrComputer || isAudioOrHeadphones || isSmartwatch || isCamera || isAppliance || isBook) return false;
-    const cat = (product.category || '').toLowerCase();
-    const subCat = (product.subCategory || '').toLowerCase();
-    const title = (product.title || '').toLowerCase();
-    const slug = (product.slug || '').toLowerCase();
-    return (
-      cat === 'mobiles' ||
-      cat === 'smartphones' ||
-      subCat.includes('mobile') ||
-      subCat.includes('smartphone') ||
-      title.includes('smartphone') ||
-      (title.includes('phone') && !title.includes('headphone') && !title.includes('earphone')) ||
-      slug.includes('iphone') ||
-      slug.includes('galaxy-s') ||
-      slug.includes('oneplus-12') ||
-      slug.includes('redmi-note') ||
-      slug.includes('realme-12') ||
-      slug.includes('motorola-edge')
-    );
-  }, [product, isLaptopOrComputer, isAudioOrHeadphones, isSmartwatch, isCamera, isAppliance, isBook]);
-
-  // Brand's store page, shared by the "Visit the … Store" link and the A+ brand header.
-  const brandStoreHref = isBook
-    ? `/books?author=${encodeURIComponent(product.brand)}`
-    : isAppliance
-    ? `/appliances?brand=${encodeURIComponent(product.brand)}`
-    : isMobilePhone
-    ? `/mobiles?brand=${encodeURIComponent(product.brand)}`
-    : `/products?brand=${encodeURIComponent(product.brand)}`;
-
-  const isMobileOrElectronic = useMemo(() => {
-    if (isBook) return false;
-    const cat = (product.category || '').toLowerCase();
-    const subCat = (product.subCategory || '').toLowerCase();
-    const title = (product.title || '').toLowerCase();
-    const slug = (product.slug || '').toLowerCase();
-    return (
-      cat === 'mobiles' ||
-      cat === 'electronics' ||
-      cat === 'appliances' ||
-      cat.includes('electronic') ||
-      cat.includes('mobile') ||
-      cat.includes('laptop') ||
-      cat.includes('computer') ||
-      cat.includes('appliance') ||
-      isLaptopOrComputer ||
-      isAudioOrHeadphones ||
-      isSmartwatch ||
-      isCamera ||
-      isAppliance ||
-      subCat.includes('mobile') ||
-      subCat.includes('phone') ||
-      subCat.includes('smartphone') ||
-      subCat.includes('laptop') ||
-      subCat.includes('audio') ||
-      subCat.includes('headphone') ||
-      subCat.includes('smartwatch') ||
-      subCat.includes('tablet') ||
-      subCat.includes('appliance') ||
-      subCat.includes('refrigerator') ||
-      subCat.includes('washing') ||
-      subCat.includes('conditioner') ||
-      title.includes('phone') ||
-      title.includes('5g') ||
-      title.includes('laptop') ||
-      title.includes('macbook') ||
-      title.includes('headphone') ||
-      title.includes('processor') ||
-      title.includes('intel') ||
-      title.includes('ryzen') ||
-      title.includes('ai pc') ||
-      slug.includes('iphone') ||
-      slug.includes('samsung') ||
-      slug.includes('oneplus') ||
-      slug.includes('redmi') ||
-      slug.includes('realme') ||
-      slug.includes('motorola') ||
-      slug.includes('nothing-phone') ||
-      slug.includes('vivo') ||
-      slug.includes('oppo') ||
-      slug.includes('swift') ||
-      slug.includes('laptop') ||
-      Boolean(
-        product.customSpecs?.some(
-          (s) =>
-            s.label?.toLowerCase().includes('ram') ||
-            s.label?.toLowerCase().includes('processor') ||
-            s.label?.toLowerCase().includes('storage') ||
-            s.label?.toLowerCase().includes('display') ||
-            s.label?.toLowerCase().includes('operating system')
-        )
-      )
-    );
-  }, [product, isBook, isLaptopOrComputer, isAudioOrHeadphones, isSmartwatch, isCamera, isAppliance]);
-
-  const specSummaryKind = isLaptopOrComputer
-    ? 'laptop'
-    : isMobilePhone
-    ? 'phone'
-    : isAudioOrHeadphones
-    ? 'audio'
-    : isCamera
-    ? 'camera'
-    : isSmartwatch
-    ? 'smartwatch'
-    : isBook
-    ? 'book'
-    : isAppliance
-    ? 'appliance'
-    : isMobileOrElectronic
-    ? 'electronics'
-    : '';
-
-  /** Value of the seller's first spec whose label matches one of `keys` ("=x" exact, otherwise contains). */
-  const findVendorSpec = (keys: string[]): string => {
-    const hit = (product.customSpecs || []).find((sp) => {
-      const l = (sp.label || '').trim().toLowerCase();
-      return keys.some((k) => (k.startsWith('=') ? l === k.slice(1) : l.includes(k)));
-    });
-    return hit?.value?.trim() || '';
-  };
-
-  // Strict Fashion Category check: Size Guide & Detailed Measurements MUST ONLY appear for genuine fashion & footwear
-  const isFashionCategory = useMemo(() => {
-    // 1. Strict non-fashion hard exclusions (Electronics, Mobiles, Appliances, Books, Beauty, Home)
-    if (
-      isBook ||
-      isAppliance ||
-      isLaptopOrComputer ||
-      isAudioOrHeadphones ||
-      isSmartwatch ||
-      isCamera ||
-      isMobileOrElectronic
-    ) {
-      return false;
-    }
-
-    const cat = (product.category || '').toLowerCase();
-    const subCat = (product.subCategory || '').toLowerCase();
-    const title = (product.title || '').toLowerCase();
-    const slug = (product.slug || '').toLowerCase();
-
-    const nonFashionTerms = [
-      'electronics', 'laptop', 'computer', 'pc', 'notebook', 'desktop', 'mobile',
-      'smartphone', 'phone', 'tablet', 'audio', 'headphone', 'earphone', 'speaker',
-      'soundbar', 'smartwatch', 'camera', 'appliance', 'refrigerator', 'fridge',
-      'washing', 'conditioner', 'cooler', 'geyser', 'heater', 'microwave', 'oven',
-      'purifier', 'vacuum', 'dishwasher', 'chimney', 'mixer', 'grinder', 'iron',
-      'book', 'novel', 'literature', 'hardcover', 'paperback', 'author', 'isbn',
-      'beauty', 'wellness', 'perfume', 'attar', 'skincare', 'cosmetic', 'serum',
-      'shampoo', 'cream', 'makeup', 'lipstick', 'home-living', 'utensil', 'kitchen',
-      'cookware', 'crockery', 'furniture', 'decor'
-    ];
-    if (nonFashionTerms.some((term) => cat.includes(term) || subCat.includes(term))) {
-      return false;
-    }
-
-    // 2. Footwear is always fashion
-    if (isFootwear) return true;
-
-    // 3. Positive fashion keyword matching
-    const fashionKeywords = [
-      'fashion', 'clothing', 'apparel', 'ethnic', 'western', 'saree', 'sari', 'suit',
-      'kurta', 'kurti', 'dress', 'shirt', 'tshirt', 't-shirt', 'top', 'pant', 'jean',
-      'trouser', 'blazer', 'jacket', 'coat', 'hoodie', 'sweater', 'cardigan', 'skirt',
-      'lehenga', 'anarkali', 'sherwani', 'palazzo', 'legging', 'lingerie', 'bra',
-      'panty', 'sleepwear', 'loungewear', 'innerwear', 'nightwear', 'footwear',
-      'shoe', 'sneaker', 'sandal', 'heel', 'flat', 'boot', 'churidar', 'salwar',
-      'dupatta', 'shawl', 'stole', 'chunni', 'mens-clothing', 'womens-clothing',
-      'boys-clothing', 'girls-clothing', 'western-wear'
-    ];
-
-    if (fashionKeywords.some((k) => cat.includes(k) || subCat.includes(k) || title.includes(k) || slug.includes(k))) {
-      return true;
-    }
-
-    // 4. Has standard apparel sizing
-    const hasApparelSizes = (product.sizes || []).some((s) => {
-      const sz = (s.size || '').toLowerCase().trim();
-      return ['xs', 's', 'm', 'l', 'xl', '2xl', '3xl', 'xxl', 'xxxl'].includes(sz);
-    });
-
-    return Boolean(hasApparelSizes);
-  }, [
-    isBook,
-    isAppliance,
-    isLaptopOrComputer,
-    isAudioOrHeadphones,
-    isSmartwatch,
-    isCamera,
-    isMobileOrElectronic,
-    isFootwear,
-    product,
-  ]);
-
-  const showSizeGuide = hasSizeGuide({ chart: product.sizeChart, kind: product.sizeChartKind, fit: product.footwearFit, offered: product.sizes || [] });
-
-  const isUnstitchedOrFreeSize =
-    product.sizeChartKind === 'free-size' ||
-    (isFashionCategory &&
-    !isFootwear &&
-    (product.category === 'ethnic' ||
-      product.category?.toLowerCase().includes('saree') ||
-      product.subCategory?.toLowerCase().includes('saree') ||
-      product.title?.toLowerCase().includes('saree') ||
-      product.subCategory?.toLowerCase().includes('shawl') ||
-      product.subCategory?.toLowerCase().includes('dupatta')));
-
-  const defaultSize = isUnstitchedOrFreeSize
-    ? 'Free Size'
-    : product.sizes?.[0]
-    ? product.sizes[0].size
-    : isFootwear
-    ? isWomenFootwear
-      ? '5 UK'
-      : '8 UK'
-    : isMobileOrElectronic
-    ? product.rawVariants?.[0]?.size || 'Standard Edition'
-    : 'Free Size';
-
-  const [selectedSize, setSelectedSize] = useState<string>(defaultSize);
-  const [quantity, setQuantity] = useState(1);
-  const isWishlisted = useWishlistStore((state) =>
-    state.items.some(
-      (item) =>
-        item.id === product.id ||
-        item.productId === product.id ||
-        (item.slug && (item.slug === product.slug || item.slug === product.id))
-    )
-  );
-  const [pincode, setPincode] = useState(activeAddress?.pincode || '210427');
-  const [pincodeChecked, setPincodeChecked] = useState(true);
-  const [showStickyBar, setShowStickyBar] = useState(false);
-  const [helpfulVotes, setHelpfulVotes] = useState<Record<string, number>>({});
-  const [sellersDrawerOpen, setSellersDrawerOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const activeAddress = mounted ? getSelectedAddress() || getDefaultAddress() : undefined;
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const images = product.images || [];
+  const variants = product.rawVariants || [];
+  const colors = product.colors || [];
 
-  // Toast
-  const [toast, setToast] = useState<{ show: boolean; message: string; type?: 'success' | 'info' }>({
-    show: false,
-    message: '',
-  });
+  // ---- Sellers: the seller who listed the product first, then others by price ----
+  const offers = product.sellerOffers || [];
+  const listingOffer =
+    offers.find((o) => o.isOriginalCreator || o.vendorId === product.originalVendorId) || product.buyBox?.winner || offers[0];
+  const otherOffers = offers.filter((o) => o.id !== listingOffer?.id).sort((a, b) => a.sellingPrice - b.sellingPrice);
+  const [selectedOffer, setSelectedOffer] = useState<SellerOfferItem | undefined>(listingOffer);
+  useEffect(() => setSelectedOffer(listingOffer), [product.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const isListingSeller = !selectedOffer || selectedOffer.id === listingOffer?.id;
 
-  const [wishlistBusy, setWishlistBusy] = useState(false);
+  // ---- Options ----
+  const [selectedColor, setSelectedColor] = useState<ProductColor | undefined>(colors[0]);
+  const sizeOptions = useMemo(
+    () =>
+      (product.sizes || []).map((s) => {
+        // With colours, a size is available only if that colour comes in it and has stock.
+        if (selectedColor && variants.length > 0) {
+          const v = variants.find((x) => same(x.size, s.size) && (!x.color || same(x.color, selectedColor.name)));
+          return { size: s.size, disabled: !v || v.stock <= 0 };
+        }
+        return { size: s.size, disabled: Boolean(s.disabled) };
+      }),
+    [product.sizes, variants, selectedColor]
+  );
+  const [selectedSize, setSelectedSize] = useState<string>(
+    () => sizeOptions.find((s) => !s.disabled)?.size || sizeOptions[0]?.size || ''
+  );
 
-  const showToast = (message: string, type: 'success' | 'info' = 'success') => {
-    setToast({ show: true, message, type });
-    setTimeout(() => {
-      setToast((prev) => ({ ...prev, show: false }));
-    }, 2500);
-  };
+  const selectedVariant = useMemo(() => {
+    if (variants.length === 0) return undefined;
+    if (variants.length === 1) return variants[0];
+    return variants.find(
+      (v) => (!v.size || same(v.size, selectedSize)) && (!v.color || same(v.color, selectedColor?.name))
+    );
+  }, [variants, selectedSize, selectedColor]);
+  const comboMissing = variants.length > 1 && !selectedVariant;
 
-  // Color selection with gallery sync & variant resolution
   const handleSelectColor = (color: ProductColor) => {
     setSelectedColor(color);
-
-    // Sync gallery image if this color variant has a dedicated image
     if (color.imageUrl) {
-      const matchedIdx = product.images.findIndex((img) => img.src === color.imageUrl);
-      if (matchedIdx !== -1) {
-        setActiveImageIndex(matchedIdx);
-      }
+      const idx = images.findIndex((img) => img.src === color.imageUrl);
+      if (idx !== -1) setActiveImage(idx);
     }
-
-    // Adapt selected size if current size is not offered in this color
-    if (product.rawVariants && product.rawVariants.length > 0) {
-      const colorVariants = product.rawVariants.filter(
-        (v) => !v.color || v.color.toLowerCase() === color.name.toLowerCase()
-      );
-      if (colorVariants.length > 0) {
-        const hasCurrentSize = colorVariants.some(
-          (v) => v.size && v.size.toLowerCase() === selectedSize.toLowerCase()
-        );
-        if (!hasCurrentSize && colorVariants[0].size) {
-          setSelectedSize(colorVariants[0].size);
-        }
-      }
+    // Keep the size if this colour has it in stock, otherwise move to the first size it does.
+    const forColor = variants.filter((v) => !v.color || same(v.color, color.name));
+    if (forColor.length && !forColor.some((v) => same(v.size, selectedSize) && v.stock > 0)) {
+      const next = forColor.find((v) => v.size && v.stock > 0) || forColor.find((v) => v.size);
+      if (next?.size) setSelectedSize(next.size);
     }
   };
 
-  // Unique deduplicated sizes list, dynamically factoring in selectedColor if variants exist
-  const uniqueSizesList = useMemo(() => {
-    if (!product.sizes || product.sizes.length === 0) return [];
-
-    const map = new Map<string, { size: string; dimension?: string; disabled: boolean }>();
-    product.sizes.forEach((s) => {
-      if (!map.has(s.size)) {
-        map.set(s.size, { size: s.size, dimension: s.dimension, disabled: Boolean(s.disabled) });
-      }
-    });
-
-    const list = Array.from(map.values());
-
-    // If color is selected and rawVariants exist, update disabled status based on that color's stock
-    if (selectedColor && product.rawVariants && product.rawVariants.length > 0) {
-      return list.map((item) => {
-        const variantForColor = product.rawVariants?.find(
-          (v) =>
-            v.size?.toLowerCase() === item.size.toLowerCase() &&
-            (!v.color || v.color.toLowerCase() === selectedColor.name.toLowerCase())
-        );
-        return {
-          ...item,
-          disabled: !variantForColor || variantForColor.stock <= 0,
-        };
-      });
-    }
-
-    return list;
-  }, [product.sizes, product.rawVariants, selectedColor]);
-
-  // Resolve Real Database Variant (if available)
-  const selectedVariant = product.rawVariants?.find((v) => {
-    const sizeMatches = !v.size || v.size.toLowerCase() === selectedSize.toLowerCase();
-    const colorMatches = !v.color || v.color.toLowerCase() === (selectedColor?.name || '').toLowerCase();
-    return sizeMatches && colorMatches;
-  }) || product.rawVariants?.find((v) => !v.size || v.size.toLowerCase() === selectedSize.toLowerCase()) || product.rawVariants?.[0];
-
-  // Matched offer variant within selectedOffer (if multi-seller variants exist)
-  const matchedOfferVariant = selectedOffer?.offerVariants?.find(
-    (ov) => ov.productVariantId === selectedVariant?.id
-  ) || selectedOffer?.offerVariants?.[0];
-
+  // ---- Price and stock for the chosen seller and option ----
+  const offerVariant = !isListingSeller
+    ? selectedOffer?.offerVariants?.find((ov) => ov.productVariantId === selectedVariant?.id) ||
+      (selectedOffer?.offerVariants?.length === 1 ? selectedOffer.offerVariants[0] : undefined)
+    : undefined;
   const currentPrice =
-    matchedOfferVariant?.sellingPrice ??
-    (selectedOffer?.sellingPrice ?? (selectedVariant?.price || product.price));
-  const currentMrp =
-    matchedOfferVariant?.mrpPrice ??
-    (selectedOffer?.originalPrice ??
-      (product.originalPrice > currentPrice ? product.originalPrice : currentPrice));
-  const currentSavings = currentMrp - currentPrice;
-  const currentDiscountPercent =
-    currentMrp > currentPrice ? Math.round((currentSavings / currentMrp) * 100) : 0;
-
-  const currentStock =
-    matchedOfferVariant?.stock !== undefined
-      ? matchedOfferVariant.stock
-      : selectedOffer?.stock !== undefined
-      ? selectedOffer.stock
-      : selectedVariant && selectedVariant.stock !== undefined
-      ? selectedVariant.stock
-      : product.stockCount !== undefined
-      ? product.stockCount
-      : 15;
-
+    offerVariant?.sellingPrice ??
+    (!isListingSeller && selectedOffer ? selectedOffer.sellingPrice : selectedVariant?.price && selectedVariant.price > 0 ? selectedVariant.price : product.price);
+  const listedMrp =
+    offerVariant?.mrpPrice ??
+    (!isListingSeller && selectedOffer ? selectedOffer.originalPrice : selectedVariant?.originalPrice || product.originalPrice);
+  const currentMrp = Math.max(currentPrice, listedMrp || 0);
+  const discountPct = currentMrp > currentPrice ? Math.round(((currentMrp - currentPrice) / currentMrp) * 100) : 0;
+  const currentStock = comboMissing
+    ? 0
+    : offerVariant
+    ? offerVariant.stock
+    : !isListingSeller && selectedOffer
+    ? selectedOffer.stock
+    : selectedVariant
+    ? selectedVariant.stock
+    : product.stockCount ?? 0;
   const isOutOfStock = currentStock <= 0;
   const isLowStock = currentStock > 0 && currentStock <= 5;
-  const activeImage = product.images[activeImageIndex] || product.images[0];
 
-  // Sticky bar scroll listener
-  useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 600) {
-        setShowStickyBar(true);
-      } else {
-        setShowStickyBar(false);
-      }
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  const [quantity, setQuantity] = useState(1);
+  const maxQty = Math.max(1, Math.min(MAX_QTY, currentStock));
+  useEffect(() => setQuantity((q) => Math.min(q, maxQty)), [maxQty]);
 
-  // Image zoom handler
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setZoomPos({ x, y });
+  // ---- Policy facts ----
+  const nonReturnable =
+    Boolean(product.isCustomized) || (product.categoryPath || []).some((s) => NON_RETURNABLE_CATEGORY_SLUGS.has(s));
+  const isBook = (product.categoryPath || [])[0] === 'books';
+  const brandStoreHref = `/products?brand=${encodeURIComponent(product.brand)}`;
+  const showSizeGuide = hasSizeGuide({
+    chart: product.sizeChart,
+    kind: product.sizeChartKind,
+    fit: product.footwearFit,
+    offered: product.sizes || [],
+  });
+  const wearable = Boolean(product.sizeChartKind && product.sizeChartKind !== 'none' && product.sizeChartKind !== 'free-size');
+  const optionLabel = isBook ? 'Format' : wearable || product.sizeChartKind === 'free-size' ? 'Size' : 'Option';
+  const onlyPlaceholderSizes =
+    sizeOptions.length === 1 && ['standard', 'default', 'one size', 'free size'].includes(sizeOptions[0].size.trim().toLowerCase());
+
+  const specs = (product.customSpecs || []).filter((s) => s.label?.trim() && s.value?.trim());
+  const specRows = [
+    ...(specs.some((s) => same(s.label, 'brand') || same(s.label, 'author'))
+      ? []
+      : [{ label: isBook ? 'Author' : 'Brand', value: product.brand }]),
+    ...specs,
+    ...(product.isCustomized ? [{ label: 'Made to order', value: 'Yes, made after you order' }] : []),
+  ].filter((r) => r.value);
+  const descriptionParas = (product.description || '')
+    .split(/\n{2,}|\r\n\r\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const hasAplus = Boolean(product.aplusContent?.modules?.length);
+  const related = (product.relatedProducts || []).filter((r) => r.image);
+
+  // ---- Gallery ----
+  const [activeImage, setActiveImage] = useState(0);
+  const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
+  const current = images[activeImage] || images[0];
+  const stepImage = (dir: 1 | -1) => setActiveImage((i) => (i + dir + images.length) % images.length);
+
+  // ---- Feedback ----
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout>>();
+  const showToast = (message: string) => {
+    setToast(message);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 2600);
   };
 
-  // Add to Cart
-  const handleAddToCart = () => {
-    if (isOutOfStock) {
-      showToast('This item is currently out of stock.', 'info');
-      return;
-    }
-
-    const targetVariantId = selectedVariant?.id || `var-${product.id}`;
-    const targetOfferVariantId = matchedOfferVariant?.id || selectedOffer?.id;
-
-    addItem({
-      id: `cart-${product.id}-${selectedOffer?.id || 'default'}-${targetVariantId}-${Date.now()}`,
-      productId: product.id,
-      title: product.title,
-      brand: product.brand,
-      variantId: targetVariantId,
-      size: isUnstitchedOrFreeSize ? 'Free Size' : (selectedSize || undefined),
-      color: selectedColor?.name || undefined,
-      price: currentPrice,
-      originalPrice: currentMrp,
-      quantity,
-      image: activeImage.src,
-      vendorName: selectedOffer?.vendor?.storeName || product.vendorName,
-      vendorId: selectedOffer?.vendorId,
-      sellerOfferId: selectedOffer?.isOriginalCreator ? undefined : selectedOffer?.id,
-      offerVariantId: selectedOffer?.isOriginalCreator ? undefined : targetOfferVariantId,
-      handlingDays: selectedOffer?.handlingDays || 2,
-    });
-
-    showToast(`Added ${quantity} item(s) to Cart!`);
-  };
-
-  // Add to Cart for specific alternative Seller Offer
-  const handleAddToCartOffer = (offer: SellerOfferItem) => {
-    if (offer.stock <= 0) {
-      showToast(`${offer.vendor.storeName} is currently out of stock.`, 'info');
-      return;
-    }
-
-    const targetVariantId = selectedVariant?.id || `var-${product.id}`;
-    const matchedOV =
-      offer.offerVariants?.find((ov) => ov.productVariantId === selectedVariant?.id) ||
-      offer.offerVariants?.[0];
-
-    addItem({
-      id: `cart-${product.id}-${offer.id}-${targetVariantId}-${Date.now()}`,
-      productId: product.id,
-      title: product.title,
-      brand: product.brand,
-      variantId: targetVariantId,
-      size: isUnstitchedOrFreeSize ? 'Free Size' : (selectedSize || undefined),
-      color: selectedColor?.name || undefined,
-      price: matchedOV?.sellingPrice ?? offer.sellingPrice,
-      originalPrice: matchedOV?.mrpPrice ?? offer.originalPrice,
-      quantity: 1,
-      image: activeImage.src,
-      vendorName: offer.vendor.storeName,
-      vendorId: offer.vendorId,
-      sellerOfferId: offer.isOriginalCreator ? undefined : offer.id,
-      offerVariantId: offer.isOriginalCreator ? undefined : (matchedOV?.id || offer.id),
-      handlingDays: offer.handlingDays,
-    });
-
-    showToast(`Added to Bag from ${offer.vendor.storeName}!`);
-  };
-
-  // Select an offer to become the active offer on PDP
-  const handleSelectOffer = (offer: SellerOfferItem) => {
-    if (offer.stock <= 0) {
-      showToast(`Cannot select ${offer.vendor.storeName}: currently out of stock.`, 'info');
-      return;
-    }
-    setSelectedOffer(offer);
-    showToast(`Switched seller to ${offer.vendor.storeName}!`, 'info');
-  };
-
-  // Buy Now
-  const handleBuyNow = () => {
-    if (isOutOfStock) {
-      showToast('This item is currently out of stock.', 'info');
-      return;
-    }
-    handleAddToCart();
-    openCart();
-  };
-
-  // Wishlist toggle
+  // ---- Wishlist ----
+  const isWishlisted = useWishlistStore((s) =>
+    s.items.some((i) => i.id === product.id || i.productId === product.id || i.slug === product.slug)
+  );
+  const [wishlistBusy, setWishlistBusy] = useState(false);
   const toggleWishlist = async () => {
     if (wishlistBusy) return;
     setWishlistBusy(true);
@@ -828,1019 +196,736 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
         category: product.category,
         price: currentPrice,
         originalPrice: currentMrp,
-        discount: `${currentDiscountPercent}% OFF`,
+        discount: discountPct ? `${discountPct}% off` : '',
         rating: product.rating,
         reviewCount: product.reviewCount,
-        image: activeImage.src,
+        image: current?.src || '',
         inStock: !isOutOfStock,
         boardIds: ['all'],
       });
-      if (result === 'added') {
-        showToast('Saved to your Wishlist!');
-      } else {
-        showToast('Removed from Wishlist', 'info');
-      }
+      showToast(result === 'added' ? 'Saved to your wishlist' : 'Removed from your wishlist');
     } catch (err: any) {
-      // Sign-in errors open the global sign-in dialog (from the store); only toast other failures.
-      if (!(err instanceof WishlistAuthError)) {
-        showToast(err?.message || 'Could not update Wishlist.', 'info');
-      }
+      // Sign-in errors open the sign-in dialog from the store; toast anything else.
+      if (!(err instanceof WishlistAuthError)) showToast(err?.message || 'Could not update your wishlist.');
     } finally {
       setWishlistBusy(false);
     }
   };
 
-  const handleShare = () => {
-    if (typeof window !== 'undefined') {
-      navigator.clipboard.writeText(window.location.href);
-      showToast('Product link copied to clipboard!');
+  const handleShare = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: product.title, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      showToast('Link copied');
+    } catch {
+      /* share sheet dismissed */
     }
   };
 
-  return (
-    <div className="w-full bg-[#FFFFFF] min-h-screen text-[#0F1111] font-sans antialiased">
-      {/* Toast Notification */}
-      {toast.show && (
-        <div className="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl shadow-2xl bg-[#0F1111] text-white text-xs font-bold flex items-center gap-2.5 animate-in slide-in-from-bottom-5">
-          <CheckCircle className="h-4 w-4 text-[#FFD814]" />
-          <span>{toast.message}</span>
-        </div>
-      )}
+  // ---- Cart ----
+  const addOfferToCart = (offer: SellerOfferItem | undefined, qty: number): boolean => {
+    if (comboMissing) {
+      showToast(`This ${optionLabel.toLowerCase()} and colour combination isn't available.`);
+      return false;
+    }
+    const fromListing = !offer || offer.id === listingOffer?.id;
+    const ov = fromListing
+      ? undefined
+      : offer?.offerVariants?.find((x) => x.productVariantId === selectedVariant?.id) ||
+        (offer?.offerVariants?.length === 1 ? offer.offerVariants[0] : undefined);
+    const stock = ov ? ov.stock : fromListing ? currentStock : offer?.stock ?? 0;
+    if (stock <= 0) {
+      showToast('This option is out of stock.');
+      return false;
+    }
+    addItem({
+      id: `cart-${product.id}-${offer?.id || 'listing'}-${selectedVariant?.id || 'default'}`,
+      productId: product.id,
+      title: product.title,
+      brand: product.brand,
+      variantId: selectedVariant?.id || '',
+      size: selectedVariant?.size || selectedSize || undefined,
+      color: selectedVariant?.color || selectedColor?.name || undefined,
+      price: ov?.sellingPrice ?? (fromListing ? currentPrice : offer!.sellingPrice),
+      originalPrice: ov?.mrpPrice ?? (fromListing ? currentMrp : offer!.originalPrice),
+      quantity: qty,
+      image: current?.src || '',
+      vendorName: offer?.vendor?.storeName || product.vendorName,
+      vendorId: offer?.vendorId,
+      sellerOfferId: fromListing ? undefined : offer?.id,
+      offerVariantId: fromListing ? undefined : ov?.id,
+      handlingDays: offer?.handlingDays || undefined,
+    });
+    return true;
+  };
 
-      {/* Breadcrumb Navigation */}
-      <div className="border-b border-[#EAEDED] bg-white">
-        <div className="max-w-[1500px] mx-auto px-4 sm:px-6 py-2.5 text-xs text-[#565959] flex items-center gap-1.5 flex-wrap">
-          {product.breadcrumb.map((crumb, idx) => (
-            <React.Fragment key={crumb.label}>
-              {idx > 0 && <span className="text-[#888C8C]">›</span>}
+  const handleAddToCart = () => {
+    if (addOfferToCart(selectedOffer, quantity)) showToast('Added to cart');
+  };
+  const handleBuyNow = () => {
+    if (addOfferToCart(selectedOffer, quantity)) router.push('/checkout');
+  };
+
+  // ---- Other sellers drawer ----
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setDrawerOpen(false);
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [drawerOpen]);
+
+  // ---- Sticky bar: appears once the main buttons scroll out of view ----
+  const buyRef = useRef<HTMLDivElement>(null);
+  const [showSticky, setShowSticky] = useState(false);
+  useEffect(() => {
+    const el = buyRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setShowSticky(!entry.isIntersecting && entry.boundingClientRect.top < 0));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const sections = [
+    { id: 'overview', label: 'Overview', show: descriptionParas.length > 0 || hasAplus },
+    { id: 'specifications', label: 'Specifications', show: specRows.length > 0 },
+    { id: 'size-chart', label: 'Size chart', show: showSizeGuide },
+    { id: 'customer-reviews', label: 'Reviews', show: true },
+    { id: 'similar', label: 'Similar products', show: related.length > 0 },
+  ].filter((s) => s.show);
+
+  const sellerName = selectedOffer?.vendor?.storeName || product.vendorName;
+
+  return (
+    <div className="min-h-screen w-full bg-white text-[#0F1111] antialiased">
+      {/* Breadcrumb */}
+      <nav aria-label="Breadcrumb" className="mx-auto max-w-[1400px] px-4 pt-4 sm:px-6">
+        <ol className="flex flex-wrap items-center gap-1.5 text-xs text-[#565959]">
+          {product.breadcrumb.map((crumb) => (
+            <li key={crumb.href + crumb.label} className="flex items-center gap-1.5">
               <Link href={crumb.href} className="hover:text-[#007185] hover:underline">
                 {crumb.label}
               </Link>
-            </React.Fragment>
+              <ChevronRight className="h-3 w-3 text-[#8A8F8F]" aria-hidden="true" />
+            </li>
           ))}
-          <span className="text-[#888C8C]">›</span>
-          <span className="text-[#0F1111] font-semibold truncate max-w-xs">{product.title}</span>
-        </div>
-      </div>
+          <li className="max-w-[16rem] truncate text-[#0F1111]" aria-current="page">
+            {product.title}
+          </li>
+        </ol>
+      </nav>
 
-      {/* ===================================================================== */}
-      {/* PRIMARY PRODUCT SECTION (AMAZON 3-COLUMN ARCHITECTURE)               */}
-      {/* Left: Gallery (5 cols) | Center: Details (4 cols) | Right: Buy Box (3 cols) */}
-      {/* ===================================================================== */}
-      <section className="max-w-[1500px] mx-auto px-4 sm:px-6 py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* ================================================================= */}
-          {/* COLUMN 1: PRODUCT GALLERY WITH THUMBNAILS & ZOOM (5 COLS)        */}
-          {/* ================================================================= */}
-          <div className="lg:col-span-5 flex flex-col-reverse sm:flex-row gap-4 lg:sticky lg:top-24">
-            {/* Thumbnails strip */}
-            {product.images.length > 1 && (
-              <div className="flex sm:flex-col gap-2.5 overflow-x-auto sm:overflow-visible shrink-0 pb-2 sm:pb-0 no-scrollbar">
-                {product.images.map((img, idx) => {
-                  const isActive = activeImageIndex === idx;
-                  return (
+      <section className="mx-auto grid max-w-[1400px] grid-cols-1 gap-8 px-4 pb-12 pt-5 sm:px-6 lg:grid-cols-12 lg:gap-12">
+        {/* ============ Gallery ============ */}
+        <div className="lg:col-span-7">
+          <div className="lg:sticky lg:top-[124px]">
+            <div className="flex flex-col-reverse gap-3 md:flex-row">
+              {images.length > 1 && (
+                <div className="hidden gap-2 md:flex md:max-h-[680px] md:flex-col md:overflow-y-auto no-scrollbar" role="tablist" aria-label="Product photos">
+                  {images.map((img, idx) => (
                     <button
                       key={img.id}
                       type="button"
-                      onMouseEnter={() => setActiveImageIndex(idx)}
-                      onClick={() => setActiveImageIndex(idx)}
-                      className={`relative w-14 h-18 sm:w-16 sm:h-20 rounded-md overflow-hidden bg-[#F7F8F8] border transition-all shrink-0 ${
-                        isActive
-                          ? 'border-[#007185] ring-2 ring-[#007185]/30 shadow-sm'
-                          : 'border-[#D5D9D9] hover:border-[#565959] opacity-80 hover:opacity-100'
+                      role="tab"
+                      aria-selected={idx === activeImage}
+                      aria-label={`Photo ${idx + 1} of ${images.length}`}
+                      onClick={() => setActiveImage(idx)}
+                      onMouseEnter={() => setActiveImage(idx)}
+                      className={`relative h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-[#F7F8F8] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007185] ${
+                        idx === activeImage ? 'ring-2 ring-[#0F1111]' : 'opacity-70 hover:opacity-100'
                       }`}
-                      title={img.title}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={img.src} alt={img.alt} className="w-full h-full object-contain p-1" />
+                      <img src={img.src} alt="" className="h-full w-full object-contain p-1.5 mix-blend-multiply" />
                     </button>
-                  );
-                })}
-              </div>
-            )}
+                  ))}
+                </div>
+              )}
 
-            {/* Main Primary Image with Magnifier Zoom */}
-            <div className="relative flex-1 rounded-xl overflow-hidden bg-[#F7F8F8] border border-[#D5D9D9] shadow-sm group">
-              <div
-                className="relative w-full aspect-[3/4] overflow-hidden cursor-crosshair flex items-center justify-center bg-white p-3"
-                onMouseEnter={() => setIsZooming(true)}
-                onMouseLeave={() => setIsZooming(false)}
-                onMouseMove={handleMouseMove}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  key={activeImage.id || activeImage.src}
-                  src={activeImage.src}
-                  alt={activeImage.alt}
-                  fetchPriority="high"
-                  loading="eager"
-                  decoding="async"
-                  style={
-                    isZooming
-                      ? {
-                          transformOrigin: `${zoomPos.x}% ${zoomPos.y}%`,
-                          transform: 'scale(1.8)',
-                        }
-                      : { transform: 'scale(1)' }
-                  }
-                  className="max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-100 ease-out select-none mx-auto animate-in fade-in duration-200"
-                />
+              <div className="relative flex-1 overflow-hidden rounded-3xl bg-[#F7F8F8]">
+                {current ? (
+                  <div
+                    className="relative flex aspect-square w-full items-center justify-center overflow-hidden md:cursor-zoom-in lg:aspect-auto lg:h-[min(680px,calc(100vh-150px))]"
+                    onMouseMove={(e) => {
+                      if (window.matchMedia('(hover: none)').matches) return;
+                      const r = e.currentTarget.getBoundingClientRect();
+                      setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
+                    }}
+                    onMouseLeave={() => setZoom(null)}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      key={current.src}
+                      src={current.src}
+                      alt={current.alt}
+                      fetchPriority="high"
+                      className="h-full w-full select-none object-contain p-6 mix-blend-multiply transition-transform duration-150 ease-out motion-reduce:transition-none"
+                      style={zoom ? { transformOrigin: `${zoom.x}% ${zoom.y}%`, transform: 'scale(1.9)' } : undefined}
+                      draggable={false}
+                    />
+                  </div>
+                ) : (
+                  <div className="flex aspect-square w-full flex-col items-center justify-center gap-2 text-[#565959]">
+                    <ImageOff className="h-8 w-8" aria-hidden="true" />
+                    <span className="text-sm">No photos yet</span>
+                  </div>
+                )}
 
-                {/* Overlays / Badges */}
-                <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10 pointer-events-none">
+                {/* Labels the data supports */}
+                <div className="pointer-events-none absolute left-4 top-4 flex flex-col items-start gap-1.5">
                   {product.badge && (
-                    <span className="bg-[#800020] text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded shadow-md flex items-center gap-1">
-                      <Sparkles className="h-3 w-3 text-[#FFD814]" />
-                      <span>{product.badge}</span>
-                    </span>
+                    <span className="rounded-full bg-[#0F1111] px-3 py-1 text-xs font-semibold text-white">{product.badge}</span>
                   )}
-                  {isMobileOrElectronic ? null : product.isCustomized ? (
-                    <span className="bg-[#FFD814] text-[#0F1111] text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded shadow-md border border-[#FCD200]">
-                      Customized / Made to Order
-                    </span>
-                  ) : (
-                    <span className="bg-emerald-700 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded shadow-md">
-                      Ready to Ship
-                    </span>
+                  {product.isCustomized && (
+                    <span className="rounded-full bg-[#FFD814] px-3 py-1 text-xs font-semibold text-[#0F1111]">Made to order</span>
                   )}
                 </div>
 
-                {/* Top-Right Wishlist and Share Buttons */}
-                <div className="absolute top-3 right-3 flex flex-col gap-2 z-10">
+                <div className="absolute right-4 top-4 flex flex-col gap-2">
                   <button
                     type="button"
                     onClick={toggleWishlist}
-                    className="w-9 h-9 rounded-full bg-white/90 backdrop-blur-md border border-[#D5D9D9] flex items-center justify-center shadow-md hover:scale-105 active:scale-95 transition-all"
-                    title={isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}
+                    disabled={wishlistBusy}
+                    aria-pressed={isWishlisted}
+                    aria-label={isWishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
+                    className="grid h-10 w-10 place-items-center rounded-full bg-white shadow-sm ring-1 ring-black/5 transition hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007185]"
                   >
-                    <Heart
-                      className={`h-4 w-4 ${isWishlisted ? 'text-[#CC0C39] fill-[#CC0C39]' : 'text-[#565959]'}`}
-                    />
+                    <Heart className={`h-[18px] w-[18px] ${isWishlisted ? 'fill-[#CC0C39] text-[#CC0C39]' : 'text-[#0F1111]'}`} />
                   </button>
                   <button
                     type="button"
                     onClick={handleShare}
-                    className="w-9 h-9 rounded-full bg-white/90 backdrop-blur-md border border-[#D5D9D9] flex items-center justify-center shadow-md hover:scale-105 active:scale-95 transition-all text-[#565959] hover:text-[#007185]"
-                    title="Share Product"
+                    aria-label="Share this product"
+                    className="grid h-10 w-10 place-items-center rounded-full bg-white shadow-sm ring-1 ring-black/5 transition hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007185]"
                   >
-                    <Share2 className="h-4 w-4" />
+                    <Share2 className="h-[18px] w-[18px]" />
                   </button>
                 </div>
 
-                {/* Hover Zoom Helper */}
-                {!isZooming && (
-                  <div className="absolute bottom-3 left-3 bg-white/80 backdrop-blur-sm border border-[#D5D9D9] px-2.5 py-1 rounded text-[10px] font-semibold text-[#565959] flex items-center gap-1 shadow-sm pointer-events-none">
-                    <Eye className="h-3 w-3 text-[#007185]" />
-                    <span>Roll over image to zoom in</span>
-                  </div>
+                {images.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => stepImage(-1)}
+                      aria-label="Previous photo"
+                      className="absolute left-3 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/90 shadow-sm ring-1 ring-black/5 md:hidden"
+                    >
+                      <ChevronLeft className="h-5 w-5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => stepImage(1)}
+                      aria-label="Next photo"
+                      className="absolute right-3 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/90 shadow-sm ring-1 ring-black/5 md:hidden"
+                    >
+                      <ChevronRight className="h-5 w-5" />
+                    </button>
+                    <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1.5 md:hidden" aria-hidden="true">
+                      {images.map((img, idx) => (
+                        <span key={img.id} className={`h-1.5 rounded-full transition-all ${idx === activeImage ? 'w-5 bg-[#0F1111]' : 'w-1.5 bg-[#0F1111]/25'}`} />
+                      ))}
+                    </div>
+                  </>
                 )}
               </div>
             </div>
           </div>
+        </div>
 
-          {/* ================================================================= */}
-          {/* COLUMN 2: CORE DETAILS, RATINGS, VARIANTS & HIGHLIGHTS (4 COLS)   */}
-          {/* ================================================================= */}
-          <div className="lg:col-span-4 space-y-4">
-            {/* Brand Store Link */}
-            <div>
-              <Link
-                href={brandStoreHref}
-                className="text-xs font-bold text-[#007185] hover:underline"
-              >
-                {isBook
-                  ? `by ${product.brand} (Author)`
-                  : `Visit the ${product.brand} ${isAppliance ? 'Appliances Store' : 'Store'}`}
-              </Link>
-              <h1 className="text-xl sm:text-2xl font-headline font-bold text-[#0F1111] leading-snug mt-1">
-                {product.title}
-              </h1>
-              {product.subtitle && !product.subtitle.trim().startsWith('{') && (
-                <p className="text-xs text-[#565959] mt-0.5 leading-relaxed">{product.subtitle}</p>
-              )}
-            </div>
-
-            {/* Ratings & reviews (only when there are real reviews) */}
-            <div className="flex items-center gap-2 flex-wrap text-xs pb-3 border-b border-[#EAEDED]">
+        {/* ============ Details and purchase ============ */}
+        <div className="flex flex-col gap-6 lg:col-span-5">
+          <header className="space-y-2">
+            <Link href={brandStoreHref} className="text-sm font-semibold text-[#007185] hover:underline">
+              {isBook ? `by ${product.brand}` : product.brand}
+            </Link>
+            <h1 className="text-2xl font-semibold leading-tight tracking-tight sm:text-[28px]">{product.title}</h1>
+            {product.subtitle && <p className="text-sm leading-relaxed text-[#565959]">{product.subtitle}</p>}
+            <a href="#customer-reviews" className="inline-flex items-center gap-2 text-sm hover:underline">
               {product.reviewCount > 0 ? (
-              <>
-              <div className="flex items-center gap-1 text-[#FFA41C]">
-                <div className="flex items-center">
-                  {[1, 2, 3, 4, 5].map((s) => (
-                    <Star
-                      key={s}
-                      className={`h-4 w-4 ${
-                        s <= Math.round(product.rating)
-                          ? 'fill-[#FFA41C] text-[#FFA41C]'
-                          : 'text-[#D5D9D9]'
-                      }`}
-                    />
-                  ))}
-                </div>
-                <span className="font-bold text-[#0F1111] ml-1">{product.rating.toFixed(1)}</span>
-              </div>
-              <span className="text-[#565959]">|</span>
-              <a href="#customer-reviews" className="text-[#007185] hover:underline">
-                {product.reviewCount} customer {product.reviewCount === 1 ? 'review' : 'reviews'}
-              </a>
-              </>
+                <>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#F7F8F8] px-2.5 py-1 font-semibold">
+                    {product.rating.toFixed(1)}
+                    <Star className="h-3.5 w-3.5 fill-[#FFA41C] text-[#FFA41C]" aria-hidden="true" />
+                  </span>
+                  <span className="text-[#007185]">
+                    {product.reviewCount.toLocaleString('en-IN')} {product.reviewCount === 1 ? 'review' : 'reviews'}
+                  </span>
+                </>
               ) : (
-                <a href="#customer-reviews" className="text-[#565959] hover:text-[#007185] hover:underline">
-                  No reviews yet
-                </a>
+                <span className="text-[#565959]">No reviews yet</span>
+              )}
+            </a>
+          </header>
+
+          {/* Price */}
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="text-[32px] font-semibold leading-none tabular-nums">{formatINR(currentPrice)}</span>
+              {discountPct > 0 && (
+                <>
+                  <span className="text-sm text-[#565959]">
+                    M.R.P. <span className="line-through tabular-nums">{formatINR(currentMrp)}</span>
+                  </span>
+                  <span className="rounded-full bg-[#CC0C39]/10 px-2.5 py-0.5 text-sm font-semibold text-[#CC0C39]">{discountPct}% off</span>
+                </>
+              )}
+            </div>
+            <p className="text-xs text-[#565959]">Inclusive of all taxes</p>
+          </div>
+
+          {/* Colour */}
+          {colors.length > 0 && !(colors.length === 1 && variants.every((v) => !v.color)) && (
+            <fieldset className="space-y-3">
+              <legend className="text-sm">
+                <span className="text-[#565959]">Colour: </span>
+                <span className="font-semibold">{selectedColor?.name}</span>
+              </legend>
+              <div className="flex flex-wrap gap-2.5">
+                {colors.map((color) => {
+                  const selected = selectedColor?.name === color.name;
+                  const soldOut = variants.length > 0 && !variants.some((v) => same(v.color, color.name) && v.stock > 0);
+                  return (
+                    <button
+                      key={color.name}
+                      type="button"
+                      onClick={() => handleSelectColor(color)}
+                      aria-pressed={selected}
+                      aria-label={`${color.name}${soldOut ? ', out of stock' : ''}`}
+                      title={color.name}
+                      className={`relative h-16 w-14 overflow-hidden rounded-xl bg-[#F7F8F8] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007185] focus-visible:ring-offset-2 ${
+                        selected ? 'ring-2 ring-[#0F1111] ring-offset-2' : 'ring-1 ring-[#D5D9D9] hover:ring-[#565959]'
+                      } ${soldOut ? 'opacity-50' : ''}`}
+                    >
+                      {color.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={color.imageUrl} alt="" className="h-full w-full object-cover" />
+                      ) : (
+                        <span className="absolute inset-2 rounded-lg" style={{ backgroundColor: color.hex }} />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
+
+          {/* Size / option */}
+          {sizeOptions.length > 0 && !onlyPlaceholderSizes && (
+            <fieldset className="space-y-3">
+              <div className="flex items-center justify-between">
+                <legend className="text-sm">
+                  <span className="text-[#565959]">{optionLabel}: </span>
+                  <span className="font-semibold">{selectedSize || 'Choose one'}</span>
+                </legend>
+                {showSizeGuide && (
+                  <a href="#size-chart" className="inline-flex items-center gap-1 text-sm font-semibold text-[#007185] hover:underline">
+                    <Ruler className="h-4 w-4" aria-hidden="true" />
+                    Size chart
+                  </a>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {sizeOptions.map((s) => {
+                  const selected = same(selectedSize, s.size);
+                  return (
+                    <button
+                      key={s.size}
+                      type="button"
+                      disabled={s.disabled}
+                      onClick={() => setSelectedSize(s.size)}
+                      aria-pressed={selected}
+                      aria-label={`${optionLabel} ${s.size}${s.disabled ? ', out of stock' : ''}`}
+                      className={`min-w-[3.25rem] rounded-full px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007185] focus-visible:ring-offset-2 ${
+                        selected
+                          ? 'bg-[#0F1111] text-white'
+                          : s.disabled
+                          ? 'cursor-not-allowed bg-[#F7F8F8] text-[#8A8F8F] line-through'
+                          : 'bg-white ring-1 ring-[#D5D9D9] hover:ring-[#0F1111]'
+                      }`}
+                    >
+                      {s.size}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
+
+          {/* Purchase card */}
+          <div className="rounded-3xl border border-[#E3E6E6] p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                {comboMissing ? (
+                  <p className="font-semibold text-[#B12704]">Not available in this combination</p>
+                ) : isOutOfStock ? (
+                  <p className="font-semibold text-[#B12704]">Out of stock</p>
+                ) : isLowStock ? (
+                  <p className="font-semibold text-[#B12704]">Only {currentStock} left</p>
+                ) : (
+                  <p className="font-semibold text-[#067D62]">In stock</p>
+                )}
+                <p className="mt-0.5 text-sm text-[#565959]">
+                  {product.isCustomized
+                    ? 'Made after you order, so dispatch takes longer.'
+                    : selectedOffer && selectedOffer.handlingDays > 0
+                    ? `Usually dispatched within ${selectedOffer.handlingDays} business ${selectedOffer.handlingDays === 1 ? 'day' : 'days'}.`
+                    : 'Ships from the seller after you order.'}
+                </p>
+              </div>
+              {!isOutOfStock && (
+                <div className="flex shrink-0 items-center rounded-full ring-1 ring-[#D5D9D9]" role="group" aria-label="Quantity">
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    disabled={quantity <= 1}
+                    aria-label="Decrease quantity"
+                    className="grid h-10 w-10 place-items-center rounded-full disabled:text-[#C7C9C9]"
+                  >
+                    <Minus className="h-4 w-4" />
+                  </button>
+                  <span className="w-6 text-center text-sm font-semibold tabular-nums" aria-live="polite">
+                    {quantity}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
+                    disabled={quantity >= maxQty}
+                    aria-label="Increase quantity"
+                    className="grid h-10 w-10 place-items-center rounded-full disabled:text-[#C7C9C9]"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
               )}
             </div>
 
-            {/* Pricing Section (Amazon Style) */}
-            <div className="space-y-1 pb-4 border-b border-[#EAEDED]">
-              <div className="flex items-baseline gap-2">
-                {currentDiscountPercent > 0 && (
-                  <span className="text-2xl font-light text-[#CC0C39]">
-                    -{currentDiscountPercent}%
+            <div ref={buyRef} className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                disabled={isOutOfStock}
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#FFD814] px-6 text-sm font-semibold text-[#0F1111] transition hover:bg-[#F7CA00] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007185] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#F0F2F2] disabled:text-[#8A8F8F]"
+              >
+                <ShoppingCart className="h-[18px] w-[18px]" aria-hidden="true" />
+                Add to cart
+              </button>
+              <button
+                type="button"
+                onClick={handleBuyNow}
+                disabled={isOutOfStock}
+                className="inline-flex h-12 items-center justify-center rounded-full bg-[#0F1111] px-6 text-sm font-semibold text-white transition hover:bg-[#2A2F2F] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007185] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#F0F2F2] disabled:text-[#8A8F8F]"
+              >
+                Buy now
+              </button>
+            </div>
+            {isOutOfStock && (
+              <button
+                type="button"
+                onClick={toggleWishlist}
+                className="mt-2.5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold ring-1 ring-[#D5D9D9] hover:bg-[#F7F8F8]"
+              >
+                <Heart className={`h-4 w-4 ${isWishlisted ? 'fill-[#CC0C39] text-[#CC0C39]' : ''}`} aria-hidden="true" />
+                {isWishlisted ? 'Saved to wishlist' : 'Save to wishlist'}
+              </button>
+            )}
+
+            <dl className="mt-6 space-y-3.5 border-t border-[#E3E6E6] pt-5 text-sm">
+              <Fact icon={Truck} label="Delivery">
+                Free delivery · ₹49 packaging fee per order
+                {activeAddress && (
+                  <span className="mt-0.5 flex items-center gap-1 text-[#565959]">
+                    <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                    To {activeAddress.city} {activeAddress.pincode}
                   </span>
                 )}
-                <div className="flex items-start">
-                  <span className="text-xs font-bold text-[#0F1111] mt-1 mr-0.5">₹</span>
-                  <span className="text-3xl font-extrabold text-[#0F1111]">
-                    {currentPrice.toLocaleString('en-IN')}
-                  </span>
-                </div>
-              </div>
+              </Fact>
+              <Fact icon={RotateCcw} label="Returns">
+                {nonReturnable
+                  ? 'Not returnable. You can still report a damaged, defective or wrong item.'
+                  : `${DEFAULT_RETURN_WINDOW_DAYS}-day returns after delivery`}
+              </Fact>
+              <Fact icon={Wallet} label="Payment">
+                UPI, cards or net banking, or Cash on Delivery
+              </Fact>
+              <Fact icon={Store} label="Sold by">
+                <span className="font-medium">{sellerName}</span>
+                {selectedOffer?.shipsFrom && <span className="text-[#565959]"> · ships from {selectedOffer.shipsFrom}</span>}
+                {!isListingSeller && (
+                  <button type="button" onClick={() => setSelectedOffer(listingOffer)} className="ml-2 text-[#007185] hover:underline">
+                    Back to original seller
+                  </button>
+                )}
+              </Fact>
+            </dl>
 
-              {currentMrp > currentPrice && (
-                <div className="text-xs text-[#565959]">
-                  M.R.P.: <span className="line-through">{formatINR(currentMrp)}</span>
-                </div>
-              )}
-
-              <p className="text-[11px] text-[#565959]">
-                Inclusive of all taxes.
-              </p>
-            </div>
-
-            {/* Color Selector — Amazon-Style Image Swatches */}
-            {!isBook && product.colors && product.colors.length > 0 && (
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#565959]">
-                    Color:{' '}
-                    <strong className="text-[#0F1111] font-bold">{selectedColor?.name}</strong>
-                  </span>
-                  <span className="text-[11px] font-semibold text-[#565959]">
-                    {product.colors.length} {product.colors.length === 1 ? 'choice' : 'choices'}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2.5 overflow-x-auto pb-1.5 scrollbar-thin">
-                  {product.colors.map((color) => {
-                    const isSelected = selectedColor?.name === color.name;
-                    const swatchImg =
-                      color.imageUrl ||
-                      (product.colors && product.colors.length === 1 ? product.images[0]?.src : undefined);
-
-                    return (
-                      <button
-                        key={color.name}
-                        type="button"
-                        onClick={() => handleSelectColor(color)}
-                        className={`group relative flex flex-col items-center p-1 rounded-lg border-2 transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007185] focus-visible:ring-offset-2 ${
-                          isSelected
-                            ? 'border-[#007185] ring-2 ring-[#007185]/20 bg-[#007185]/5 shadow-sm'
-                            : 'border-[#D5D9D9] hover:border-[#565959] bg-white'
-                        }`}
-                        title={`Select ${color.name}`}
-                        aria-label={`Color ${color.name}${isSelected ? ' (Selected)' : ''}`}
-                        aria-pressed={isSelected}
-                      >
-                        {/* Square Swatch Thumbnail */}
-                        <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-md overflow-hidden bg-[#F7F8F8] flex items-center justify-center relative">
-                          {swatchImg ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={swatchImg}
-                              alt={color.name}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-                            />
-                          ) : color.hex ? (
-                            <div
-                              className="w-full h-full flex items-center justify-center shadow-inner"
-                              style={{ backgroundColor: color.hex }}
-                            >
-                              <span className="text-[10px] font-bold text-white/90 drop-shadow uppercase">
-                                {color.name.slice(0, 3)}
-                              </span>
-                            </div>
-                          ) : (
-                            <div className="w-full h-full bg-[#E3E6E6] flex items-center justify-center">
-                              <span className="text-[10px] font-bold text-[#565959]">
-                                {color.name.slice(0, 2)}
-                              </span>
-                            </div>
-                          )}
-
-                          {isSelected && (
-                            <div className="absolute top-1 right-1 w-3.5 h-3.5 rounded-full bg-[#007185] text-white flex items-center justify-center shadow">
-                              <Check className="w-2.5 h-2.5" />
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Color name caption under swatch */}
-                        <span
-                          className={`text-[10px] mt-1 max-w-[64px] truncate text-center font-medium ${
-                            isSelected ? 'font-bold text-[#007185]' : 'text-[#565959]'
-                          }`}
-                        >
-                          {color.name}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+            {otherOffers.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(true)}
+                className="mt-5 flex w-full items-center justify-between rounded-2xl bg-[#F7F8F8] px-4 py-3 text-left text-sm transition hover:bg-[#EEF0F0]"
+              >
+                <span>
+                  <span className="font-semibold">
+                    {otherOffers.length} other {otherOffers.length === 1 ? 'seller' : 'sellers'}
+                  </span>{' '}
+                  <span className="text-[#565959]">from {formatINR(Math.min(...otherOffers.map((o) => o.sellingPrice)))}</span>
+                </span>
+                <ChevronRight className="h-4 w-4 text-[#565959]" aria-hidden="true" />
+              </button>
             )}
+          </div>
 
-            {/* Size / Storage Variant Selector with Live Stock Indication */}
-            {product.sizes &&
-              product.sizes.length > 0 &&
-              !(
-                product.colors &&
-                product.colors.length > 0 &&
-                uniqueSizesList.every((s) => {
-                  const lower = (s.size || '').toLowerCase().trim();
-                  return (
-                    lower === 'standard edition' ||
-                    lower === 'standard' ||
-                    lower === 'default' ||
-                    lower === 'regular' ||
-                    lower === 'one size'
-                  );
-                })
-              ) && (
-              <div className="space-y-2 pt-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#565959]">
-                    {isBook
-                      ? 'Binding / Format:'
-                      : isMobilePhone
-                      ? 'Storage / Variant:'
-                      : isCamera
-                      ? 'Kit / Configuration:'
-                      : isAppliance
-                      ? 'Capacity / Star Rating:'
-                      : isAudioOrHeadphones
-                      ? 'Edition / Style:'
-                      : isLaptopOrComputer
-                      ? 'Configuration / Spec:'
-                      : isMobileOrElectronic
-                      ? 'Option / Variant:'
-                      : 'Size:'}{' '}
-                    <strong className="text-[#0F1111]">{selectedSize}</strong>
-                  </span>
-                  {/* Size chart link (only when there is a chart to show) */}
-                  {showSizeGuide && (
-                    <a
-                      href="#size-chart"
-                      className="text-[#007185] hover:underline flex items-center gap-1 font-semibold text-xs"
-                    >
-                      <Ruler className="h-3 w-3" />
-                      <span>Size chart</span>
-                    </a>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {isFashionCategory && (isUnstitchedOrFreeSize || (product.sizes.length === 1 && product.sizes[0].size.toLowerCase().includes('free'))) ? (
-                    <span className="inline-block px-3 py-1 bg-[#F7F8F8] border border-[#D5D9D9] rounded-md text-xs font-bold text-[#0F1111]">
-                      Free size
-                    </span>
-                  ) : (
-                    uniqueSizesList.map((s) => {
-                      const isSelected = selectedSize === s.size;
-                      return (
-                        <button
-                          key={s.size}
-                          type="button"
-                          disabled={s.disabled}
-                          onClick={() => setSelectedSize(s.size)}
-                          className={`min-w-14 px-3.5 py-2 rounded-md text-xs font-bold transition-all border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007185] focus-visible:ring-offset-2 ${
-                            isSelected
-                              ? 'border-[#007185] bg-[#007185]/10 text-[#007185] shadow-sm ring-1 ring-[#007185]'
-                              : s.disabled
-                              ? 'border-[#E5E7EB] bg-[#F7F8F8] text-stone-400 line-through cursor-not-allowed opacity-60'
-                              : 'border-[#D5D9D9] bg-white text-[#0F1111] hover:border-[#565959] cursor-pointer'
-                          }`}
-                          title={s.disabled ? `${s.size} - Currently out of stock` : `${s.size}`}
-                          aria-label={`${isMobileOrElectronic ? 'Storage' : 'Size'} ${s.size}${isSelected ? ' (Selected)' : ''}${s.disabled ? ' (Out of stock)' : ''}`}
-                          aria-pressed={isSelected}
-                        >
-                          {s.size}
-                        </button>
-                      );
-                    })
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Bullet Highlights ("About this item"): the seller's own, nothing invented */}
-            {product.highlights && product.highlights.length > 0 && (
-            <div className="pt-4 border-t border-[#EAEDED] space-y-2">
-              <h3 className="font-headline font-bold text-sm text-[#0F1111]">About this item</h3>
-              <ul className="space-y-1.5 text-xs text-[#0F1111] leading-relaxed list-disc list-inside">
+          {/* About this item: the seller's own points */}
+          {product.highlights && product.highlights.length > 0 && (
+            <div className="space-y-3">
+              <h2 className="text-base font-semibold">About this item</h2>
+              <ul className="space-y-2.5 text-sm leading-relaxed">
                 {product.highlights.map((hl, i) => (
-                  <li key={i} className="text-[#0F1111]">
+                  <li key={i} className="flex gap-3">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#007185]" aria-hidden="true" />
                     <span>{hl}</span>
                   </li>
                 ))}
               </ul>
             </div>
-            )}
-          </div>
-
-          {/* ================================================================= */}
-          {/* COLUMN 3: AMAZON-STYLE BUY BOX CARD (3 COLS)                     */}
-          {/* ================================================================= */}
-          <div className="lg:col-span-3 lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto pr-1 no-scrollbar space-y-3">
-            <div className="rounded-2xl border border-[#D5D9D9] bg-white p-4 shadow-md space-y-3">
-              {/* Buy Box Featured Status Pill */}
-              {selectedOffer &&
-                !(selectedOffer.isOriginalCreator || selectedOffer.vendorId === product.originalVendorId || selectedOffer.vendor.storeName === product.vendorName) && (
-                <div className="flex items-center justify-between pb-1">
-                  <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-[#007185] bg-[#007185]/10 border border-[#007185]/30 px-2 py-0.5 rounded-full">
-                    <Check className="h-3 w-3" />
-                    <span>Alternative Seller Selected</span>
-                  </span>
-                </div>
-              )}
-
-              {/* Buy Box Price */}
-              <div>
-                <div className="flex items-baseline gap-1.5 flex-wrap">
-                  <span className="text-sm font-bold text-[#0F1111]">₹</span>
-                  <span className="text-2xl font-extrabold text-[#0F1111]">
-                    {currentPrice.toLocaleString('en-IN')}
-                  </span>
-                  {currentMrp > currentPrice && (
-                    <>
-                      <span className="text-xs text-[#565959] line-through font-medium">
-                        ₹{currentMrp.toLocaleString('en-IN')}
-                      </span>
-                      <span className="text-xs font-bold text-[#CC0C39]">
-                        {currentDiscountPercent}% OFF
-                      </span>
-                    </>
-                  )}
-                </div>
-                <p className="text-[11px] text-[#007185] font-semibold mt-0.5">
-                  FREE delivery · ₹49 packaging fee at checkout
-                </p>
-              </div>
-
-              {/* Delivery Estimation & Pincode Check */}
-              <div className="text-xs space-y-1 text-[#565959] pb-2 border-b border-[#EAEDED]">
-                <div className="flex items-center gap-1.5 text-[#0F1111] font-semibold">
-                  <MapPin className="h-3.5 w-3.5 text-[#007185] shrink-0" />
-                  <span suppressHydrationWarning>
-                    {mounted && activeAddress
-                      ? `Deliver to ${activeAddress.city} ${activeAddress.pincode}`
-                      : 'Delivery across India'}
-                  </span>
-                </div>
-                {product.isCustomized ? (
-                  <p className="text-[11px] text-[#565959]">Made after you order, so it takes longer to dispatch.</p>
-                ) : selectedOffer && selectedOffer.handlingDays > 0 ? (
-                  <p className="text-[11px] text-[#067D62] font-bold">
-                    Usually dispatched within {selectedOffer.handlingDays} business{' '}
-                    {selectedOffer.handlingDays === 1 ? 'day' : 'days'}
-                  </p>
-                ) : null}
-              </div>
-
-              {/* Stock Status Indicator */}
-              <div className="space-y-1">
-                {isOutOfStock ? (
-                  <div className="text-sm font-bold text-[#CC0C39]">Currently Out of Stock</div>
-                ) : isLowStock ? (
-                  <div className="text-sm font-bold text-[#B12704]">
-                    Only {currentStock} left in stock - order soon.
-                  </div>
-                ) : (
-                  <div className="text-base font-bold text-[#067D62]">In Stock</div>
-                )}
-                {product.isCustomized ? (
-                  <p className="text-[11px] text-[#800020] font-semibold flex items-center gap-1">
-                    <Sparkles className="h-3 w-3" />
-                    <span>Customized on order for you</span>
-                  </p>
-                ) : null}
-              </div>
-
-              {/* Quantity Selector */}
-              {!isOutOfStock && (
-                <div className="space-y-1">
-                  <label className="block text-xs font-bold text-[#0F1111]">Quantity:</label>
-                  <select
-                    value={quantity}
-                    onChange={(e) => setQuantity(parseInt(e.target.value, 10))}
-                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#D5D9D9] bg-[#F7F8F8] font-bold focus:outline-none focus:border-[#007185]"
-                  >
-                    {[1, 2, 3, 4, 5].slice(0, Math.min(5, currentStock)).map((n) => (
-                      <option key={n} value={n}>
-                        {n}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-
-              {/* Action Buttons: Add to Cart & Buy Now */}
-              <div className="space-y-2 pt-0.5">
-                <button
-                  type="button"
-                  disabled={isOutOfStock}
-                  onClick={handleAddToCart}
-                  className="w-full py-2.5 rounded-full bg-[#FFD814] hover:bg-[#F7CA00] active:scale-95 text-[#0F1111] text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-2 border border-[#FCD200] disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  <ShoppingCart className="h-4 w-4" />
-                  <span>Add to Cart</span>
-                </button>
-
-                <button
-                  type="button"
-                  disabled={isOutOfStock}
-                  onClick={handleBuyNow}
-                  className="w-full py-2.5 rounded-full bg-[#FFA41C] hover:bg-[#FA8900] active:scale-95 text-[#0F1111] text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-2 border border-[#FF8F00] disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  <Zap className="h-4 w-4" />
-                  <span>Buy Now</span>
-                </button>
-              </div>
-
-              {/* Merchant & Trust Details */}
-              <div className="text-[11px] space-y-1 text-[#565959] pt-2 border-t border-[#EAEDED]">
-                {selectedOffer?.shipsFrom && (
-                  <div className="flex items-center justify-between">
-                    <span>Ships from</span>
-                    <span className="font-semibold text-[#0F1111] truncate max-w-[150px]">{selectedOffer.shipsFrom}</span>
-                  </div>
-                )}
-                <div className="flex items-center justify-between">
-                  <span>Sold by</span>
-                  <span className="font-semibold text-[#007185] truncate max-w-[150px]">
-                    {selectedOffer?.vendor?.storeName || product.vendorName}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span>Payment</span>
-                  <span className="font-semibold text-[#0F1111]">Secure COD &amp; Online</span>
-                </div>
-              </div>
-
-              {/* Security & Return Policy Badges */}
-              <div className="pt-2 border-t border-[#EAEDED] flex items-center justify-between text-[11px] text-[#565959]">
-                <div className="flex items-center gap-1.5 text-[#067D62]">
-                  <Lock className="h-3.5 w-3.5 shrink-0" />
-                  <span className="font-semibold">Secure</span>
-                </div>
-                <div className="flex items-center gap-1.5 text-[#565959]">
-                  <RotateCcw className="h-3.5 w-3.5 text-[#007185] shrink-0" />
-                  <span>
-                    {product.isCustomized
-                      ? 'Returns only if damaged or defective'
-                      : `${DEFAULT_RETURN_WINDOW_DAYS}-day returns on eligible items`}
-                  </span>
-                </div>
-              </div>
-
-              {/* Wishlist Link in Buy Box */}
-              <button
-                type="button"
-                onClick={toggleWishlist}
-                className="w-full py-1.5 rounded-lg border border-[#D5D9D9] hover:bg-[#F7F8F8] text-xs font-bold text-[#0F1111] transition-all flex items-center justify-center gap-1.5 shadow-sm"
-              >
-                <Heart
-                  className={`h-3.5 w-3.5 ${isWishlisted ? 'text-[#CC0C39] fill-[#CC0C39]' : 'text-[#565959]'}`}
-                />
-                <span>{isWishlisted ? 'In Your Wishlist' : 'Add to Wishlist'}</span>
-              </button>
-            </div>
-
-            {/* ================================================================= */}
-            {/* OTHER SELLERS ON VYNTRA (AMAZON-STYLE CARD - Image 3)            */}
-            {/* ================================================================= */}
-            {existingSellersOffers.length > 0 && (
-              <div className="rounded-2xl border border-[#D5D9D9] bg-white p-3.5 shadow-sm space-y-2">
-                <span className="text-xs font-bold text-[#0F1111] block">
-                  Other sellers on Vyntra
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setSellersDrawerOpen(true)}
-                  className="w-full text-left p-3 rounded-xl bg-[#F7F8F8] hover:bg-[#EAEDED] border border-[#D5D9D9] transition-all flex items-center justify-between group cursor-pointer"
-                >
-                  <div className="space-y-0.5">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#0F1111]">
-                      <span>New ({existingSellersOffers.length})</span>
-                      <span>from</span>
-                      <span className="text-[#B12704] font-extrabold text-sm font-sans">
-                        ₹{Math.min(...existingSellersOffers.map((o) => o.sellingPrice)).toLocaleString('en-IN')}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-[#007185] font-medium flex items-center gap-1">
-                      <Truck className="h-3 w-3" />
-                      <span>{existingSellersOffers.length === 1 ? '1 other seller offer available' : `${existingSellersOffers.length} other seller offers available`}</span>
-                    </p>
-                  </div>
-                  <ChevronRight className="h-4 w-4 text-[#565959] group-hover:translate-x-1 transition-transform shrink-0" />
-                </button>
-              </div>
-            )}
-          </div>
+          )}
         </div>
       </section>
 
-      {/* ================================================================= */}
-      {/* SLIDE-OVER DRAWER: OTHER SELLERS (AMAZON-STYLE - Image 4)        */}
-      {/* ================================================================= */}
-      {sellersDrawerOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end animate-in fade-in duration-200">
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
-            onClick={() => setSellersDrawerOpen(false)}
-          />
+      {/* ============ Section tabs ============ */}
+      {sections.length > 1 && (
+        <nav aria-label="Product sections" className="sticky top-[146px] z-20 border-y md:top-[100px] border-[#E3E6E6] bg-white/95 backdrop-blur">
+          <div className="mx-auto flex max-w-[1400px] gap-1 overflow-x-auto px-4 py-2 no-scrollbar sm:px-6">
+            {sections.map((s) => (
+              <a key={s.id} href={`#${s.id}`} className="shrink-0 rounded-full px-4 py-2 text-sm font-medium text-[#565959] transition hover:bg-[#F7F8F8] hover:text-[#0F1111]">
+                {s.label}
+              </a>
+            ))}
+          </div>
+        </nav>
+      )}
 
-          {/* Drawer Panel */}
-          <div className="relative w-full max-w-md sm:max-w-lg bg-white h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-300">
-            {/* Drawer Header */}
-            <div className="p-4 border-b border-[#D5D9D9] flex items-center justify-between bg-[#F7F8F8]">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-12 h-14 rounded-lg overflow-hidden bg-white border border-[#D5D9D9] shrink-0 relative">
-                  <img
-                    src={activeImage?.src || product.images[0]?.src}
-                    alt={product.title}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <h3 className="text-xs font-bold text-[#0F1111] line-clamp-1">
-                    {product.title}
-                  </h3>
-                  <div className="flex items-center gap-1 text-[11px] text-[#565959] mt-0.5">
-                    {product.reviewCount > 0 ? (
-                      <>
-                        <span className="font-semibold text-amber-700">★ {product.rating.toFixed(1)}</span>
-                        <span>•</span>
-                        <span>
-                          {product.reviewCount} {product.reviewCount === 1 ? 'review' : 'reviews'}
-                        </span>
-                      </>
-                    ) : (
-                      <span>No reviews yet</span>
-                    )}
-                  </div>
-                </div>
+      <div className="mx-auto max-w-[1400px] space-y-16 px-4 py-12 sm:px-6">
+        {(descriptionParas.length > 0 || hasAplus) && (
+          <section id="overview" className="scroll-mt-52 space-y-8">
+            {descriptionParas.length > 0 && (
+              <div className="max-w-3xl space-y-4">
+                <h2 className="text-2xl font-semibold tracking-tight">Overview</h2>
+                {descriptionParas.map((p, i) => (
+                  <p key={i} className="whitespace-pre-line text-[15px] leading-7 text-[#333838]">
+                    {p}
+                  </p>
+                ))}
               </div>
-              <button
-                type="button"
-                onClick={() => setSellersDrawerOpen(false)}
-                className="p-1.5 rounded-full hover:bg-[#EAEDED] text-[#565959] transition-colors shrink-0 cursor-pointer"
-                aria-label="Close drawer"
-              >
+            )}
+            {hasAplus && product.aplusContent && (
+              <APlusContentDisplay aplus={product.aplusContent} brandName={product.brand} brandStoreHref={brandStoreHref} />
+            )}
+          </section>
+        )}
+
+        {specRows.length > 0 && (
+          <section id="specifications" className="scroll-mt-52 space-y-5">
+            <h2 className="text-2xl font-semibold tracking-tight">Specifications</h2>
+            <dl className="grid max-w-5xl grid-cols-1 overflow-hidden rounded-3xl border border-[#E3E6E6] sm:grid-cols-2">
+              {specRows.map((row, i) => (
+                <div key={`${row.label}-${i}`} className="flex gap-4 border-b border-[#E3E6E6] px-5 py-4 sm:[&:nth-last-child(-n+2)]:border-b-0 last:border-b-0">
+                  <dt className="w-2/5 shrink-0 text-sm text-[#565959]">{row.label}</dt>
+                  <dd className="text-sm font-medium">{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+
+        {showSizeGuide && (
+          <section id="size-chart" className="scroll-mt-52">
+            <SizeChartTable
+              chart={product.sizeChart}
+              kind={product.sizeChartKind}
+              fit={product.footwearFit}
+              offered={product.sizes || []}
+              selectedSize={selectedSize}
+            />
+          </section>
+        )}
+
+        <ProductReviewsSection product={product} isFashion={wearable} />
+
+        {related.length > 0 && (
+          <section id="similar" className="scroll-mt-52 space-y-5">
+            <h2 className="text-2xl font-semibold tracking-tight">Similar products</h2>
+            <ul className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 no-scrollbar sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+              {related.slice(0, 8).map((item) => (
+                <li key={item.id} className="w-44 shrink-0 snap-start sm:w-auto">
+                  <Link href={`/products/${item.slug}`} className="group block">
+                    <div className="aspect-square overflow-hidden rounded-2xl bg-[#F7F8F8]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={item.image} alt="" loading="lazy" className="h-full w-full object-contain p-4 mix-blend-multiply transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none" />
+                    </div>
+                    <p className="mt-3 text-xs text-[#565959]">{item.brand}</p>
+                    <p className="line-clamp-2 text-sm font-medium group-hover:text-[#007185]">{item.title}</p>
+                    <p className="mt-1 text-sm">
+                      <span className="font-semibold tabular-nums">{formatINR(item.price)}</span>
+                      {item.originalPrice > item.price && (
+                        <span className="ml-2 text-xs text-[#565959] line-through">{formatINR(item.originalPrice)}</span>
+                      )}
+                    </p>
+                    {item.reviewCount > 0 && (
+                      <p className="mt-0.5 flex items-center gap-1 text-xs text-[#565959]">
+                        <Star className="h-3 w-3 fill-[#FFA41C] text-[#FFA41C]" aria-hidden="true" />
+                        {item.rating.toFixed(1)} ({item.reviewCount})
+                      </p>
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+
+      {/* ============ Other sellers drawer ============ */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-labelledby="sellers-title">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setDrawerOpen(false)} aria-hidden="true" />
+          <div className="relative flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#E3E6E6] px-5 py-4">
+              <div>
+                <h2 id="sellers-title" className="text-base font-semibold">
+                  All sellers
+                </h2>
+                <p className="line-clamp-1 text-xs text-[#565959]">{product.title}</p>
+              </div>
+              <button type="button" onClick={() => setDrawerOpen(false)} aria-label="Close" autoFocus className="grid h-9 w-9 place-items-center rounded-full hover:bg-[#F7F8F8]">
                 <X className="h-5 w-5" />
               </button>
             </div>
-
-            {/* Drawer Subheader */}
-            <div className="px-4 py-2.5 bg-white border-b border-[#EAEDED] flex items-center justify-between text-xs">
-              <span className="font-bold text-[#0F1111]">
-                {allAvailableOffers.length} seller options available
-              </span>
-              <span className="text-[11px] text-[#565959] font-medium">
-                Creator First &bull; Then Best Value
-              </span>
-            </div>
-
-            {/* Drawer Body: Offers List */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 no-scrollbar divide-y divide-[#EAEDED]">
-              {drawerOffers.map((offer, idx) => {
-                const isCreator = offer.id === originalCreatorOffer?.id;
-                const isWinner = product.buyBox?.winner?.id === offer.id;
-                const isSelected = selectedOffer?.id === offer.id;
-                const isOfferOutOfStock = offer.stock <= 0;
-
+            <ul className="flex-1 space-y-3 overflow-y-auto p-5">
+              {[listingOffer, ...otherOffers].filter(Boolean).map((offer) => {
+                const o = offer as SellerOfferItem;
+                const selected = selectedOffer?.id === o.id;
+                const soldOut = o.stock <= 0;
                 return (
-                  <div key={offer.id} className={`${idx > 0 ? 'pt-4' : ''} space-y-2`}>
-                    {/* Badge Category Header */}
-                    {isCreator && (
-                      <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#800020] bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-md">
-                        <Award className="h-3.5 w-3.5 text-[#FF9900]" />
-                        <span>
-                          Original listing seller
-                        </span>
-                      </div>
-                    )}
-                    {!isCreator && idx === (originalCreatorOffer ? 1 : 0) && (
-                      <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#007185] bg-[#007185]/5 border border-[#007185]/20 px-2.5 py-1 rounded-md mt-3">
-                        <Store className="h-3.5 w-3.5" />
-                        <span>Other sellers</span>
-                      </div>
-                    )}
-
-                    <div
-                      className={`rounded-xl p-3.5 border transition-all space-y-3 shadow-xs ${
-                        isSelected
-                          ? 'border-[#007185] bg-[#007185]/5 ring-1 ring-[#007185]/20'
-                          : 'border-[#D5D9D9] bg-white hover:border-[#565959]'
-                      }`}
-                    >
-                      {/* Price & Add to Cart Header */}
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <div className="flex items-baseline gap-1.5">
-                            <span className="text-xs font-bold text-[#0F1111]">₹</span>
-                            <span className="text-2xl font-extrabold text-[#0F1111] font-sans">
-                              {offer.sellingPrice.toLocaleString('en-IN')}
-                            </span>
-                            {offer.originalPrice > offer.sellingPrice && (
-                              <span className="text-xs text-[#565959] line-through font-sans">
-                                ₹{offer.originalPrice.toLocaleString('en-IN')}
-                              </span>
-                            )}
-                          </div>
-                          {offer.handlingDays > 0 && (
-                            <span className="text-[11px] text-[#067D62] font-semibold block mt-0.5">
-                              Usually dispatched within {offer.handlingDays} business {offer.handlingDays === 1 ? 'day' : 'days'}
-                            </span>
+                  <li key={o.id} className={`rounded-2xl border p-4 ${selected ? 'border-[#0F1111]' : 'border-[#E3E6E6]'}`}>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-lg font-semibold tabular-nums">
+                          {formatINR(o.sellingPrice)}
+                          {o.originalPrice > o.sellingPrice && (
+                            <span className="ml-2 text-xs font-normal text-[#565959] line-through">{formatINR(o.originalPrice)}</span>
                           )}
-                        </div>
-
-                        {/* Add to Cart button for this specific seller */}
-                        <button
-                          type="button"
-                          disabled={isOfferOutOfStock}
-                          onClick={() => {
-                            handleAddToCartOffer(offer);
-                            setSellersDrawerOpen(false);
+                        </p>
+                        <p className="mt-1 truncate text-sm">
+                          {o.vendor.storeName}
+                          {o.id === listingOffer?.id && <span className="ml-2 rounded-full bg-[#F7F8F8] px-2 py-0.5 text-xs text-[#565959]">Listed this product</span>}
+                        </p>
+                        <p className="mt-0.5 text-xs text-[#565959]">
+                          {o.condition === 'NEW' ? 'New' : o.condition}
+                          {o.shipsFrom ? ` · ships from ${o.shipsFrom}` : ''}
+                          {o.handlingDays > 0 ? ` · dispatch in ${o.handlingDays} ${o.handlingDays === 1 ? 'day' : 'days'}` : ''}
+                        </p>
+                        <p className={`mt-0.5 text-xs font-medium ${soldOut ? 'text-[#B12704]' : 'text-[#067D62]'}`}>{soldOut ? 'Out of stock' : 'In stock'}</p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={soldOut}
+                        onClick={() => {
+                          if (addOfferToCart(o, 1)) {
+                            setDrawerOpen(false);
                             openCart();
-                          }}
-                          className="px-4 py-2 rounded-full bg-[#FFD814] hover:bg-[#F7CA00] active:scale-95 text-[#0F1111] font-bold text-xs shadow-sm transition-all border border-[#FCD200] shrink-0 disabled:opacity-40 cursor-pointer"
-                        >
-                          Add to Cart
-                        </button>
-                      </div>
-
-                      {/* Seller Info & Feedback */}
-                      <div className="pt-2 border-t border-[#EAEDED] text-xs space-y-1.5">
-                        {offer.shipsFrom && (
-                          <div className="flex items-center justify-between text-[#565959]">
-                            <span>Ships from</span>
-                            <span className="font-semibold text-[#0F1111]">{offer.shipsFrom}</span>
-                          </div>
-                        )}
-                        <div className="flex items-center justify-between text-[#565959]">
-                          <span>Sold by</span>
-                          <span className="font-bold text-[#007185] flex items-center gap-1">
-                            {offer.vendor.storeName}
-                            {isCreator && (
-                              <span className="text-[10px] text-amber-800 bg-amber-100 px-1.5 py-0.2 rounded font-extrabold">
-                                Creator
-                              </span>
-                            )}
-                            {isWinner && (
-                              <span className="text-[10px] text-[#800020] bg-rose-50 px-1.5 py-0.2 rounded font-extrabold border border-rose-200">
-                                Best Price
-                              </span>
-                            )}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between text-[11px] text-[#565959]">
-                          <span>Stock</span>
-                          <span className={isOfferOutOfStock ? 'text-rose-600 font-bold' : 'text-[#067D62] font-semibold'}>
-                            {isOfferOutOfStock ? 'Out of Stock' : `${offer.stock} units available`}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Select as active option */}
-                      <div className="pt-2 border-t border-[#EAEDED] flex items-center justify-between text-[11px]">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            handleSelectOffer(offer);
-                            setSellersDrawerOpen(false);
-                          }}
-                          className={`text-xs font-bold underline cursor-pointer ${
-                            isSelected ? 'text-[#067D62]' : 'text-[#007185] hover:text-[#0F1111]'
-                          }`}
-                        >
-                          {isSelected ? '✓ Currently Selected on Page' : 'Select as primary display'}
-                        </button>
-                        <span className="text-[10px] text-[#565959]">
-                          Condition: <strong>New</strong>
-                        </span>
-                      </div>
+                          }
+                        }}
+                        className="shrink-0 rounded-full bg-[#FFD814] px-4 py-2 text-sm font-semibold hover:bg-[#F7CA00] disabled:cursor-not-allowed disabled:bg-[#F0F2F2] disabled:text-[#8A8F8F]"
+                      >
+                        Add to cart
+                      </button>
                     </div>
-                  </div>
+                    {!selected && !soldOut && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedOffer(o);
+                          setDrawerOpen(false);
+                        }}
+                        className="mt-3 text-sm font-medium text-[#007185] hover:underline"
+                      >
+                        Buy from this seller
+                      </button>
+                    )}
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           </div>
         </div>
       )}
 
-      {/* ===================================================================== */}
-      {/* FULL-WIDTH SCROLLABLE DESCRIPTION & RICH CONTENT (NO POPUPS/MODALS)  */}
-      {/* ===================================================================== */}
-      <section className="max-w-[1500px] mx-auto px-4 sm:px-6 py-12 space-y-14 border-t border-[#D5D9D9]">
-        {/* Amazon A+ Content Display (Rich Editorial Modules - Optional) */}
-        {product.aplusContent && product.aplusContent.modules && product.aplusContent.modules.length > 0 ? (
-          <APlusContentDisplay
-            aplus={product.aplusContent}
-            brandName={product.brand}
-            brandStoreHref={brandStoreHref}
-          />
-        ) : null}
-
-        {/* 2. Technical Product Specifications Matrix */}
-        <div className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-[#D5D9D9]">
-            <div className="flex items-center gap-2">
-              {isMobileOrElectronic ? (
-                <Smartphone className="h-5 w-5 text-[#007185]" />
-              ) : (
-                <Package className="h-5 w-5 text-[#007185]" />
-              )}
-              <h2 className="text-xl font-headline font-bold text-[#0F1111]">
-                {isMobileOrElectronic ? 'Technical Specifications' : 'Product Specifications'}
-              </h2>
-            </div>
+      {/* ============ Sticky buy bar ============ */}
+      <div
+        className={`fixed inset-x-0 bottom-0 z-40 border-t border-[#E3E6E6] bg-white/95 px-4 py-3 backdrop-blur transition-transform duration-200 motion-reduce:transition-none ${
+          showSticky ? 'translate-y-0' : 'pointer-events-none translate-y-full'
+        }`}
+        aria-hidden={!showSticky}
+      >
+        <div className="mx-auto flex max-w-[1400px] items-center gap-3">
+          {current && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={current.src} alt="" className="hidden h-11 w-11 shrink-0 rounded-lg bg-[#F7F8F8] object-contain p-1 sm:block" />
+          )}
+          <div className="min-w-0 flex-1">
+            <p className="hidden truncate text-sm font-medium sm:block">{product.title}</p>
+            <p className="text-sm">
+              <span className="font-semibold tabular-nums">{formatINR(currentPrice)}</span>
+              {selectedSize && !onlyPlaceholderSizes && <span className="text-[#565959]"> · {selectedSize}</span>}
+            </p>
           </div>
-
-          {/* Highlight Specs Cards */}
-          {(() => {
-            // Key specs at a glance: only values the seller actually provided (no invented defaults).
-            const cards = SPEC_SUMMARY_CARDS[specSummaryKind] || [];
-            const shown = cards
-              .map((c) => ({ ...c, value: findVendorSpec(c.keys) || (c.useSelectedSize ? selectedSize : '') }))
-              .filter((c) => c.value);
-            if (shown.length === 0) return null;
-            return (
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-5xl">
-                {shown.map((c) => {
-                  const Icon = c.icon;
-                  return (
-                    <div key={c.label} className="bg-[#F7F8F8] border border-[#D5D9D9] rounded-xl p-3.5 space-y-1">
-                      <div className="flex items-center gap-1.5 text-[#565959] text-[11px] font-bold">
-                        <Icon className="h-3.5 w-3.5 text-[#007185]" />
-                        <span>{c.label}</span>
-                      </div>
-                      <p className="text-xs font-extrabold text-[#0F1111] line-clamp-2">{c.value}</p>
-                    </div>
-                  );
-                })}
-              </div>
-            );
-          })()}
-
-          <div className="border border-[#D5D9D9] rounded-xl overflow-hidden max-w-5xl shadow-sm bg-white">
-            <table className="w-full text-left text-xs">
-              <tbody className="divide-y divide-[#D5D9D9]">
-                {(() => {
-                  // Only what the seller entered (plus brand/category from the listing): no invented defaults.
-                  const vendorSpecs = (product.customSpecs || []).filter((sp) => sp.label?.trim() && sp.value?.trim());
-                  const has = (label: string) => vendorSpecs.some((sp) => sp.label.trim().toLowerCase() === label);
-                  const allRows: Array<{ label: string; value: string; isBold?: boolean }> = [
-                    ...(has('brand') ? [] : [{ label: isBook ? 'Author' : 'Brand', value: product.brand, isBold: true }]),
-                    ...vendorSpecs.map((sp) => ({ label: sp.label, value: sp.value })),
-                    ...(vendorSpecs.length === 0 && product.category ? [{ label: 'Category', value: product.category }] : []),
-                    ...(product.isCustomized ? [{ label: 'Made to order', value: 'Yes, made after you order' }] : []),
-                  ];
-
-                  return allRows.map((row, idx) => (
-                    <tr key={idx} className={idx % 2 === 0 ? 'bg-[#F7F8F8]' : 'bg-white'}>
-                      <th className="py-3 px-4 font-bold text-[#565959] w-1/3 sm:w-1/4">
-                        {row.label}
-                      </th>
-                      <td className={`py-3 px-4 text-[#0F1111] ${row.isBold ? 'font-semibold' : ''}`}>
-                        {row.value}
-                      </td>
-                    </tr>
-                  ));
-                })()}
-              </tbody>
-            </table>
-          </div>
+          <button
+            type="button"
+            tabIndex={showSticky ? 0 : -1}
+            onClick={handleAddToCart}
+            disabled={isOutOfStock}
+            className="h-11 shrink-0 rounded-full bg-[#FFD814] px-5 text-sm font-semibold hover:bg-[#F7CA00] disabled:bg-[#F0F2F2] disabled:text-[#8A8F8F]"
+          >
+            {isOutOfStock ? 'Out of stock' : 'Add to cart'}
+          </button>
+          <button
+            type="button"
+            tabIndex={showSticky ? 0 : -1}
+            onClick={handleBuyNow}
+            disabled={isOutOfStock}
+            className="hidden h-11 shrink-0 rounded-full bg-[#0F1111] px-5 text-sm font-semibold text-white hover:bg-[#2A2F2F] disabled:hidden sm:block"
+          >
+            Buy now
+          </button>
         </div>
+      </div>
 
-        {/* 3. Size chart: the seller's own, or a labelled general shoe chart */}
-        {showSizeGuide && (
-          <SizeChartTable
-            chart={product.sizeChart}
-            kind={product.sizeChartKind}
-            fit={product.footwearFit}
-            offered={product.sizes || []}
-            selectedSize={selectedSize}
-          />
-        )}
-
-        {/* 4. Customer Reviews & Ratings */}
-        <ProductReviewsSection product={product} isFashion={isFashionCategory} />
-
-        {/* 5. Related Products Carousel / Grid */}
-        {product.relatedProducts && product.relatedProducts.length > 0 && (
-          <div className="space-y-4 pt-4 border-t border-[#D5D9D9]">
-            <h2 className="text-xl font-headline font-bold text-[#0F1111]">
-              {isLaptopOrComputer
-                ? 'Similar Laptops & Computing Gear'
-                : isAudioOrHeadphones
-                ? 'Similar Headphones & Audio Gear'
-                : isAppliance
-                ? 'Similar Home Appliances'
-                : isBook
-                ? 'Recommended Books & Literature'
-                : isMobileOrElectronic
-                ? 'Similar Smartphones & Recommendations'
-                : 'Related Artisanal Recommendations'}
-            </h2>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              {product.relatedProducts.slice(0, 4).map((item) => (
-                <Link
-                  key={item.id}
-                  href={`/products/${item.slug}`}
-                  className="group bg-white rounded-xl border border-[#D5D9D9] hover:border-[#007185] p-3 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
-                >
-                  <div className="aspect-[3/4] rounded-lg overflow-hidden bg-[#F7F8F8] mb-2 relative">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                    />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-bold text-[#565959] uppercase">{item.brand}</span>
-                    <h4 className="text-xs font-bold text-[#0F1111] line-clamp-2 group-hover:text-[#007185] transition-colors">
-                      {item.title}
-                    </h4>
-                    <p className="text-xs font-extrabold text-[#0F1111] mt-1">
-                      {formatINR(item.price)}
-                    </p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* ===================================================================== */}
-      {/* MOBILE / STICKY BOTTOM QUICK ACTION BAR                               */}
-      {/* ===================================================================== */}
-      {showStickyBar && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#D5D9D9] shadow-2xl py-2.5 px-4 animate-in slide-in-from-bottom duration-200">
-          <div className="max-w-[1500px] mx-auto flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-12 rounded overflow-hidden bg-[#F7F8F8] border border-[#D5D9D9] shrink-0">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={activeImage.src} alt="Thumb" className="w-full h-full object-cover" />
-              </div>
-              <div className="min-w-0">
-                <h4 className="text-xs font-bold text-[#0F1111] truncate">{product.title}</h4>
-                <div className="flex items-center gap-1.5 text-xs">
-                  <span className="font-mono font-extrabold text-[#0F1111]">
-                    {formatINR(currentPrice)}
-                  </span>
-                  <span className="text-[10px] text-[#067D62] font-semibold">
-                    {isOutOfStock ? 'Out of Stock' : 'In Stock'}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                disabled={isOutOfStock}
-                onClick={handleAddToCart}
-                className="px-4 py-2 rounded-full bg-[#FFD814] hover:bg-[#F7CA00] text-[#0F1111] text-xs font-bold shadow-sm transition-all border border-[#FCD200]"
-              >
-                Add to Cart
-              </button>
-              <button
-                type="button"
-                disabled={isOutOfStock}
-                onClick={handleBuyNow}
-                className="px-4 py-2 rounded-full bg-[#FFA41C] hover:bg-[#FA8900] text-[#0F1111] text-xs font-bold shadow-sm transition-all border border-[#FF8F00] hidden sm:block"
-              >
-                Buy Now
-              </button>
-            </div>
-          </div>
+      {toast && (
+        <div role="status" className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#0F1111] px-5 py-2.5 text-sm font-medium text-white shadow-lg">
+          {toast}
         </div>
       )}
+    </div>
+  );
+}
+
+function Fact({ icon: Icon, label, children }: { icon: React.ElementType; label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex gap-3">
+      <Icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#565959]" aria-hidden="true" />
+      <div className="min-w-0">
+        <dt className="sr-only">{label}</dt>
+        <dd className="leading-snug">{children}</dd>
+      </div>
     </div>
   );
 }

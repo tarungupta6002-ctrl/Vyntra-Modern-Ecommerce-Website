@@ -6,6 +6,10 @@ import Image from 'next/image';
 import { Star, Heart, Check, ShoppingCart } from 'lucide-react';
 import { CategoryProductItem } from '@/hooks/use-category-products';
 
+/** True when the listing has more than one size or colour, so the shopper must pick one on the product page. */
+export const needsOptions = (p: CategoryProductItem) =>
+  (p.sizes?.length || 0) > 1 || (p.swatches?.length || 0) > 1;
+
 interface CategoryProductCardProps {
   product: CategoryProductItem;
   isSaved: boolean;
@@ -71,6 +75,7 @@ export function CategoryProductCard({
                 : 'aspect-[3/4] bg-[#F7F7F7]'
             }`}
           >
+            {product.image ? (
             <Image
               src={product.image}
               alt={product.title}
@@ -81,6 +86,9 @@ export function CategoryProductCard({
               }`}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 25vw"
             />
+            ) : (
+              <span className="absolute inset-0 grid place-items-center text-xs text-[#565959]">No photo</span>
+            )}
             {/* Best Seller / Choice Ribbon */}
             {product.isBestSeller && (product.reviews || 0) > 0 && (
               <span className="absolute top-2 left-2 bg-[#E67A00] text-white text-[10px] font-black px-2 py-0.5 rounded-xs tracking-wider uppercase shadow-xs">
@@ -201,6 +209,8 @@ export function CategoryProductCard({
               <Check className="h-3.5 w-3.5" />
               <span>Added to Cart</span>
             </>
+          ) : needsOptions(product) ? (
+            <span>Choose options</span>
           ) : (
             <>
               <ShoppingCart className="h-3.5 w-3.5" />

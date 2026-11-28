@@ -31,7 +31,7 @@ export default function RootLayout({
         <Header />
         <CartDrawer />
         <WishlistSignInPromptHost />
-        <main className="flex-1 w-full pt-[108px] lg:pt-[100px] print:pt-0 print:p-0">{children}</main>
+        <main className="flex-1 w-full pt-[146px] md:pt-[100px] print:pt-0 print:p-0">{children}</main>
         <Footer />
       </body>
     </html>

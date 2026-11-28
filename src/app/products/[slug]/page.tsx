@@ -1,8 +1,5 @@
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
-import { getAllProductSlugs } from '@/data/products';
-import { getAllMobileProductSlugs } from '@/data/mobiles-fallback';
-import { getAllElectronicsProductSlugs } from '@/data/electronics-fallback';
 import { getDetailedProductBySlug } from '@/lib/catalog';
 import { prisma } from '@/lib/prisma';
 import ProductDetailView from './product-detail-view';
@@ -16,27 +13,17 @@ interface PageProps {
 export const dynamicParams = true;
 export const revalidate = 300;
 
-// Generate static params for all catalog products
+// Pre-render every published listing; new ones render on first visit (dynamicParams).
 export async function generateStaticParams() {
   try {
     const dbProducts = await prisma.product.findMany({
       where: { isPublished: true, vendor: { status: 'APPROVED' } },
       select: { slug: true },
     });
-    if (dbProducts.length > 0) {
-      return dbProducts.map((p) => ({ slug: p.slug }));
-    }
-  } catch (err) {
-    // Fallback if DB is not reachable during build
+    return dbProducts.map((p) => ({ slug: p.slug }));
+  } catch {
+    return []; // database unreachable at build time: pages render on demand instead
   }
-  const slugs = Array.from(
-    new Set([
-      ...getAllProductSlugs(),
-      ...getAllMobileProductSlugs(),
-      ...getAllElectronicsProductSlugs(),
-    ])
-  );
-  return slugs.map((slug) => ({ slug }));
 }
 
 // Dynamic SEO metadata based on current product
@@ -52,10 +39,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   return {
     title: `${product.title} | Vyntra`,
-    description: product.subtitle,
+    description: product.subtitle || product.description?.slice(0, 160) || undefined,
     openGraph: {
       title: `${product.title} - ${product.brand} | Vyntra`,
-      description: product.subtitle,
+      description: product.subtitle || product.description?.slice(0, 160) || undefined,
       images: product.images[0]?.src ? [{ url: product.images[0].src }] : [],
     },
   };

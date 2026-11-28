@@ -2,7 +2,6 @@ import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { apiSuccess, apiError } from '@/lib/api-response';
 import { Prisma } from '@prisma/client';
-import { PRODUCTS_DATABASE } from '@/data/products';
 import { buildProductSearchWhere } from '@/lib/search';
 import { readStoredAttributes } from '@/lib/catalog/attributes';
 
@@ -64,14 +63,12 @@ function formatProduct(product: any): FormattedProductItem {
 
   const discountStr =
     originalPrice > sellingPrice
-      ? `${Math.round(((originalPrice - sellingPrice) / originalPrice) * 100)}% OFF`
+      ? `${Math.round(((originalPrice - sellingPrice) / originalPrice) * 100)}% off`
       : '';
 
   const primaryImage =
     product.images?.find((img: any) => img.isPrimary) || product.images?.[0];
-  const imageUrl =
-    primaryImage?.url ||
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuAZY6Rn1sX9zajvu57JMzOmU7lTmvqI-LwLj8FZkGKPKa2fDRcswkkFSPDEu2zQusfLQWUiFp9H4LzwuJYFJbuF9bGPKbWzWd4XagxqkVICEurmu18QQYfHOCl534lDi1BtAdVsfQh39l8Mvx4sE-mOFzw7JsKJkwKtMR1GcEXqC7L8Z5IXFPP91xobDUp-qeMs0I6rAor8wRM1atkC0vFuzXoUFhDnmnOtgVY-ahc';
+  const imageUrl = primaryImage?.url || '';
 
   const totalStock = (product.inventories || []).reduce(
     (acc: number, inv: any) =>
@@ -105,7 +102,7 @@ function formatProduct(product: any): FormattedProductItem {
   const isWithin30Days = createdDate > 0 && Date.now() - createdDate < 30 * 24 * 60 * 60 * 1000;
 
   let computedBadge: string | undefined = undefined;
-  if (product.reviewCount > 100 && product.rating >= 4.5) {
+  if (product.reviewCount >= 100 && product.rating >= 4.5) {
     computedBadge = 'Bestseller';
   } else if (isWithin30Days) {
     computedBadge = 'New Launch';
@@ -117,8 +114,8 @@ function formatProduct(product: any): FormattedProductItem {
     title: product.title,
     subtitle: product.subtitle || '',
     brand: product.brand,
-    category: product.category?.slug || 'ethnic',
-    subCategory: product.category?.name || 'General',
+    category: product.category?.slug || '',
+    subCategory: product.category?.name || '',
     price: sellingPrice,
     originalPrice: originalPrice,
     discount: discountStr,
@@ -129,8 +126,8 @@ function formatProduct(product: any): FormattedProductItem {
     // No real express-delivery data exists yet, so nothing is advertised as Express.
     isExpress: false,
     image: imageUrl,
-    sizes: sizes.length > 0 ? sizes : ['Standard'],
-    colors: colors.length > 0 ? colors : ['Default'],
+    sizes,
+    colors,
     stockCount: totalStock,
     inStock: totalStock > 0,
     specs: Object.keys(specs).length > 0 ? specs : undefined,
@@ -141,10 +138,10 @@ function formatProduct(product: any): FormattedProductItem {
       .map((v: any) => readStoredAttributes(v.attributes))
       .filter((a: Record<string, unknown>) => Object.keys(a).length > 0),
     vendor: {
-      name: product.vendor?.storeName || 'Vyntra Atelier',
-      slug: product.vendor?.storeSlug || 'vyntra-atelier',
-      rating: product.vendor?.rating || 5.0,
-      isVerified: product.vendor?.isVerified ?? true,
+      name: product.vendor?.storeName || '',
+      slug: product.vendor?.storeSlug || '',
+      rating: Number(product.vendor?.rating || 0),
+      isVerified: Boolean(product.vendor?.isVerified),
     },
   };
 }
@@ -157,40 +154,6 @@ function categoryPathOf(category: any): string[] {
     node = node.parent;
   }
   return path;
-}
-
-/**
- * Curated development fallback list derived from existing mock data
- */
-function getFallbackProducts(): FormattedProductItem[] {
-  return PRODUCTS_DATABASE.map((p) => ({
-    id: p.id,
-    slug: p.slug,
-    title: p.title,
-    subtitle: p.subtitle,
-    brand: p.brand,
-    category: p.category,
-    subCategory: p.subCategory,
-    price: p.price,
-    originalPrice: p.originalPrice,
-    discount: p.discount,
-    rating: p.rating,
-    reviewCount: p.reviewCount,
-    badge: p.badge,
-    badgeVariant: p.badgeVariant,
-    isExpress: p.isExpress,
-    image: p.images[0]?.src || '',
-    sizes: p.sizes?.map((s) => s.size) || ['Standard'],
-    colors: p.colors?.map((c) => c.name) || ['Standard'],
-    stockCount: p.stockCount || 10,
-    inStock: (p.stockCount ?? 1) > 0,
-    vendor: {
-      name: p.vendorName,
-      slug: p.vendorName.toLowerCase().replace(/\s+/g, '-'),
-      rating: 4.9,
-      isVerified: true,
-    },
-  }));
 }
 
 export async function GET(request: NextRequest) {

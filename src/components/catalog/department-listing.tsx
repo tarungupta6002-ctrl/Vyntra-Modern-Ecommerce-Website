@@ -21,7 +21,7 @@ import {
   Search,
   PackageOpen,
 } from 'lucide-react';
-import { CategoryProductCard } from '@/components/products/category-product-card';
+import { CategoryProductCard, needsOptions } from '@/components/products/category-product-card';
 import { CategoryProductItem, useCategoryProducts } from '@/hooks/use-category-products';
 import { useCartStore } from '@/store/cart-store';
 import { useWishlistStore } from '@/store/wishlist-store';
@@ -551,13 +551,19 @@ export function DepartmentListing({ config }: { config: DepartmentConfig }) {
   };
 
   const handleAddToCart = (product: CategoryProductItem) => {
+    // Several sizes or colours: the shopper picks one on the product page.
+    if (needsOptions(product)) {
+      router.push(`/products/${product.slug}`);
+      return;
+    }
     addItem({
       id: product.id,
       productId: product.id,
       title: product.title,
       brand: product.brand,
-      variantId: `var-${product.id}`,
-      size: product.sizes?.[0] || 'Standard',
+      variantId: '', // single-option listing: checkout uses its only variant
+      size: product.sizes?.[0] || undefined,
+      color: product.swatches?.[0]?.name || undefined,
       price: product.price,
       originalPrice: product.originalPrice,
       image: product.image,

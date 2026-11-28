@@ -109,12 +109,16 @@ export interface DetailedProduct {
   sku: string;
   title: string;
   subtitle: string;
+  /** The seller's plain-text description. */
+  description?: string;
   brand: string;
   vendorName: string;
   originalVendorId?: string;
   originalVendorName?: string;
   category: 'ethnic' | 'apparel' | 'footwear' | 'accessories' | 'watches' | 'bags' | 'mobiles' | 'electronics' | string;
   subCategory: string;
+  /** Category slugs from the root down to the product's category. */
+  categoryPath?: string[];
   breadcrumb: { label: string; href: string }[];
   /** Which kind of size chart applies to the category (see lib/catalog/size-chart.ts). */
   sizeChartKind?: SizeChartKind;
@@ -127,7 +131,7 @@ export interface DetailedProduct {
   discount: string;
   rating: number;
   reviewCount: number;
-  recommendedPct: number;
+  recommendedPct?: number;
   badge?: string;
   badgeVariant?: 'primary' | 'secondary' | 'accent';
   giCertified?: boolean;
