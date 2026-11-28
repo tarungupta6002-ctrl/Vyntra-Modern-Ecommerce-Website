@@ -1,31 +1,16 @@
 'use client';
 
-import React, { useEffect, useState, Suspense } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { useSearchParams, useRouter } from 'next/navigation';
-import {
-  CheckCircle,
-  Package,
-  Truck,
-  MapPin,
-  Calendar,
-  CreditCard,
-  ArrowRight,
-  ShoppingBag,
-  ExternalLink,
-  ShieldCheck,
-  Sparkles,
-  Printer,
-  ChevronRight,
-  Clock,
-} from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+import { Check, Copy, ImageOff, MapPin, Package } from 'lucide-react';
 import { formatINR } from '@/lib/utils';
-
+import { PACKAGING_FEE } from '@/hooks/use-cart-totals';
 import { CometSpinner } from '@/components/ui/loading-spinner';
+
 interface OrderItem {
   id: string;
-  productId: string;
+  slug?: string | null;
   title: string;
   brand: string;
   vendorName: string;
@@ -45,303 +30,270 @@ interface OrderData {
   paymentMethod: string;
   subtotal: number;
   discount: number;
-  shippingFee: number;
-  tax: number;
   totalAmount: number;
   createdAt: string;
-  trackingNumber?: string;
-  courierPartner?: string;
   shippingAddress?: {
     fullName: string;
     phone: string;
     streetAddress: string;
-    locality?: string;
+    locality?: string | null;
+    landmark?: string | null;
     city: string;
     state: string;
     postalCode: string;
-  };
+  } | null;
   items: OrderItem[];
 }
 
+/** "N/A" is the order API's placeholder for a missing size or colour. */
+const real = (v?: string | null) => (v && v !== 'N/A' ? v : '');
+
 function OrderConfirmationContent() {
   const searchParams = useSearchParams();
-  const router = useRouter();
   const orderId = searchParams.get('orderId') || searchParams.get('orderNumber');
   const orderNumberParam = searchParams.get('orderNumber');
 
   const [order, setOrder] = useState<OrderData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(orderId));
   const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    if (!orderId) {
-      setLoading(false);
-      return;
-    }
-
-    async function fetchOrder() {
+    if (!orderId) return;
+    (async () => {
       try {
-        const res = await fetch(`/api/orders/${orderId}`);
+        const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}`);
         const json = await res.json();
-        if (json.success && json.data) {
-          setOrder(json.data);
-        } else {
-          setError(json.error?.message || 'Could not load order details.');
-        }
-      } catch (err: any) {
-        setError('Network error loading order.');
+        if (json.success && json.data) setOrder(json.data);
+        else setError(json.error?.message || 'Could not load the order details.');
+      } catch {
+        setError('Could not load the order details. Check your connection and refresh.');
       } finally {
         setLoading(false);
       }
-    }
-
-    fetchOrder();
+    })();
   }, [orderId]);
+
+  const sellers = useMemo(() => {
+    const map = new Map<string, OrderItem[]>();
+    for (const item of order?.items || []) {
+      const key = item.vendorName || 'Seller';
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push(item);
+    }
+    return Array.from(map.entries());
+  }, [order]);
 
   if (loading) {
     return (
-      <div className="w-full min-h-[60vh] bg-surface flex flex-col items-center justify-center p-6 text-center">
-        <CometSpinner className="h-12 w-12 mb-4" />
-        <h2 className="font-headline font-bold text-lg text-on-surface">Loading Order Confirmation...</h2>
-        <p className="text-xs text-on-surface-variant mt-1">Verifying order receipt and warehouse allocation</p>
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3" aria-live="polite">
+        <CometSpinner className="h-12 w-12" decorative />
+        <p className="text-sm text-[#565959]">Loading your order…</p>
       </div>
     );
   }
 
-  const displayOrderNumber = order?.orderNumber || orderNumberParam || 'VYN-ORD-CONFIRMED';
+  const orderNumber = order?.orderNumber || orderNumberParam || '';
   const isCod = (order?.paymentMethod || '').toUpperCase() === 'COD';
   const isPaid = (order?.paymentStatus || '').toUpperCase() === 'PAID';
+  const firstName = (order?.shippingAddress?.fullName || '').trim().split(/\s+/)[0];
+
+  // Fees aren't stored separately: whatever the total adds on top of the items is packaging, plus COD.
+  const itemsAfterCoupon = Math.max(0, (order?.subtotal || 0) - (order?.discount || 0));
+  const extra = Math.max(0, (order?.totalAmount || 0) - itemsAfterCoupon);
+  const packaging = Math.min(PACKAGING_FEE, extra);
+  const codFee = isCod ? Math.max(0, extra - packaging) : 0;
+
+  const trackHref = order?.id ? `/account?tab=tracking&orderId=${encodeURIComponent(order.id)}` : '/account?tab=orders';
+  const addr = order?.shippingAddress;
+
+  const copyNumber = () => {
+    if (!orderNumber) return;
+    navigator.clipboard?.writeText(orderNumber).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
 
   return (
-    <div className="w-full bg-surface min-h-screen text-on-surface antialiased py-8 sm:py-12">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        {/* Top Success Banner */}
-        <div className="bg-surface-container-lowest rounded-2xl p-6 sm:p-10 border border-surface-container shadow-sm text-center flex flex-col items-center">
-          <div className="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center mb-4 ring-8 ring-emerald-500/5">
-            <CheckCircle className="h-9 w-9 stroke-[2.2]" />
-          </div>
-
-          <span className="text-[11px] font-bold tracking-widest uppercase text-secondary mb-1">
-            Order Confirmed &amp; Handover Initiated
+    <div className="min-h-screen bg-white text-[#0F1111]">
+      <div className="mx-auto max-w-[1000px] px-4 py-10 sm:px-6">
+        {/* Header */}
+        <header className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-[#067D62]">
+            <Check className="h-7 w-7 text-white" strokeWidth={3} aria-hidden="true" />
           </span>
-          <h1 className="font-headline font-extrabold text-2xl sm:text-3xl text-on-surface">
-            Thank You for Your Order!
-          </h1>
-          <p className="text-xs sm:text-sm text-on-surface-variant max-w-lg mt-2 leading-relaxed">
-            Your artisanal pieces are being carefully packaged with authentic artisan certification. A confirmation
-            SMS and email have been dispatched to your registered contact.
-          </p>
+          <div className="min-w-0">
+            <h1 className="text-3xl font-semibold tracking-tight">{firstName ? `Thanks, ${firstName}. Your order is placed.` : 'Your order is placed.'}</h1>
+            <p className="mt-1.5 text-[15px] text-[#565959]">
+              {order
+                ? isCod
+                  ? `Pay ${formatINR(order.totalAmount)} in cash when it’s delivered.`
+                  : isPaid
+                  ? `We’ve received your payment of ${formatINR(order.totalAmount)}.`
+                  : 'Your payment is being confirmed. You’ll see the status in Your orders.'
+                : error || 'You can find it in Your orders.'}
+            </p>
+          </div>
+        </header>
 
-          {/* Order Ref Ribbon */}
-          <div className="mt-6 inline-flex flex-wrap items-center justify-center gap-3 bg-surface-container-low px-5 py-2.5 rounded-xl border border-surface-container">
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-on-surface-variant font-medium">Order Reference:</span>
-              <span className="font-mono font-bold text-sm text-primary tracking-wide">{displayOrderNumber}</span>
-            </div>
-            <span className="text-outline-variant hidden sm:inline">•</span>
-            {isCod ? (
-              <div className="flex items-center gap-1.5 text-xs text-amber-700 font-semibold">
-                <ShieldCheck className="h-4 w-4" />
-                <span>Cash on Delivery Confirmed</span>
-              </div>
-            ) : (
-              <div className="flex items-center gap-1.5 text-xs text-emerald-700 font-semibold">
-                <CheckCircle className="h-4 w-4" />
-                <span>Prepaid Order Confirmed (PAID)</span>
-              </div>
+        {orderNumber && (
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-2xl bg-[#F7F8F8] px-5 py-3.5 text-sm">
+            <span>
+              <span className="text-[#565959]">Order number </span>
+              <span className="font-semibold tracking-wide">{orderNumber}</span>
+            </span>
+            <button type="button" onClick={copyNumber} className="inline-flex items-center gap-1.5 font-medium text-[#007185] hover:underline">
+              {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+              {copied ? 'Copied' : 'Copy'}
+            </button>
+            {order && (
+              <span className="text-[#565959]">
+                {isCod ? 'Cash on Delivery' : `Paid online${order.paymentMethod ? ` (${order.paymentMethod.toUpperCase()})` : ''}`}
+              </span>
             )}
           </div>
-        </div>
+        )}
 
-        {/* 2-Column Summary Section */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 mt-8">
-          {/* Left Column: Delivery & Items (7 cols) */}
-          <div className="md:col-span-7 flex flex-col gap-6">
-            {/* Delivery Details Card */}
-            <div className="bg-surface-container-lowest rounded-xl p-5 border border-surface-container shadow-sm">
-              <div className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider text-primary pb-3 border-b border-surface-container">
-                <Truck className="h-4 w-4" />
-                <span>Delivery Information</span>
-              </div>
-
-              <div className="mt-4 flex flex-col gap-3 text-xs">
-                <div className="flex items-start gap-2.5">
-                  <MapPin className="h-4 w-4 text-on-surface-variant shrink-0 mt-0.5" />
-                  <div>
-                    <span className="font-bold text-on-surface block">
-                      {order?.shippingAddress?.fullName || ''}
+        <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12">
+          <div className="space-y-10 lg:col-span-7">
+            {/* What happens next: a real sequence */}
+            <section aria-labelledby="next-heading">
+              <h2 id="next-heading" className="text-xl font-semibold tracking-tight">
+                What happens next
+              </h2>
+              <ol className="mt-4 space-y-4">
+                {[
+                  sellers.length > 1
+                    ? `The ${sellers.length} sellers pack your items and ship them as separate packages.`
+                    : 'The seller packs your items and ships them.',
+                  'Once it ships, the tracking number appears in Your orders.',
+                  isCod ? 'When it’s delivered, pay the delivery agent in cash.' : 'It’s delivered to the address below.',
+                ].map((text, i) => (
+                  <li key={i} className="flex gap-4">
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#0F1111] text-xs font-semibold text-white" aria-hidden="true">
+                      {i + 1}
                     </span>
-                    <p className="text-on-surface-variant mt-0.5 leading-relaxed">
-                      {order?.shippingAddress
-                        ? `${order.shippingAddress.streetAddress}, ${order.shippingAddress.locality ? `${order.shippingAddress.locality}, ` : ''}${order.shippingAddress.city}, ${order.shippingAddress.state} — ${order.shippingAddress.postalCode}`
-                        : 'Delivery address details confirmed on file.'}
+                    <p className="pt-0.5 text-[15px] leading-relaxed text-[#333838]">{text}</p>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-4 text-sm text-[#565959]">You can cancel from Your orders until it ships.</p>
+            </section>
+
+            {/* Items */}
+            {sellers.length > 0 && (
+              <section aria-labelledby="items-heading" className="space-y-4">
+                <h2 id="items-heading" className="text-xl font-semibold tracking-tight">
+                  Items
+                </h2>
+                {sellers.map(([seller, items]) => (
+                  <div key={seller} className="rounded-3xl border border-[#E3E6E6]">
+                    <p className="flex items-center gap-2 border-b border-[#E3E6E6] px-5 py-3 text-sm font-semibold">
+                      <Package className="h-4 w-4 text-[#565959]" aria-hidden="true" />
+                      Sold by {seller}
                     </p>
-                    {order?.shippingAddress?.phone && (
-                      <span className="text-on-surface-variant block mt-1 font-mono">
-                        Phone: +91 {order.shippingAddress.phone}
-                      </span>
-                    )}
+                    <ul className="divide-y divide-[#E3E6E6]">
+                      {items.map((item) => {
+                        const opts = [real(item.selectedSize) && `Size ${real(item.selectedSize)}`, real(item.selectedColor), `Qty ${item.quantity}`]
+                          .filter(Boolean)
+                          .join(' · ');
+                        return (
+                          <li key={item.id} className="flex items-center gap-4 px-5 py-4">
+                            <span className="relative h-16 w-14 shrink-0 overflow-hidden rounded-xl bg-[#F7F8F8]">
+                              {item.image ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={item.image} alt="" className="h-full w-full object-contain p-1 mix-blend-multiply" />
+                              ) : (
+                                <ImageOff className="absolute inset-0 m-auto h-4 w-4 text-[#8A8F8F]" aria-hidden="true" />
+                              )}
+                            </span>
+                            <span className="min-w-0 flex-1 text-sm">
+                              {item.slug ? (
+                                <Link href={`/products/${item.slug}`} className="line-clamp-1 font-medium hover:text-[#007185] hover:underline">
+                                  {item.title}
+                                </Link>
+                              ) : (
+                                <span className="line-clamp-1 font-medium">{item.title}</span>
+                              )}
+                              <span className="block text-xs text-[#565959]">{opts}</span>
+                            </span>
+                            <span className="shrink-0 text-sm font-semibold tabular-nums">{formatINR(item.totalPrice)}</span>
+                          </li>
+                        );
+                      })}
+                    </ul>
                   </div>
-                </div>
+                ))}
+              </section>
+            )}
+          </div>
 
-                <div className="mt-2 pt-3 border-t border-surface-container flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2">
-                    <Calendar className="h-4 w-4 text-primary" />
-                    <span className="font-semibold text-on-surface">Estimated Delivery:</span>
+          <aside className="space-y-6 lg:col-span-5">
+            {addr && (
+              <section className="rounded-3xl border border-[#E3E6E6] p-6" aria-labelledby="addr-heading">
+                <h2 id="addr-heading" className="flex items-center gap-2 text-base font-semibold">
+                  <MapPin className="h-4 w-4 text-[#565959]" aria-hidden="true" />
+                  Delivering to
+                </h2>
+                <p className="mt-3 text-sm font-medium">{addr.fullName}</p>
+                <p className="mt-1 text-sm leading-relaxed text-[#333838]">
+                  {[addr.streetAddress, addr.locality, addr.landmark && `near ${addr.landmark}`, addr.city].filter(Boolean).join(', ')}, {addr.state}{' '}
+                  {addr.postalCode}
+                </p>
+                {addr.phone && <p className="mt-1 text-sm text-[#565959]">Phone {addr.phone}</p>}
+              </section>
+            )}
+
+            {order && (
+              <section className="rounded-3xl border border-[#E3E6E6] p-6" aria-labelledby="pay-heading">
+                <h2 id="pay-heading" className="text-base font-semibold">
+                  Payment
+                </h2>
+                <dl className="mt-4 space-y-2.5 text-sm">
+                  <div className="flex justify-between">
+                    <dt className="text-[#565959]">Items</dt>
+                    <dd className="tabular-nums">{formatINR(order.subtotal)}</dd>
                   </div>
-                  <span className="font-bold text-secondary font-mono">Within 2 - 4 Business Days</span>
-                </div>
-
-                {order?.trackingNumber && (
-                  <div className="pt-2 flex items-center justify-between text-xs">
-                    <span className="text-on-surface-variant">Tracking AWB ({order.courierPartner}):</span>
-                    <span className="font-mono font-bold text-on-surface">{order.trackingNumber}</span>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Ordered Items List */}
-            <div className="bg-surface-container-lowest rounded-xl p-5 border border-surface-container shadow-sm">
-              <div className="flex items-center justify-between pb-3 border-b border-surface-container">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-on-surface">
-                  <Package className="h-4 w-4 text-primary" />
-                  <span>Items in This Order ({order?.items?.length || 1})</span>
-                </div>
-              </div>
-
-              <div className="divide-y divide-surface-container mt-2">
-                {order?.items && order.items.length > 0 ? (
-                  order.items.map((item) => (
-                    <div key={item.id} className="py-3 flex items-center gap-3.5">
-                      <div className="w-14 h-18 rounded-lg overflow-hidden bg-surface-container shrink-0 relative">
-                        {item.image ? (
-                          <Image src={item.image} alt="" fill sizes="60px" className="object-contain" />
-                        ) : null}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-secondary">
-                          {item.brand}
-                        </span>
-                        <h4 className="text-xs font-bold text-on-surface truncate">{item.title}</h4>
-                        <div className="flex items-center gap-2 text-[11px] text-on-surface-variant mt-0.5">
-                          {(() => {
-                            const isUnstitched =
-                              item.title?.toLowerCase().includes('saree') ||
-                              item.title?.toLowerCase().includes('shawl') ||
-                              item.title?.toLowerCase().includes('dupatta');
-                            const displaySize = isUnstitched ? 'Free Size' : item.selectedSize;
-                            return displaySize ? <span>Size: {displaySize}</span> : null;
-                          })()}
-                          {item.selectedColor && <span>Color: {item.selectedColor}</span>}
-                          <span>Qty: {item.quantity}</span>
-                        </div>
-                      </div>
-                      <div className="text-right font-mono">
-                        <span className="font-bold text-xs text-on-surface block">
-                          {formatINR(item.totalPrice)}
-                        </span>
-                        <span className="text-[10px] text-on-surface-variant">
-                          {formatINR(item.unitPrice)} each
-                        </span>
-                      </div>
+                  {order.discount > 0 && (
+                    <div className="flex justify-between text-[#067D62]">
+                      <dt>Coupon</dt>
+                      <dd className="tabular-nums">−{formatINR(order.discount)}</dd>
                     </div>
-                  ))
-                ) : (
-                  <div className="py-4 text-xs text-on-surface-variant">
-                    Ordered items packaged and verified with artisan serial certificates.
+                  )}
+                  <div className="flex justify-between">
+                    <dt className="text-[#565959]">Delivery</dt>
+                    <dd>Free</dd>
                   </div>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: Payment & Next Steps (5 cols) */}
-          <div className="md:col-span-5 flex flex-col gap-6">
-            {/* Price Summary Card */}
-            <div className="bg-surface-container-lowest rounded-xl p-5 border border-surface-container shadow-sm">
-              <h3 className="font-headline font-bold text-xs uppercase tracking-wider text-on-surface pb-3 border-b border-surface-container">
-                Financial Summary
-              </h3>
-
-              <div className="mt-3 flex flex-col gap-2.5 text-xs">
-                <div className="flex justify-between text-on-surface-variant">
-                  <span>Subtotal</span>
-                  <span className="font-mono text-on-surface font-medium">
-                    {formatINR(order?.subtotal || 0)}
-                  </span>
-                </div>
-
-                {order?.discount ? (
-                  <div className="flex justify-between text-secondary">
-                    <span>Coupon Savings</span>
-                    <span className="font-mono font-medium">- {formatINR(order.discount)}</span>
+                  {packaging > 0 && (
+                    <div className="flex justify-between">
+                      <dt className="text-[#565959]">Packaging</dt>
+                      <dd className="tabular-nums">{formatINR(packaging)}</dd>
+                    </div>
+                  )}
+                  {codFee > 0 && (
+                    <div className="flex justify-between">
+                      <dt className="text-[#565959]">Cash on Delivery fee</dt>
+                      <dd className="tabular-nums">{formatINR(codFee)}</dd>
+                    </div>
+                  )}
+                  <div className="flex justify-between border-t border-[#E3E6E6] pt-3 text-lg font-semibold">
+                    <dt>{isCod ? 'To pay on delivery' : isPaid ? 'Paid' : 'Total'}</dt>
+                    <dd className="tabular-nums">{formatINR(order.totalAmount)}</dd>
                   </div>
-                ) : null}
+                </dl>
+              </section>
+            )}
 
-                <div className="flex justify-between text-on-surface-variant">
-                  <span>Express Packaging</span>
-                  <span className="font-mono text-on-surface">₹49</span>
-                </div>
-
-                {isCod && (
-                  <div className="flex justify-between text-on-surface-variant">
-                    <span>Cash on Delivery Verification</span>
-                    <span className="font-mono text-on-surface">₹49</span>
-                  </div>
-                )}
-
-                <div className="flex justify-between text-on-surface-variant">
-                  <span>Delivery</span>
-                  <span className="text-secondary font-bold uppercase">FREE</span>
-                </div>
-
-                <div className="pt-3 mt-1 border-t border-surface-container flex justify-between items-baseline">
-                  <span className="font-headline font-bold text-sm text-on-surface">
-                    {isCod ? 'Total Amount Payable' : 'Total Amount Paid'}
-                  </span>
-                  <span className="font-headline font-extrabold text-lg text-primary font-mono">
-                    {formatINR(order?.totalAmount || 0)}
-                  </span>
-                </div>
-
-                {isCod ? (
-                  <div className="mt-2 p-2.5 rounded-lg bg-surface-container-low text-[11px] text-on-surface-variant flex items-center gap-2">
-                    <CreditCard className="h-4 w-4 text-primary shrink-0" />
-                    <span>
-                      Payment Method: <strong>Cash on Delivery (Pending)</strong>. Please keep exact cash or UPI QR scan ready at doorstep.
-                    </span>
-                  </div>
-                ) : (
-                  <div className="mt-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-800 flex items-center gap-2">
-                    <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
-                    <span>
-                      Payment Method: <strong>Prepaid Online ({order?.paymentMethod || 'Razorpay'} - PAID)</strong>. No payment required at doorstep.
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Action Buttons */}
             <div className="flex flex-col gap-3">
-              <Link
-                href="/account?tab=orders"
-                className="w-full py-3 px-4 rounded-xl bg-primary text-on-primary font-bold text-xs uppercase tracking-wider hover:bg-primary-container transition-colors shadow-sm flex items-center justify-center gap-2"
-              >
-                <span>View in My Orders</span>
-                <ArrowRight className="h-4 w-4" />
+              <Link href={trackHref} className="inline-flex h-12 items-center justify-center rounded-full bg-[#FFD814] text-sm font-semibold hover:bg-[#F7CA00]">
+                View or track order
               </Link>
-
-              <Link
-                href="/products"
-                className="w-full py-3 px-4 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2"
-              >
-                <ShoppingBag className="h-4 w-4" />
-                <span>Continue Shopping</span>
+              <Link href="/products" className="inline-flex h-12 items-center justify-center rounded-full text-sm font-semibold ring-1 ring-[#D5D9D9] hover:bg-[#F7F8F8]">
+                Continue shopping
               </Link>
             </div>
-          </div>
+          </aside>
         </div>
       </div>
     </div>
@@ -352,9 +304,9 @@ export default function OrderConfirmationPage() {
   return (
     <Suspense
       fallback={
-        <div className="w-full min-h-[60vh] bg-surface flex flex-col items-center justify-center p-6 text-center">
-          <CometSpinner className="h-12 w-12 mb-4" />
-          <h2 className="font-headline font-bold text-lg text-on-surface">Loading Order Confirmation...</h2>
+        <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
+          <CometSpinner className="h-12 w-12" decorative />
+          <p className="text-sm text-[#565959]">Loading your order…</p>
         </div>
       }
     >

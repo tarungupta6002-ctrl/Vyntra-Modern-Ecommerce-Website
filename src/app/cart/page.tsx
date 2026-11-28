@@ -327,10 +327,10 @@ export default function CartPage() {
                 <li>Pay online with UPI, cards or net banking, or choose Cash on Delivery (+{formatINR(COD_FEE)}).</li>
                 <li>{DEFAULT_RETURN_WINDOW_DAYS}-day returns on eligible items.</li>
               </ul>
+              <Link href="/products" className="block text-center text-sm font-medium text-[#007185] hover:underline">
+                Continue shopping
+              </Link>
             </div>
-            <Link href="/products" className="mt-4 block text-center text-sm font-medium text-[#007185] hover:underline">
-              Continue shopping
-            </Link>
           </aside>
         </div>
       </div>
