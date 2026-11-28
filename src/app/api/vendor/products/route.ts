@@ -312,6 +312,24 @@ export async function POST(request: Request) {
     // A missing stock count means none in stock (never an invented number).
     const stockQuantity = parseStockInput(body.stock) ?? 0;
     const variantsInput = Array.isArray(body.variants) && body.variants.length > 0 ? body.variants : null;
+    // A live listing needs a real count for every option (0 is allowed and shows as out of stock).
+    if (isPublished) {
+      const blank = variantsInput
+        ? variantsInput.findIndex((v: any) => parseStockInput(v?.stock) === null)
+        : parseStockInput(body.stock) === null
+        ? 0
+        : -1;
+      if (blank !== -1) {
+        return apiError(
+          variantsInput
+            ? `Enter stock for option ${blank + 1} before publishing. Use 0 if it's sold out.`
+            : 'Enter the stock before publishing. Use 0 if you have none.',
+          400,
+          null,
+          'STOCK_REQUIRED'
+        );
+      }
+    }
 
     // Generate unique slug
     const cleanBaseSlug = slugify(title);

@@ -224,6 +224,22 @@ export async function PUT(request: Request, context: RouteContext) {
     const subtitle = body.subtitle?.trim() || null;
     // null when the request didn't send a stock count: the stored count is then left alone.
     const stockQuantity = parseStockInput(body.stock);
+    // Publishing with a stock box explicitly left blank (sent as null) is refused.
+    if (isPublished === true) {
+      const blankVariant = Array.isArray(body.variants)
+        ? body.variants.findIndex((v: any) => v && 'stock' in v && v.stock === null)
+        : -1;
+      if (blankVariant !== -1 || ('stock' in body && body.stock === null)) {
+        return apiError(
+          blankVariant !== -1
+            ? `Enter stock for option ${blankVariant + 1} before publishing. Use 0 if it's sold out.`
+            : 'Enter the stock before publishing. Use 0 if you have none.',
+          400,
+          null,
+          'STOCK_REQUIRED'
+        );
+      }
+    }
 
     // Category-specific attributes. Only touched when the client sends them (older clients don't).
     let attributesUpdate: Prisma.InputJsonValue | typeof Prisma.DbNull | undefined;

@@ -174,6 +174,8 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
   };
 
   // Variants & Inventory
+  // Which stock field to highlight: -1 the single stock box, a variant index, or null for none.
+  const [stockErrorIndex, setStockErrorIndex] = useState<number | null>(null);
   const [hasVariants, setHasVariants] = useState<boolean>(
     initialData?.variants && initialData.variants.length > 1 ? true : false
   );
@@ -1673,6 +1675,28 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
       window.scrollTo({ top: 1200, behavior: 'smooth' });
       return;
     }
+    // A live listing needs a real stock count for every option (0 is fine: it shows as out of stock).
+    if (publishIntent) {
+      const isCount = (v: string) => /^\d+$/.test((v || '').trim());
+      if (!hasVariants && !isCount(standardStock)) {
+        setStockErrorIndex(-1);
+        setErrorMessage('Enter the stock: pieces ready to ship. Use 0 if you have none right now.');
+        document.getElementById('standard-stock')?.focus();
+        return;
+      }
+      if (hasVariants) {
+        const missing = variants.findIndex((v) => !isCount(v.stock));
+        if (missing !== -1) {
+          const v = variants[missing];
+          const name = [v.size, v.color].filter((x) => x && x.trim()).join(' / ') || `option ${missing + 1}`;
+          setStockErrorIndex(missing);
+          setErrorMessage(`Enter stock for ${name}. Use 0 if it's sold out.`);
+          document.getElementById(`variant-stock-${missing}`)?.focus();
+          return;
+        }
+      }
+    }
+    setStockErrorIndex(null);
 
     setIsSubmitting(true);
 
@@ -1762,7 +1786,8 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
             ? { kind: chartKind, rows: chartSizes.map((size) => ({ size, values: chartValues[size] || [] })) }
             : undefined,
         images: images.map((img) => img.url),
-        stock: hasVariants ? undefined : Math.max(0, parseInt(standardStock, 10) || 0),
+        // Blank stays blank (null) so the server never mistakes it for a count.
+        stock: hasVariants ? undefined : standardStock.trim() === '' ? null : Math.max(0, parseInt(standardStock, 10) || 0),
         variants: hasVariants
           ? variants.map((v, i) => ({
               id: v.id,
@@ -1770,7 +1795,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
               color: v.color.trim(),
               sku: (v.sku.trim() || `${skuPrefix}-V${i + 1}`).toUpperCase(),
               price: v.price ? parseFloat(v.price) : numericPrice,
-              stock: Math.max(0, parseInt(v.stock, 10) || 0),
+              stock: (v.stock || '').trim() === '' ? null : Math.max(0, parseInt(v.stock, 10) || 0),
               imageUrl: v.imageUrl || images[0]?.url,
               attributes: v.attributes || {},
             }))
@@ -2359,11 +2384,16 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                 Stock <span className="text-[#B12704]">*</span>
               </label>
               <input
+                id="standard-stock"
                 type="number"
                 min="0"
                 value={standardStock}
-                onChange={(e) => setStandardStock(e.target.value)}
-                className="w-full px-3.5 py-2 text-xs tabular-nums font-bold rounded-lg border border-[#D5D9D9] focus:outline-none focus:border-[#007185] bg-white"
+                onChange={(e) => {
+                  setStandardStock(e.target.value);
+                  if (stockErrorIndex === -1) setStockErrorIndex(null);
+                }}
+                aria-invalid={stockErrorIndex === -1}
+                className={`w-full px-3.5 py-2 text-xs tabular-nums font-bold rounded-lg border focus:outline-none focus:border-[#007185] bg-white ${stockErrorIndex === -1 ? 'border-[#B12704] ring-1 ring-[#B12704]' : 'border-[#D5D9D9]'}`}
               />
               <p className="text-xs text-[#565959]">Pieces you have ready to ship. 0 shows the product as out of stock.</p>
             </div>
@@ -3141,11 +3171,17 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                       {/* Stock */}
                       <td className="py-2 px-3 align-top">
                         <input
+                          id={`variant-stock-${idx}`}
                           type="number"
                           min="0"
                           value={v.stock}
-                          onChange={(e) => handleUpdateVariant(idx, 'stock', e.target.value)}
-                          className="w-20 px-2 py-1.5 text-xs border border-[#D5D9D9] rounded focus:outline-none focus:border-[#007185] bg-white tabular-nums font-bold"
+                          onChange={(e) => {
+                            handleUpdateVariant(idx, 'stock', e.target.value);
+                            if (stockErrorIndex === idx) setStockErrorIndex(null);
+                          }}
+                          aria-invalid={stockErrorIndex === idx}
+                          aria-label={`Stock for ${[v.size, v.color].filter(Boolean).join(' / ') || `option ${idx + 1}`}`}
+                          className={`w-20 px-2 py-1.5 text-xs border rounded focus:outline-none focus:border-[#007185] bg-white tabular-nums font-bold ${stockErrorIndex === idx ? 'border-[#B12704] ring-1 ring-[#B12704]' : 'border-[#D5D9D9]'}`}
                         />
                       </td>
 
