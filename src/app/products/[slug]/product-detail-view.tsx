@@ -650,7 +650,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
               <Fact icon={RotateCcw} label="Returns">
                 {nonReturnable
                   ? 'Not returnable. You can still report a damaged, defective or wrong item.'
-                  : `${DEFAULT_RETURN_WINDOW_DAYS}-day returns after delivery`}
+                  : `${DEFAULT_RETURN_WINDOW_DAYS}-day return or exchange after delivery`}
               </Fact>
               <Fact icon={Wallet} label="Payment">
                 UPI, cards or net banking, or Cash on Delivery

@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { useCartStore } from './cart-store';
 import { createClient } from '@/lib/supabase/client';
 
 /** Thrown when a wishlist change needs a signed-in user (no session, or the API returned 401). */
@@ -111,8 +110,6 @@ interface WishlistState {
   setActiveBoardId: (boardId: string) => void;
   setFilterPriceDrops: (enabled: boolean) => void;
   setFilterInStock: (enabled: boolean) => void;
-  moveItemToCart: (item: WishlistItem, variant?: string) => void;
-  moveAllInStockToCart: () => number;
   getTotalItems: () => number;
   resetWishlist: () => void;
 }
@@ -353,54 +350,6 @@ export const useWishlistStore = create<WishlistState>()(
         set({ filterInStock: enabled });
       },
 
-      moveItemToCart: (item, variant) => {
-        if (!item.inStock) return;
-        const { addItem: addCartItem, openCart } = useCartStore.getState();
-
-        addCartItem({
-          id: `cart-${item.id}-${Date.now()}`,
-          productId: item.productId || item.id,
-          title: item.title,
-          brand: item.brand,
-          variantId: `var-${item.id}`,
-          size: variant || item.selectedSize || 'Standard',
-          color: 'Original',
-          price: item.price,
-          originalPrice: item.originalPrice,
-          image: item.image,
-          vendorName: item.brand,
-          quantity: 1,
-        });
-
-        openCart();
-      },
-
-      moveAllInStockToCart: () => {
-        const inStockItems = get().items.filter((i) => i.inStock);
-        if (inStockItems.length === 0) return 0;
-
-        const { addItem: addCartItem, openCart } = useCartStore.getState();
-
-        inStockItems.forEach((item) => {
-          addCartItem({
-            id: `batch-${item.id}-${Date.now()}`,
-            productId: item.productId || item.id,
-            title: item.title,
-            brand: item.brand,
-            variantId: `var-${item.id}`,
-            size: item.selectedSize || 'Standard',
-            color: 'Original',
-            price: item.price,
-            originalPrice: item.originalPrice,
-            image: item.image,
-            vendorName: item.brand,
-            quantity: 1,
-          });
-        });
-
-        openCart();
-        return inStockItems.length;
-      },
 
       getTotalItems: () => {
         return get().items.length;

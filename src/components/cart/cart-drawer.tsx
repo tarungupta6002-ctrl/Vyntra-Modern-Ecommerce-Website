@@ -1,522 +1,277 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
-import Image from 'next/image';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  X,
-  ShoppingBag,
-  Trash2,
-  Plus,
-  Minus,
-  ShieldCheck,
-  ArrowRight,
-  ArrowLeft,
-  Truck,
-  RotateCcw,
-  CheckCircle,
-  Tag,
-} from 'lucide-react';
+import { ImageOff, Minus, Plus, ShoppingBag, Tag, Trash2, X } from 'lucide-react';
 import { useCartStore } from '@/store/cart-store';
+import { useCartTotals, FIRST_ORDER_COUPON, PACKAGING_FEE } from '@/hooks/use-cart-totals';
 import { formatINR } from '@/lib/utils';
 
+const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** Slide-in cart: items, quantities, the first-order coupon and the amount to pay. */
 export function CartDrawer() {
   const router = useRouter();
-  const {
-    items,
-    isOpen,
-    closeCart,
-    updateQuantity,
-    removeItem,
-    getSubtotal,
-    getTotalSavings,
-    getTotalItems,
-  } = useCartStore();
+  const { isOpen, closeCart, updateQuantity, removeItem } = useCartStore();
+  const t = useCartTotals();
+  const [leaving, setLeaving] = useState(false);
+  const panelRef = useRef<HTMLElement | null>(null);
+  const previousFocus = useRef<HTMLElement | null>(null);
 
-  const [couponApplied, setCouponApplied] = useState(false);
-  const [isFirstOrder, setIsFirstOrder] = useState<boolean | null>(null);
-  const [redirecting, setRedirecting] = useState(false);
-  const [isAnimatingOut, setIsAnimatingOut] = useState(false);
-
-  useEffect(() => {
-    async function checkEligibility() {
-      try {
-        const res = await fetch('/api/coupons/validate');
-        const json = await res.json();
-        if (json.success && json.data) {
-          setIsFirstOrder(json.data.isFirstOrder);
-          if (!json.data.isFirstOrder) {
-            setCouponApplied(false);
-          }
-        }
-      } catch (e) {}
-    }
-    checkEligibility();
-  }, []);
-
-  const totalItems = getTotalItems();
-  const subtotal = getSubtotal();
-  const rawSavings = getTotalSavings();
-  const totalMRP = subtotal + rawSavings;
-
-  // Coupon discount logic (Only VYNTRAFIRST is active, min order value ₹1,499 & 1st order)
-  const couponDiscount =
-    couponApplied && subtotal >= 1499 && isFirstOrder !== false
-      ? Math.min(Math.round(subtotal * 0.1), 1000)
-      : 0;
-  const totalSavings = rawSavings + couponDiscount;
-  const finalPayable = Math.max(0, subtotal - couponDiscount);
-  const savingsPercent =
-    totalMRP > 0 ? Math.round((totalSavings / totalMRP) * 100) : 0;
-
-  // Free delivery is complimentary on all artisan orders
-  const isFreeDeliveryUnlocked = totalItems > 0;
-
-  const dismissTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const checkoutTimerRef = useRef<NodeJS.Timeout | null>(null);
-
-  // Clear timers on unmount to prevent leaks
-  useEffect(() => {
-    return () => {
-      if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
-      if (checkoutTimerRef.current) clearTimeout(checkoutTimerRef.current);
-    };
-  }, []);
-
-  // Handle smooth dismiss
-  const handleDismiss = () => {
-    setIsAnimatingOut(true);
-    if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
-    dismissTimerRef.current = setTimeout(() => {
-      setIsAnimatingOut(false);
+  const dismiss = () => {
+    setLeaving(true);
+    setTimeout(() => {
+      setLeaving(false);
       closeCart();
-    }, 280);
+    }, 220);
   };
 
-  const previousFocusRef = useRef<HTMLElement | null>(null);
-  const drawerPanelRef = useRef<HTMLElement | null>(null);
-
-  // Keyboard accessibility: Escape key closes drawer, focus trap & focus restore
+  // Esc closes, Tab stays inside, focus returns to where it was.
   useEffect(() => {
-    if (isOpen) {
-      previousFocusRef.current = document.activeElement as HTMLElement | null;
-      document.body.style.overflow = 'hidden';
-
-      const timer = setTimeout(() => {
-        if (!drawerPanelRef.current) return;
-        const focusable = drawerPanelRef.current.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        );
-        if (focusable.length > 0) {
-          focusable[0].focus();
-        }
-      }, 50);
-
-      const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') {
-          e.preventDefault();
-          handleDismiss();
-          return;
-        }
-
-        if (e.key === 'Tab') {
-          if (!drawerPanelRef.current) return;
-          const focusable = drawerPanelRef.current.querySelectorAll<HTMLElement>(
-            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-          );
-          if (focusable.length === 0) {
-            e.preventDefault();
-            return;
-          }
-          const firstElement = focusable[0];
-          const lastElement = focusable[focusable.length - 1];
-
-          if (e.shiftKey) {
-            if (document.activeElement === firstElement || !drawerPanelRef.current.contains(document.activeElement)) {
-              e.preventDefault();
-              lastElement.focus();
-            }
-          } else {
-            if (document.activeElement === lastElement || !drawerPanelRef.current.contains(document.activeElement)) {
-              e.preventDefault();
-              firstElement.focus();
-            }
-          }
-        }
-      };
-
-      window.addEventListener('keydown', handleKeyDown);
-
-      return () => {
-        clearTimeout(timer);
-        window.removeEventListener('keydown', handleKeyDown);
-        document.body.style.overflow = 'unset';
-        if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
-          previousFocusRef.current.focus();
-          previousFocusRef.current = null;
-        }
-      };
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-  }, [isOpen]);
-
-  // Checkout redirect action
-  const handleCheckout = () => {
-    setRedirecting(true);
-    if (checkoutTimerRef.current) clearTimeout(checkoutTimerRef.current);
-    checkoutTimerRef.current = setTimeout(() => {
-      handleDismiss();
-      router.push('/checkout');
-      setRedirecting(false);
-    }, 400);
-  };
+    if (!isOpen) return;
+    previousFocus.current = document.activeElement as HTMLElement | null;
+    document.body.style.overflow = 'hidden';
+    const timer = setTimeout(() => panelRef.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus(), 50);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        dismiss();
+        return;
+      }
+      if (e.key !== 'Tab' || !panelRef.current) return;
+      const els = panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE);
+      if (els.length === 0) return e.preventDefault();
+      const first = els[0];
+      const last = els[els.length - 1];
+      const inside = panelRef.current.contains(document.activeElement);
+      if (e.shiftKey && (document.activeElement === first || !inside)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !inside)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+      previousFocus.current?.focus?.();
+    };
+  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!isOpen) return null;
 
+  const go = (href: string) => {
+    dismiss();
+    router.push(href);
+  };
+  const canOfferCoupon = !t.couponCode && t.isFirstOrder !== false && t.items.length > 0;
+
   return (
-    <div
-      className="fixed inset-0 z-50 overflow-hidden flex justify-end"
-      id="cartModalRoot"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="cart-drawer-heading"
-    >
-      {/* Darkened Translucent Scrim Backdrop */}
+    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-heading">
       <div
         aria-hidden="true"
-        onClick={handleDismiss}
-        className={`absolute inset-0 bg-inverse-surface/60 backdrop-blur-sm transition-opacity duration-300 ease-out cursor-pointer ${
-          isAnimatingOut ? 'opacity-0' : 'opacity-100'
-        }`}
-        id="cartBackdrop"
+        onClick={dismiss}
+        className={`absolute inset-0 bg-black/40 transition-opacity duration-200 ${leaving ? 'opacity-0' : 'opacity-100'}`}
       />
 
-      {/* Active Slide-In Cart Drawer Surface */}
       <aside
-        ref={drawerPanelRef}
-        aria-label="Shopping Bag Drawer"
-        className={`relative w-full max-w-[490px] h-full bg-surface-container-lowest shadow-2xl flex flex-col z-10 transform transition-transform duration-300 ease-out ${
-          isAnimatingOut ? 'translate-x-full' : 'translate-x-0'
+        ref={panelRef}
+        className={`relative flex h-full w-full max-w-[440px] flex-col bg-white text-[#0F1111] shadow-2xl transition-transform duration-200 ease-out motion-reduce:transition-none ${
+          leaving ? 'translate-x-full' : 'translate-x-0'
         }`}
-        id="drawerPanel"
       >
-        {/* Top Drawer Header */}
-        <div className="px-6 py-5 bg-surface-container-lowest flex items-center justify-between border-b border-surface-container/60 shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center text-primary shadow-xs">
-              <ShoppingBag className="h-5 w-5" />
-            </div>
-            <div className="flex items-baseline gap-2">
-              <h2 id="cart-drawer-heading" className="font-headline font-bold text-lg text-on-surface tracking-tight">
-                Shopping Bag
-              </h2>
-              <span
-                className="text-xs font-semibold text-primary bg-surface-container px-2 py-0.5 rounded-full"
-                id="headerItemCount"
-              >
-                {totalItems} {totalItems === 1 ? 'item' : 'items'}
+        <header className="flex items-center justify-between border-b border-[#E3E6E6] px-5 py-4">
+          <h2 id="cart-drawer-heading" className="text-lg font-semibold">
+            Cart{' '}
+            {t.itemCount > 0 && (
+              <span className="text-sm font-normal text-[#565959]">
+                ({t.itemCount} {t.itemCount === 1 ? 'item' : 'items'})
               </span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleDismiss}
-            aria-label="Close cart drawer"
-            className="w-9 h-9 rounded-full bg-surface-container-low hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
-          >
-            <X className="h-4 w-4" />
+            )}
+          </h2>
+          <button type="button" onClick={dismiss} aria-label="Close cart" className="grid h-9 w-9 place-items-center rounded-full hover:bg-[#F7F8F8]">
+            <X className="h-5 w-5" />
           </button>
-        </div>
+        </header>
 
-        {/* Delivery note: shipping is free; a packaging fee is added at checkout */}
-        <div className="px-6 py-2.5 bg-surface-container-low shrink-0 border-b border-surface-container/60 text-xs text-on-surface-variant">
-          <span className="font-semibold text-primary">Free delivery</span> · ₹49 packaging fee is added at checkout
-        </div>
-
-        {/* Drawer Scrollable Item List */}
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
-          {items.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center text-center py-12 space-y-4">
-              <div className="w-16 h-16 rounded-2xl bg-surface-container-high flex items-center justify-center text-primary">
-                <ShoppingBag className="h-8 w-8" />
-              </div>
-              <div>
-                <h3 className="font-headline font-bold text-base text-on-surface">
-                  Your shopping bag is empty
-                </h3>
-                <p className="text-xs text-on-surface-variant mt-1 max-w-xs">
-                  Discover handcrafted festive apparel, certified pure silks, and artisanal
-                  lifestyle curations.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  handleDismiss();
-                  router.push('/products');
-                }}
-                className="px-6 py-2.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-headline font-bold text-xs shadow-sm transition-all"
-              >
-                Explore Handcrafted Products
-              </button>
-            </div>
-          ) : (
-            <>
-              {items.map((item) => {
-                const isSareeOrUnstitched =
-                  item.title?.toLowerCase().includes('saree') ||
-                  item.title?.toLowerCase().includes('shawl') ||
-                  item.title?.toLowerCase().includes('dupatta');
-                const effectiveSize = isSareeOrUnstitched
-                  ? 'Free Size'
-                  : item.size || 'Standard';
-
+        {t.items.length === 0 ? (
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 px-8 text-center">
+            <span className="grid h-14 w-14 place-items-center rounded-full bg-[#F7F8F8]">
+              <ShoppingBag className="h-6 w-6 text-[#565959]" aria-hidden="true" />
+            </span>
+            <p className="text-base font-semibold">Your cart is empty</p>
+            <p className="text-sm text-[#565959]">Products you add will show up here.</p>
+            <button
+              type="button"
+              onClick={() => go('/products')}
+              className="mt-2 h-11 rounded-full bg-[#FFD814] px-6 text-sm font-semibold hover:bg-[#F7CA00]"
+            >
+              Start shopping
+            </button>
+          </div>
+        ) : (
+          <>
+            <ul className="flex-1 divide-y divide-[#E3E6E6] overflow-y-auto px-5">
+              {t.items.map((item) => {
+                const mrp = Math.max(item.originalPrice || 0, item.price);
+                const maxed = item.availableStock !== undefined && item.quantity >= item.availableStock;
+                const soldOut = item.availableStock === 0 || item.inStock === false;
+                const options = [item.size, item.color].filter(Boolean).join(' · ');
                 return (
-                <div
-                  key={item.id}
-                  className="p-3.5 bg-surface-container-low rounded-xl flex gap-3.5 transition-all duration-200 hover:bg-surface-container border border-surface-container/60 shadow-xs"
-                >
-                  {/* Thumbnail with Size Badge */}
-                  <div className="w-20 h-24 rounded-lg bg-surface-container-lowest overflow-hidden shrink-0 relative shadow-xs">
-                    <Image
-                      src={item.image}
-                      alt={item.title}
-                      fill
-                      sizes="80px"
-                      className="object-cover object-top"
-                    />
-                    <span className="absolute bottom-1 left-1 bg-surface-container-lowest/90 backdrop-blur-xs text-[9px] font-bold text-primary px-1 rounded shadow-xs">
-                      {effectiveSize}
+                  <li key={item.id} className="flex gap-4 py-4">
+                    <Link
+                      href={item.slug ? `/products/${item.slug}` : '#'}
+                      onClick={dismiss}
+                      className="relative h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-[#F7F8F8]"
+                    >
+                      {item.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={item.image} alt="" className="h-full w-full object-contain p-1.5 mix-blend-multiply" />
+                      ) : (
+                        <ImageOff className="absolute inset-0 m-auto h-5 w-5 text-[#8A8F8F]" aria-hidden="true" />
+                      )}
+                    </Link>
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          {item.brand && <p className="text-xs text-[#565959]">{item.brand}</p>}
+                          <p className="line-clamp-2 text-sm font-medium leading-snug">{item.title}</p>
+                          {options && <p className="mt-0.5 text-xs text-[#565959]">{options}</p>}
+                          {soldOut && <p className="mt-0.5 text-xs font-medium text-[#B12704]">Out of stock, remove to check out</p>}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeItem(item.id)}
+                          aria-label={`Remove ${item.title}`}
+                          className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#565959] hover:bg-[#F7F8F8] hover:text-[#B12704]"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                      <div className="mt-auto flex items-center justify-between pt-2">
+                        <div className="flex items-center rounded-full ring-1 ring-[#D5D9D9]" role="group" aria-label={`Quantity of ${item.title}`}>
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                            aria-label={item.quantity === 1 ? 'Remove' : 'Decrease quantity'}
+                            className="grid h-8 w-8 place-items-center rounded-full"
+                          >
+                            {item.quantity === 1 ? <Trash2 className="h-3.5 w-3.5" /> : <Minus className="h-3.5 w-3.5" />}
+                          </button>
+                          <span className="w-6 text-center text-sm font-semibold tabular-nums">{item.quantity}</span>
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                            disabled={maxed}
+                            aria-label="Increase quantity"
+                            title={maxed ? 'No more in stock' : undefined}
+                            className="grid h-8 w-8 place-items-center rounded-full disabled:text-[#C7C9C9]"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-sm font-semibold tabular-nums">{formatINR(item.price * item.quantity)}</p>
+                          {mrp > item.price && <p className="text-xs text-[#565959] line-through tabular-nums">{formatINR(mrp * item.quantity)}</p>}
+                        </div>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <footer className="space-y-4 border-t border-[#E3E6E6] px-5 py-4">
+              {/* First-order coupon */}
+              {t.couponCode ? (
+                <div className="flex items-center justify-between rounded-2xl bg-[#067D62]/10 px-4 py-2.5 text-sm">
+                  <span className="flex items-center gap-2">
+                    <Tag className="h-4 w-4 text-[#067D62]" aria-hidden="true" />
+                    <span>
+                      <span className="font-semibold">{t.couponCode}</span>{' '}
+                      {t.couponIdle
+                        ? `applies from ${formatINR(FIRST_ORDER_COUPON.minSubtotal)}`
+                        : `saves ${formatINR(t.couponDiscount)}`}
                     </span>
-                  </div>
-
-                  {/* Item Content */}
-                  <div className="flex-1 min-w-0 flex flex-col justify-between">
-                    <div className="flex justify-between items-start gap-2">
-                      <div className="min-w-0">
-                        <span className="text-[10px] font-bold tracking-wider uppercase text-secondary">
-                          {item.brand || 'Vyntra Artisan'}
-                        </span>
-                        <h3 className="text-xs font-semibold text-on-surface font-headline truncate leading-snug">
-                          {item.title}
-                        </h3>
-                        <p className="text-[11px] text-on-surface-variant mt-0.5 truncate">
-                          Size: {effectiveSize} • {item.color || 'Handcrafted'}
-                        </p>
-                        {item.vendorName && (
-                          <p className="text-[10px] text-secondary font-medium truncate mt-0.5">
-                            Sold by: <span className="font-bold text-on-surface">{item.vendorName}</span>
-                          </p>
-                        )}
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => removeItem(item.id)}
-                        className="text-outline hover:text-error transition-colors p-1 rounded hover:bg-error-container/40"
-                        title="Remove item"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
-
-                    {/* Stepper & Price Row */}
-                    <div className="flex items-center justify-between pt-2">
-                      {/* Stepper */}
-                      <div className="flex items-center bg-surface-container-lowest rounded-md shadow-xs px-1 py-0.5 border border-surface-container/40">
-                        <button
-                          type="button"
-                          onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                          className="w-6 h-6 flex items-center justify-center text-on-surface hover:text-primary active:scale-95 font-medium transition-colors"
-                          aria-label="Decrease quantity"
-                        >
-                          <Minus className="h-3 w-3" />
-                        </button>
-                        <span className="w-6 text-center text-xs font-semibold text-on-surface font-mono">
-                          {item.quantity}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                          disabled={item.availableStock !== undefined && item.quantity >= item.availableStock}
-                          className="w-6 h-6 flex items-center justify-center text-on-surface hover:text-primary active:scale-95 font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                          aria-label="Increase quantity"
-                          title={item.availableStock !== undefined && item.quantity >= item.availableStock ? 'Max stock reached' : 'Increase quantity'}
-                        >
-                          <Plus className="h-3 w-3" />
-                        </button>
-                      </div>
-
-                      {/* Price Cluster */}
-                      <div className="text-right font-mono">
-                        <span className="text-sm font-bold font-headline text-on-surface block leading-tight">
-                          {formatINR(item.price * item.quantity)}
-                        </span>
-                        <span className="text-[10px] line-through text-outline font-medium">
-                          {formatINR(item.originalPrice * item.quantity)}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-
-              {/* Promo Code Badge / Applied Strip */}
-              {couponApplied && subtotal >= 1499 ? (
-                <div
-                  className="flex items-center justify-between px-3.5 py-2.5 bg-secondary-fixed rounded-lg text-on-secondary-fixed text-xs font-medium border border-secondary-container/20 shadow-xs"
-                  id="couponPill"
-                >
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="h-4 w-4 text-secondary shrink-0" />
-                    <div>
-                      <span className="font-bold tracking-wide">VYNTRAFIRST</span>
-                      <span className="text-on-secondary-fixed-variant ml-1 font-semibold">
-                        (-{formatINR(couponDiscount)} 10% off applied)
-                      </span>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setCouponApplied(false)}
-                    className="text-on-secondary-fixed hover:text-error transition-colors p-0.5"
-                    title="Remove coupon"
-                  >
-                    <X className="h-4 w-4" />
+                  </span>
+                  <button type="button" onClick={t.removeCoupon} className="text-xs font-semibold text-[#565959] hover:underline">
+                    Remove
                   </button>
                 </div>
-              ) : isFirstOrder === false ? (
-                <div className="flex items-center justify-between px-3.5 py-2 bg-surface-container-low rounded-lg border border-dashed border-outline-variant text-xs">
-                  <div className="flex items-center gap-2 text-on-surface-variant">
-                    <Tag className="h-3.5 w-3.5 text-outline" />
-                    <span>VYNTRAFIRST is only valid on 1st orders</span>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex items-center justify-between px-3.5 py-2 bg-surface-container-low rounded-lg border border-dashed border-secondary/40 text-xs">
-                  <div className="flex items-center gap-2 text-on-surface-variant">
-                    <Tag className="h-3.5 w-3.5 text-secondary" />
-                    <span>
-                      {subtotal >= 1499 ? (
-                        <>Apply <strong>VYNTRAFIRST</strong> for 10% first order off</>
-                      ) : (
-                        <>Add ₹{1499 - subtotal} more to unlock <strong>VYNTRAFIRST</strong> (10% Off)</>
-                      )}
-                    </span>
-                  </div>
-                  {subtotal >= 1499 && (
+              ) : canOfferCoupon ? (
+                <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#F7F8F8] px-4 py-2.5 text-sm">
+                  <span className="flex items-center gap-2">
+                    <Tag className="h-4 w-4 shrink-0 text-[#565959]" aria-hidden="true" />
+                    {t.shortOfCoupon > 0 ? (
+                      <span>
+                        Add {formatINR(t.shortOfCoupon)} more for {FIRST_ORDER_COUPON.percent}% off your first order
+                      </span>
+                    ) : (
+                      <span>
+                        First order? <span className="font-semibold">{FIRST_ORDER_COUPON.code}</span> gives {FIRST_ORDER_COUPON.percent}% off
+                      </span>
+                    )}
+                  </span>
+                  {t.shortOfCoupon === 0 && (
                     <button
                       type="button"
-                      onClick={() => setCouponApplied(true)}
-                      className="font-bold text-primary hover:underline text-xs"
+                      disabled={t.applying}
+                      onClick={() => t.applyCode(FIRST_ORDER_COUPON.code)}
+                      className="shrink-0 text-sm font-semibold text-[#007185] hover:underline"
                     >
                       Apply
                     </button>
                   )}
                 </div>
+              ) : null}
+              {t.couponError && <p className="text-xs text-[#B12704]">{t.couponError}</p>}
+
+              <dl className="space-y-1.5 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-[#565959]">Items</dt>
+                  <dd className="tabular-nums">{formatINR(t.subtotal)}</dd>
+                </div>
+                {t.couponDiscount > 0 && (
+                  <div className="flex justify-between text-[#067D62]">
+                    <dt>Coupon</dt>
+                    <dd className="tabular-nums">−{formatINR(t.couponDiscount)}</dd>
+                  </div>
+                )}
+                <div className="flex justify-between">
+                  <dt className="text-[#565959]">Delivery</dt>
+                  <dd>Free</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-[#565959]">Packaging</dt>
+                  <dd className="tabular-nums">{formatINR(PACKAGING_FEE)}</dd>
+                </div>
+                <div className="flex justify-between border-t border-[#E3E6E6] pt-2 text-base font-semibold">
+                  <dt>Total</dt>
+                  <dd className="tabular-nums">{formatINR(t.total)}</dd>
+                </div>
+              </dl>
+              {t.mrpSavings + t.couponDiscount > 0 && (
+                <p className="text-xs text-[#067D62]">You save {formatINR(t.mrpSavings + t.couponDiscount)} on M.R.P.{t.couponDiscount > 0 ? ' and coupon' : ''}</p>
               )}
-
-              {/* Trust Mini Banner */}
-              <div className="p-3 bg-surface-container-lowest rounded-xl flex items-center justify-around text-center border border-surface-container/60 shadow-xs">
-                <div className="flex flex-col items-center">
-                  <ShieldCheck className="h-4 w-4 text-primary" />
-                  <span className="text-[10px] font-medium text-on-surface-variant mt-0.5">
-                    100% Authentic
-                  </span>
-                </div>
-                <div className="w-px h-6 bg-surface-container-high" />
-                <div className="flex flex-col items-center">
-                  <Truck className="h-4 w-4 text-primary" />
-                  <span className="text-[10px] font-medium text-on-surface-variant mt-0.5">
-                    Free delivery
-                  </span>
-                </div>
-                <div className="w-px h-6 bg-surface-container-high" />
-                <div className="flex flex-col items-center">
-                  <RotateCcw className="h-4 w-4 text-primary" />
-                  <span className="text-[10px] font-medium text-on-surface-variant mt-0.5">
-                    7-day returns
-                  </span>
-                </div>
-              </div>
-            </>
-          )}
-        </div>
-
-        {/* Bottom Fixed Drawer Footer */}
-        {items.length > 0 && (
-          <div className="p-6 bg-surface-container-lowest shadow-[0_-4px_16px_rgba(0,0,0,0.04)] flex flex-col gap-3 border-t border-surface-container/60 shrink-0">
-            {/* Breakdown Summary */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs text-on-surface-variant">
-                <span>Bag Total MRP</span>
-                <span className="font-medium text-outline line-through font-mono" id="mrpTotalText">
-                  {formatINR(totalMRP)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-xs text-secondary font-medium">
-                <span>Marketplace Festive Savings</span>
-                <span className="font-bold font-mono" id="savingsText">
-                  - {formatINR(totalSavings)} ({savingsPercent}%)
-                </span>
-              </div>
-              <div className="flex items-center justify-between pt-1">
-                <span className="font-headline font-bold text-sm text-on-surface">Subtotal to Pay</span>
-                <span
-                  className="font-headline font-extrabold text-lg text-primary font-mono"
-                  id="subtotalDisplay"
-                >
-                  {formatINR(finalPayable)}
-                </span>
-              </div>
-            </div>
-
-            {/* Primary CTA Button */}
-            <button
-              type="button"
-              disabled={redirecting}
-              onClick={handleCheckout}
-              className="w-full py-3 px-6 bg-[#FFD814] hover:bg-[#F7CA00] text-[#0F1111] border border-[#FCD200] font-bold text-sm rounded-md shadow-sm transition-all flex items-center justify-between active:scale-[0.99] group disabled:opacity-75"
-            >
-              <span>{redirecting ? 'REDIRECTING TO CHECKOUT...' : 'PROCEED TO BUY'}</span>
-              <div className="flex items-center gap-1.5 font-mono font-bold">
-                <span id="btnPayAmount">{formatINR(finalPayable)}</span>
-                <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </button>
-
-            {/* Secondary Actions & Guarantee */}
-            <div className="flex items-center justify-between pt-1 text-xs">
-              <button
-                type="button"
-                onClick={handleDismiss}
-                className="text-[#007185] hover:underline font-semibold flex items-center gap-1 transition-colors"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                <span>Continue Shopping</span>
-              </button>
+              <p className="text-xs text-[#565959]">Cash on Delivery adds ₹49, chosen at checkout.</p>
 
               <button
                 type="button"
-                onClick={() => {
-                  handleDismiss();
-                  router.push('/cart');
-                }}
-                className="text-[#565959] hover:text-[#007185] font-medium underline transition-colors"
+                onClick={() => go('/checkout')}
+                disabled={t.items.some((i) => i.availableStock === 0 || i.inStock === false)}
+                className="h-12 w-full rounded-full bg-[#FFD814] text-sm font-semibold transition hover:bg-[#F7CA00] active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-[#F0F2F2] disabled:text-[#8A8F8F]"
               >
-                View Detailed Cart
+                Check out · {formatINR(t.total)}
               </button>
-            </div>
-
-            <p className="text-[11px] text-center text-outline mt-1 font-medium flex items-center justify-center gap-1">
-              <ShieldCheck className="h-3.5 w-3.5 text-secondary" />
-              <span>Authentic GI Handlooms • Instant 7-Day Doorstep Returns</span>
-            </p>
-          </div>
+              <button type="button" onClick={() => go('/cart')} className="w-full text-center text-sm font-medium text-[#007185] hover:underline">
+                View full cart
+              </button>
+            </footer>
+          </>
         )}
       </aside>
     </div>

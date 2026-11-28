@@ -1,5 +1,13 @@
 import { prisma } from '@/lib/prisma';
 
+/** M.R.P. of a listing variant: the variant's own, else the higher of the product's two prices. */
+function listingMrp(item: any): number {
+  if (item.variant?.originalPrice) return Number(item.variant.originalPrice);
+  const base = Number(item.product?.basePrice || 0);
+  const offer = item.product?.discountPrice ? Number(item.product.discountPrice) : 0;
+  return Math.max(base, offer);
+}
+
 export interface FormattedCartItem {
   id: string;
   productId: string;
@@ -119,16 +127,9 @@ export async function validateAndResolveVariant(productId: string, variantId?: s
     : 0;
 
   const unitPrice = Number(selectedVariant.price || product.basePrice);
-  const originalPrice = selectedVariant.originalPrice
-    ? Number(selectedVariant.originalPrice)
-    : product.discountPrice
-    ? Number(product.discountPrice)
-    : unitPrice;
+  const originalPrice = Math.max(unitPrice, listingMrp({ variant: selectedVariant, product }));
 
-  const imageUrl =
-    selectedVariant.imageUrl ||
-    product.images[0]?.url ||
-    'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=800&q=80';
+  const imageUrl = selectedVariant.imageUrl || product.images[0]?.url || '';
 
   return {
     product,
@@ -210,13 +211,7 @@ export async function getFormattedCart(cartId: string): Promise<FormattedCartPay
 
     if (isSellerOffer && item.offerVariant) {
       price = Number(item.offerVariant.sellingPrice);
-      originalPrice = item.offerVariant.mrpPrice
-        ? Number(item.offerVariant.mrpPrice)
-        : item.variant.originalPrice
-        ? Number(item.variant.originalPrice)
-        : item.product.discountPrice
-        ? Number(item.product.discountPrice)
-        : price;
+      originalPrice = item.offerVariant.mrpPrice ? Number(item.offerVariant.mrpPrice) : listingMrp(item);
 
       availableStock = item.offerVariant.inventories.reduce(
         (acc: number, inv: any) => acc + Math.max(0, inv.quantity - inv.reservedQuantity),
@@ -224,11 +219,7 @@ export async function getFormattedCart(cartId: string): Promise<FormattedCartPay
       );
     } else {
       price = Number(item.variant.price || item.product.basePrice);
-      originalPrice = item.variant.originalPrice
-        ? Number(item.variant.originalPrice)
-        : item.product.discountPrice
-        ? Number(item.product.discountPrice)
-        : price;
+      originalPrice = listingMrp(item);
 
       availableStock = item.variant.inventories.reduce(
         (acc, inv) => acc + Math.max(0, inv.quantity - inv.reservedQuantity),
@@ -236,10 +227,9 @@ export async function getFormattedCart(cartId: string): Promise<FormattedCartPay
       );
     }
 
-    const image =
-      item.variant.imageUrl ||
-      item.product.images[0]?.url ||
-      'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=800&q=80';
+    originalPrice = Math.max(price, originalPrice);
+
+    const image = item.variant.imageUrl || item.product.images[0]?.url || '';
 
     validItems.push({
       id: item.id,
@@ -259,7 +249,7 @@ export async function getFormattedCart(cartId: string): Promise<FormattedCartPay
       vendorId: effectiveVendor.id,
       sellerOfferId: item.sellerOfferId || undefined,
       offerVariantId: item.offerVariantId || undefined,
-      handlingDays: item.sellerOffer?.handlingDays || 2,
+      handlingDays: item.sellerOffer?.handlingDays || undefined, // the listing itself has no dispatch time
       availableStock,
       inStock: availableStock > 0,
     });
@@ -276,19 +266,20 @@ export async function getFormattedCart(cartId: string): Promise<FormattedCartPay
   const groupMap = new Map<string, VendorCartGroup>();
   for (const itm of validItems) {
     const vId = itm.vendorId || 'default-vendor';
-    const vName = itm.vendorName || 'Vyntra Atelier';
+    const vName = itm.vendorName || 'Seller';
     if (!groupMap.has(vId)) {
       groupMap.set(vId, {
         vendorId: vId,
         vendorName: vName,
         subtotal: 0,
-        shippingFee: 0, // Transparent Standard Express Shipping across India
-        handlingDays: 2,
+        shippingFee: 0, // delivery is free; the ₹49 packaging fee is added once per order at checkout
+        handlingDays: 0,
         items: [],
       });
     }
     const grp = groupMap.get(vId)!;
     grp.subtotal += itm.price * itm.quantity;
+    grp.handlingDays = Math.max(grp.handlingDays, itm.handlingDays || 0);
     grp.items.push(itm);
   }
 

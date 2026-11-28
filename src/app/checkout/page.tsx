@@ -35,6 +35,7 @@ import { createClient } from '@/lib/supabase/client';
 import { CartItem } from '@/types';
 import { formatINR } from '@/lib/utils';
 import { CheckoutTrustBanner } from '@/components/cart/checkout-trust-banner';
+import { COD_FEE, FIRST_ORDER_COUPON, PACKAGING_FEE, firstOrderDiscount } from '@/hooks/use-cart-totals';
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
 // Shared singleton promise to prevent concurrent duplicate Razorpay script injections
@@ -58,12 +59,14 @@ export default function CheckoutPage() {
 
   // Saved Addresses State from Central Store
   const {
-    addresses: savedAddresses,
+    addresses: allAddresses,
     selectedAddressId,
     setSelectedAddressId,
     addAddress,
     fetchAddresses,
   } = useAddressStore();
+  // A pincode picked in the header ("pin-…") is only a location, not an address to deliver to.
+  const savedAddresses = allAddresses.filter((a) => !a.id.startsWith('pin-'));
   const [addressDrawerOpen, setAddressDrawerOpen] = useState(false);
   const [isAddingNewAddress, setIsAddingNewAddress] = useState(false);
   const [isFirstOrder, setIsFirstOrder] = useState<boolean | null>(null);
@@ -167,7 +170,7 @@ export default function CheckoutPage() {
     > = {};
 
     items.forEach((item) => {
-      const seller = item.vendorName || item.brand || 'Vyntra Marketplace Collective';
+      const seller = item.vendorName || 'Seller';
       if (!groups[seller]) {
         groups[seller] = { sellerName: seller, items: [], itemCount: 0, subtotal: 0 };
       }
@@ -191,19 +194,14 @@ export default function CheckoutPage() {
   const rawSavings = mounted ? getTotalSavings() : 0;
   const totalMRP = subtotal + rawSavings;
 
-  // Coupon Calculation (Only VYNTRAFIRST is active; requires min order value ₹1,499 & 1st order)
+  // Coupon: only the first-order code exists (rules in hooks/use-cart-totals.ts)
   const couponDiscount = useMemo(() => {
     if (!isCouponApplied || !couponCode) return 0;
     if (isFirstOrder === false) return 0;
-    const code = couponCode.toUpperCase();
-    if (code === 'VYNTRAFIRST') {
-      if (subtotal < 1499) return 0;
-      return Math.min(Math.round(subtotal * 0.1), 1000); // 10% capped at ₹1,000
-    }
-    return 0;
+    return couponCode.toUpperCase() === FIRST_ORDER_COUPON.code ? firstOrderDiscount(subtotal) : 0;
   }, [isCouponApplied, couponCode, subtotal, isFirstOrder]);
-  const packagingFee = totalItems > 0 ? 49 : 0;
-  const codFee = paymentMethod === 'cod' ? 49 : 0;
+  const packagingFee = totalItems > 0 ? PACKAGING_FEE : 0;
+  const codFee = paymentMethod === 'cod' ? COD_FEE : 0;
   const rawPayable = Math.max(0, subtotal - couponDiscount + packagingFee + codFee);
   const finalPayable = Math.max(0, rawPayable);
   const totalSavings = rawSavings + couponDiscount;
@@ -267,9 +265,6 @@ export default function CheckoutPage() {
         state: newAddressForm.state.trim(),
         type: newAddressForm.type,
         isDefault: newAddressForm.isDefault || savedAddresses.length === 0,
-        isVerified: true,
-        deliveryHours: newAddressForm.type === 'Work' ? 'Weekdays 9:30 AM - 6:00 PM' : 'Open all days • 9:00 AM – 8:00 PM',
-        doorstepInstructions: 'Leave with security desk if unavailable',
       });
 
       setSelectedAddressId(created.id);
@@ -360,17 +355,13 @@ export default function CheckoutPage() {
       };
 
       const clientItems = items.map((i) => {
-        const isUnstitched =
-          i.title?.toLowerCase().includes('saree') ||
-          i.title?.toLowerCase().includes('shawl') ||
-          i.title?.toLowerCase().includes('dupatta');
         return {
           productId: i.productId,
           variantId: i.variantId?.startsWith('var-') ? undefined : i.variantId,
           sellerOfferId: i.sellerOfferId,
           offerVariantId: i.offerVariantId,
           quantity: i.quantity,
-          size: isUnstitched ? 'Free Size' : (i.size || undefined),
+          size: i.size || undefined,
           color: i.color || undefined,
         };
       });
@@ -450,7 +441,7 @@ export default function CheckoutPage() {
     // 2. Online Payment via Razorpay Standard Checkout
     try {
       setIsProcessing(true);
-      showToast('Initializing secure Razorpay payment gateway...', 'info');
+      showToast('Opening the payment window…', 'info');
 
       // Ensure SDK script is ready
       const isScriptLoaded = await loadRazorpayScript();
@@ -463,17 +454,13 @@ export default function CheckoutPage() {
         paymentMethod === 'upi' ? 'UPI' : paymentMethod === 'card' ? 'CARD' : 'NETBANKING';
 
       const clientItems = items.map((i) => {
-        const isUnstitched =
-          i.title?.toLowerCase().includes('saree') ||
-          i.title?.toLowerCase().includes('shawl') ||
-          i.title?.toLowerCase().includes('dupatta');
         return {
           productId: i.productId,
           variantId: i.variantId?.startsWith('var-') ? undefined : i.variantId,
           sellerOfferId: i.sellerOfferId,
           offerVariantId: i.offerVariantId,
           quantity: i.quantity,
-          size: isUnstitched ? 'Free Size' : (i.size || undefined),
+          size: i.size || undefined,
           color: i.color || undefined,
         };
       });
@@ -531,9 +518,8 @@ export default function CheckoutPage() {
         amount: orderData.amount,
         currency: orderData.currency || 'INR',
         name: 'VYNTRA',
-        description: 'Luxury & Lifestyle Order Checkout',
+        description: 'Vyntra order',
         order_id: orderData.order_id,
-        image: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=128&q=80',
         prefill: prefillData,
         notes: {
           pincode: activeAddress.pincode,
@@ -541,7 +527,7 @@ export default function CheckoutPage() {
           method: chosenMethod,
         },
         theme: {
-          color: '#D4AF37', // Vyntra Gold theme
+          color: '#007185',
         },
         modal: {
           confirm_close: true,
@@ -553,7 +539,7 @@ export default function CheckoutPage() {
         handler: async function (response: any) {
           try {
             setIsProcessing(true);
-            showToast('Verifying digital payment signature...', 'info');
+            showToast('Confirming your payment…', 'info');
 
             // Step 3: Verify Payment Signature via Backend
             const verifyRes = await fetch('/api/verify-payment', {
@@ -611,9 +597,9 @@ export default function CheckoutPage() {
           <div className="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center ring-8 ring-emerald-500/5 animate-pulse">
             <CheckCircle className="h-8 w-8 stroke-[2.2]" />
           </div>
-          <h2 className="text-xl font-headline font-bold text-on-surface">Order Placed Successfully!</h2>
+          <h2 className="text-xl font-headline font-bold text-on-surface">Order placed</h2>
           <p className="text-xs text-on-surface-variant leading-relaxed">
-            Finalizing your order and loading your verified confirmation details...
+            Taking you to your order details…
           </p>
           <CometSpinner className="h-12 w-12 mt-2" />
         </div>
@@ -627,7 +613,7 @@ export default function CheckoutPage() {
       <div className="w-full bg-surface min-h-[calc(100vh-280px)] flex items-center justify-center py-16 px-4">
         <div className="flex flex-col items-center gap-3">
           <CometSpinner className="h-12 w-12" />
-          <p className="text-xs text-on-surface-variant font-medium">Preparing secure checkout...</p>
+          <p className="text-xs text-on-surface-variant font-medium">Loading checkout…</p>
         </div>
       </div>
     );
@@ -641,15 +627,15 @@ export default function CheckoutPage() {
           <div className="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center text-primary">
             <ShoppingBag className="h-8 w-8" />
           </div>
-          <h2 className="text-xl font-headline font-bold text-on-surface">Your Bag is Empty</h2>
+          <h2 className="text-xl font-headline font-bold text-on-surface">Your cart is empty</h2>
           <p className="text-xs text-on-surface-variant leading-relaxed">
-            There are no items to checkout. Add artisanal pieces from the marketplace to proceed.
+            Add products to your cart, then come back here to place the order.
           </p>
           <Link
             href="/products"
             className="w-full py-3 rounded-xl bg-primary text-on-primary font-bold text-xs uppercase tracking-wider hover:bg-primary-container transition-colors shadow-md"
           >
-            Explore Collections
+            Start shopping
           </Link>
         </div>
       </div>
@@ -666,59 +652,17 @@ export default function CheckoutPage() {
             className="text-xs font-medium text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1.5"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>Back to Shopping Cart</span>
+            <span>Back to cart</span>
           </Link>
 
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
+          <div className="flex items-center gap-2 text-xs font-medium text-on-surface-variant">
             <Lock className="h-4 w-4 text-primary" />
-            <span>100% Secure Checkout</span>
+            <span>Online payments are handled by Razorpay</span>
           </div>
         </div>
       </div>
 
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 font-body">
-        {/* Top Progress Stepper */}
-        <div className="w-full mb-8">
-          <div className="bg-surface-container-lowest rounded-xl p-4 sm:p-6 shadow-sm border border-surface-container">
-            <div className="relative flex items-center justify-between max-w-3xl mx-auto">
-              <div className="absolute left-6 right-6 top-1/2 -translate-y-1/2 h-0.5 bg-[#D5D9D9] z-0" />
-              <div className="absolute left-6 w-2/3 top-1/2 -translate-y-1/2 h-0.5 bg-[#007185] z-0 transition-all duration-500" />
-
-              {/* Step 1: Address (Completed) */}
-              <div className="relative z-10 flex flex-col items-center">
-                <div className="w-8 h-8 rounded-full bg-[#007185] text-white flex items-center justify-center font-bold text-xs shadow-sm">
-                  <Check className="h-4 w-4 stroke-[3]" />
-                </div>
-                <span className="text-xs font-semibold text-[#007185] mt-1.5 text-center">1. Address</span>
-              </div>
-
-              {/* Step 2: Delivery (Completed) */}
-              <div className="relative z-10 flex flex-col items-center">
-                <div className="w-8 h-8 rounded-full bg-[#007185] text-white flex items-center justify-center font-bold text-xs shadow-sm">
-                  <Check className="h-4 w-4 stroke-[3]" />
-                </div>
-                <span className="text-xs font-semibold text-[#007185] mt-1.5 text-center">2. Delivery</span>
-              </div>
-
-              {/* Step 3: Payment (Active) */}
-              <div className="relative z-10 flex flex-col items-center">
-                <div className="w-8 h-8 rounded-full bg-[#FF9900] text-[#0F1111] flex items-center justify-center font-bold text-xs ring-4 ring-[#FF9900]/20 shadow-sm">
-                  <span>3</span>
-                </div>
-                <span className="text-xs font-bold text-[#0F1111] mt-1.5 text-center">3. Payment</span>
-              </div>
-
-              {/* Step 4: Confirmation */}
-              <div className="relative z-10 flex flex-col items-center">
-                <div className="w-9 h-9 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center font-headline font-semibold text-sm">
-                  <span>4</span>
-                </div>
-                <span className="text-xs font-medium text-on-surface-variant mt-2 text-center">4. Confirm</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
         {/* Main 2-Column Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* LEFT COLUMN: Steps Accordions & Forms (7 cols) */}
@@ -1059,13 +1003,9 @@ export default function CheckoutPage() {
                             key={item.id}
                             className="relative w-10 h-12 rounded bg-surface-container overflow-hidden shrink-0 border border-surface-container"
                           >
-                            <Image
-                              src={item.image}
-                              alt={item.title}
-                              fill
-                              sizes="40px"
-                              className="object-cover"
-                            />
+                            {item.image && (
+                              <Image src={item.image} alt={item.title} fill sizes="40px" className="object-contain" />
+                            )}
                           </div>
                         ))}
                       </div>
@@ -1084,10 +1024,7 @@ export default function CheckoutPage() {
                   </span>
                   <h2 className="font-headline font-bold text-base text-on-surface">Payment Method</h2>
                 </div>
-                <span className="text-[11px] font-semibold text-secondary-container flex items-center gap-1">
-                  <ShieldCheck className="h-4 w-4" />
-                  <span>PCI-DSS Compliant</span>
-                </span>
+                <span className="text-[11px] text-on-surface-variant">Online payments by Razorpay</span>
               </div>
 
               {/* Payment Method Accordion */}
@@ -1119,12 +1056,9 @@ export default function CheckoutPage() {
                           <span className="font-headline font-bold text-sm text-on-surface">
                             UPI • Google Pay, PhonePe, Paytm, BHIM
                           </span>
-                          <span className="px-2 py-0.5 bg-secondary-fixed text-on-secondary-fixed text-[10px] font-bold rounded">
-                            Fastest
-                          </span>
                         </div>
                         <span className="text-xs text-on-surface-variant mt-0.5">
-                          Pay instantly via any UPI app with ₹0 extra fee
+                          No extra fee
                         </span>
                       </div>
                     </div>
@@ -1165,7 +1099,7 @@ export default function CheckoutPage() {
                           Credit / Debit Card
                         </span>
                         <p className="text-xs text-on-surface-variant">
-                          Visa, Mastercard, RuPay, Diners &amp; Amex accepted
+                          Debit and credit cards, no extra fee
                         </p>
                       </div>
                     </div>
@@ -1203,7 +1137,7 @@ export default function CheckoutPage() {
                       </div>
                       <div>
                         <span className="font-headline font-semibold text-sm text-on-surface">Net Banking</span>
-                        <p className="text-xs text-on-surface-variant">All Indian public &amp; private banks available</p>
+                        <p className="text-xs text-on-surface-variant">Pick your bank in the payment window</p>
                       </div>
                     </div>
                     <Building className="h-5 w-5 text-on-surface-variant" />
@@ -1244,11 +1178,11 @@ export default function CheckoutPage() {
                             Cash on Delivery (COD)
                           </span>
                           <span className="px-2 py-0.5 bg-surface-container-high text-on-surface-variant text-[10px] font-semibold rounded">
-                            ₹49 Verification Fee
+                            +{formatINR(COD_FEE)} fee
                           </span>
                         </div>
                         <p className="text-xs text-on-surface-variant">
-                          Pay with cash or UPI scan at your doorstep upon receipt
+                          Pay in cash when your order is delivered
                         </p>
                       </div>
                     </div>
@@ -1257,26 +1191,11 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
-              {/* Trust Badges Strip */}
-              <div className="mt-6 pt-4 flex flex-wrap items-center justify-between gap-3 text-on-surface-variant text-[11px] border-t border-surface-container">
-                <div className="flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-primary" />
-                  <span>256-Bit Bank Encryption</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <CreditCard className="h-4 w-4 text-primary" />
-                  <span>Verified by Visa &amp; Mastercard</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Award className="h-4 w-4 text-secondary" />
-                  <span>100% Genuine Handcrafted</span>
-                </div>
-              </div>
             </section>
           </div>
 
           {/* RIGHT COLUMN: Order Summary & Pay Action Sticky Container (5 cols) */}
-          <div className="lg:col-span-5 flex flex-col gap-5 lg:sticky lg:top-20">
+          <div className="lg:col-span-5 flex flex-col gap-5 lg:sticky lg:top-[124px]">
             {/* Order Review Bag Items with Multi-Seller Grouping */}
             <section className="bg-surface-container-lowest rounded-xl shadow-sm p-5 sm:p-6 border border-surface-container">
               <div className="flex items-center justify-between pb-3 border-b border-surface-container">
@@ -1317,27 +1236,16 @@ export default function CheckoutPage() {
                             className="flex items-center gap-3 p-2 bg-surface-container-low rounded-xl border border-surface-container/60"
                           >
                             <div className="relative w-14 h-16 rounded-lg overflow-hidden flex-shrink-0 bg-surface-dim">
-                              <Image
-                                src={item.image}
-                                alt={item.title}
-                                fill
-                                sizes="56px"
-                                className="object-cover object-top"
-                              />
+                              {item.image && (
+                                <Image src={item.image} alt={item.title} fill sizes="56px" className="object-contain" />
+                              )}
                             </div>
                             <div className="flex-1 min-w-0">
                               <h3 className="font-headline font-bold text-xs text-on-surface truncate">
                                 {item.title}
                               </h3>
                               <p className="text-[11px] text-on-surface-variant mt-0.5">
-                                {(() => {
-                                  const isUnstitched =
-                                    item.title?.toLowerCase().includes('saree') ||
-                                    item.title?.toLowerCase().includes('shawl') ||
-                                    item.title?.toLowerCase().includes('dupatta');
-                                  const displaySize = isUnstitched ? 'Free Size' : item.size;
-                                  return displaySize ? `Size: ${displaySize} • ` : '';
-                                })()}
+                                {item.size ? `Size: ${item.size} • ` : ''}
                                 {item.color ? `Color: ${item.color} • ` : ''}
                                 Qty: {item.quantity}
                               </p>
@@ -1345,13 +1253,15 @@ export default function CheckoutPage() {
                                 <span className="font-semibold text-xs text-on-surface font-mono">
                                   {formatINR(item.price * item.quantity)}
                                 </span>
-                                <span className="text-[10px] text-on-surface-variant line-through font-mono">
-                                  {formatINR(item.originalPrice * item.quantity)}
-                                </span>
                                 {item.originalPrice > item.price && (
-                                  <span className="text-[10px] font-bold text-secondary">
-                                    {Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)}% OFF
-                                  </span>
+                                  <>
+                                    <span className="text-[10px] text-on-surface-variant line-through font-mono">
+                                      {formatINR(item.originalPrice * item.quantity)}
+                                    </span>
+                                    <span className="text-[10px] font-bold text-secondary">
+                                      {Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)}% off
+                                    </span>
+                                  </>
                                 )}
                               </div>
                             </div>
@@ -1399,53 +1309,50 @@ export default function CheckoutPage() {
 
               {/* Price Details Table */}
               <div className="mt-5 pt-4 space-y-2 text-xs border-t border-surface-container">
-                <h4 className="font-headline font-bold text-xs text-on-surface uppercase tracking-wider mb-2">
-                  Price Breakdown
-                </h4>
+                <h4 className="font-headline font-bold text-sm text-on-surface mb-2">Price details</h4>
                 <div className="flex justify-between text-on-surface-variant">
-                  <span>Total MRP ({totalItems} items)</span>
+                  <span>M.R.P. ({totalItems} {totalItems === 1 ? 'item' : 'items'})</span>
                   <span className="font-medium text-on-surface font-mono">{formatINR(totalMRP)}</span>
                 </div>
-                <div className="flex justify-between text-secondary">
-                  <span>Store Retail Discount</span>
-                  <span className="font-medium font-mono">- {formatINR(rawSavings)}</span>
-                </div>
-                {isCouponApplied && (
+                {rawSavings > 0 && (
+                  <div className="flex justify-between text-secondary">
+                    <span>Discount on M.R.P.</span>
+                    <span className="font-medium font-mono">- {formatINR(rawSavings)}</span>
+                  </div>
+                )}
+                {isCouponApplied && couponDiscount > 0 && (
                   <div className="flex justify-between text-secondary">
                     <span>Coupon Discount ({couponCode})</span>
                     <span className="font-medium font-mono">- {formatINR(couponDiscount)}</span>
                   </div>
                 )}
                 <div className="flex justify-between text-on-surface-variant">
-                  <span className="flex items-center gap-1">
-                    <span>Delivery</span>
-                    <Info className="h-3 w-3 text-on-surface-variant" />
-                  </span>
-                  <span className="font-bold text-secondary uppercase">FREE</span>
+                  <span>Delivery</span>
+                  <span className="font-bold text-secondary">Free</span>
                 </div>
                 <div className="flex justify-between text-on-surface-variant">
-                  <span>Artisan Care &amp; Packaging</span>
+                  <span>Packaging (once per order)</span>
                   <span className="font-medium text-on-surface font-mono">₹{packagingFee}</span>
                 </div>
                 {paymentMethod === 'cod' && (
                   <div className="flex justify-between text-on-surface-variant">
-                    <span>Cash on Delivery Verification</span>
-                    <span className="font-medium text-on-surface font-mono">₹49</span>
+                    <span>Cash on Delivery fee</span>
+                    <span className="font-medium text-on-surface font-mono">{formatINR(codFee)}</span>
                   </div>
                 )}
 
                 <div className="pt-3 mt-3 border-t border-surface-container flex items-baseline justify-between">
                   <div>
                     <span className="font-headline font-bold text-base text-on-surface">Total Payable</span>
-                    <p className="text-[11px] text-on-surface-variant">Inclusive of all GST &amp; taxes</p>
+                    <p className="text-[11px] text-on-surface-variant">Inclusive of all taxes</p>
                   </div>
                   <div className="text-right">
                     <span className="font-headline font-extrabold text-2xl text-primary tracking-tight font-mono">
                       {formatINR(finalPayable)}
                     </span>
-                    <p className="text-[11px] font-bold text-secondary">
-                      You saved {formatINR(totalSavings)} in total
-                    </p>
+                    {totalSavings > 0 && (
+                      <p className="text-[11px] font-bold text-secondary">You save {formatINR(totalSavings)}</p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -1461,19 +1368,21 @@ export default function CheckoutPage() {
                   <Lock className="h-4 w-4" />
                   <span>
                     {isOrderPlaced
-                      ? 'CONFIRMING ORDER...'
+                      ? 'Confirming order…'
                       : isProcessing
-                      ? 'PROCESSING ORDER...'
-                      : `PLACE YOUR ORDER (${formatINR(finalPayable)})`}
+                      ? 'Placing order…'
+                      : paymentMethod === 'cod'
+                      ? `Place order · ${formatINR(finalPayable)}`
+                      : `Pay ${formatINR(finalPayable)}`}
                   </span>
                 </button>
                 <p className="text-[11px] text-center text-on-surface-variant mt-3 leading-relaxed">
                   By clicking place order, you agree to VYNTRA&apos;s{' '}
-                  <Link href="/support" className="underline text-[#007185]">
+                  <Link href="/terms" className="underline text-[#007185]">
                     Terms of Use
                   </Link>{' '}
                   and{' '}
-                  <Link href="/privacy" className="underline text-primary">
+                  <Link href="/privacy" className="underline text-[#007185]">
                     Privacy Policy
                   </Link>
                   .
@@ -1481,7 +1390,7 @@ export default function CheckoutPage() {
               </div>
             </section>
 
-            {/* Royal Assurance Guarantee Banner */}
+            {/* Returns policy */}
             <CheckoutTrustBanner />
           </div>
         </div>

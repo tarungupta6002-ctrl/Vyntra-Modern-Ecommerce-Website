@@ -14,6 +14,8 @@ export interface OrderItem {
   sellerName: string;
   shippingMethod: string;
   status?: string;
+  /** The exact variant that was bought. */
+  variantId?: string;
   /** Product page slug (null when the product is no longer listed). */
   slug?: string | null;
   trackingNumber?: string | null;

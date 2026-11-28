@@ -145,9 +145,9 @@ export function OrdersManagementView({ embeddedInAccount = false }: OrdersManage
       productId: item.productId,
       title: item.title,
       brand: item.brand,
-      variantId: (item as any).variantId || `var-${item.id}`,
-      size: item.size,
-      color: item.color,
+      variantId: item.variantId || '', // empty: checkout uses the listing's only variant
+      size: item.size && item.size !== 'N/A' ? item.size : undefined,
+      color: item.color && item.color !== 'N/A' ? item.color : undefined,
       price: item.price,
       originalPrice: item.originalPrice,
       quantity: 1,
