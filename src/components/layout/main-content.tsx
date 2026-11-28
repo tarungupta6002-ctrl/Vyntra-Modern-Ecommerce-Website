@@ -13,10 +13,10 @@ export function isHeaderlessPath(pathname: string | null): boolean {
   );
 }
 
-/** <main>, padded below the fixed header (146px tall on phones, 100px from md up) where it shows. */
+/** <main>, padded below the fixed header (150px tall on phones, 108px from md up) where it shows. */
 export function MainContent({ children }: { children: React.ReactNode }) {
   const bare = isHeaderlessPath(usePathname());
   return (
-    <main className={`flex-1 w-full print:p-0 ${bare ? '' : 'pt-[146px] md:pt-[100px] print:pt-0'}`}>{children}</main>
+    <main className={`flex-1 w-full print:p-0 ${bare ? '' : 'pt-[150px] md:pt-[108px] print:pt-0'}`}>{children}</main>
   );
 }

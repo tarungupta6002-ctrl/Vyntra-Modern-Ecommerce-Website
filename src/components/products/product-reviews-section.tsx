@@ -34,7 +34,7 @@ export function ProductReviewsSection({ product, isFashion }: ProductReviewsSect
   const shown = starFilter ? list.filter((r) => Math.round(r.rating) === starFilter) : list;
 
   return (
-    <section id="customer-reviews" className="scroll-mt-52 space-y-6">
+    <section id="customer-reviews" className="scroll-mt-[calc(var(--header-h,108px)+64px)] space-y-6">
       <h2 className="text-2xl font-semibold tracking-tight">Customer reviews</h2>
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">

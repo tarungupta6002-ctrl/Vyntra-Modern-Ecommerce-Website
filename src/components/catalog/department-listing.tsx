@@ -849,7 +849,7 @@ export function DepartmentListing({ config }: { config: DepartmentConfig }) {
         <div className="flex gap-6 items-start">
           {/* Desktop sidebar (nothing to filter while the department is empty) */}
           {hasProducts && (
-          <aside className="hidden lg:block w-[264px] shrink-0 sticky top-24">
+          <aside className="hidden lg:block w-[264px] shrink-0 sticky top-[calc(var(--header-h,108px)+16px)]">
             <div className="rounded-2xl border border-stone-200 bg-white p-5">
               <div className="flex items-center justify-between pb-4 mb-1 border-b border-stone-200/80">
                 <h2 className="text-sm font-extrabold flex items-center gap-2">

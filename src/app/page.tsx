@@ -87,46 +87,46 @@ export default async function HomePage() {
     .slice(0, 5);
 
   return (
-    <div className="w-full bg-[#F3F4F2] text-[#0F1111]">
+    <div className="w-full bg-[#F6F4F9] text-[#0F1111]">
       {/* Hero: what Vyntra sells, and a live directory of departments */}
-      <section className="bg-[#FFD814]">
+      <section className="bg-[#EFE8F6]">
         <div className="mx-auto grid max-w-[1320px] gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-12 lg:px-10 lg:py-14">
           <div className="flex flex-col justify-center">
-            <h1 className="font-brand text-[3.4rem] font-bold leading-[0.88] tracking-[-0.01em] text-[#0F1111] [font-stretch:75%] sm:text-[5rem] lg:text-[6.2rem]">
+            <h1 className="font-brand text-[3.4rem] font-bold leading-[0.88] tracking-[-0.01em] text-[#3B1F5C] [font-stretch:75%] sm:text-[5rem] lg:text-[6.2rem]">
               From sarees to smartphones.
             </h1>
-            <p className="mt-5 max-w-[34rem] text-base leading-relaxed text-[#2A2A1F] sm:text-lg">
+            <p className="mt-5 max-w-[34rem] text-base leading-relaxed text-[#4A3A63] sm:text-lg">
               Fashion, mobiles, laptops, home appliances and books, sold by sellers across India and delivered to your door.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
               <Link
                 href="/products"
-                className="inline-flex items-center rounded-full bg-[#131921] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0F1111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#131921]"
+                className="inline-flex items-center rounded-full bg-[#FFD814] px-6 py-3 text-sm font-semibold text-[#0F1111] transition-colors hover:bg-[#F7CA00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B1F5C]"
               >
                 Browse all {totalProducts} products
               </Link>
-              <Link href="/become-seller" className="text-sm font-semibold text-[#0F1111] underline decoration-2 underline-offset-4 hover:decoration-[#007185]">
+              <Link href="/become-seller" className="text-sm font-semibold text-[#3B1F5C] underline decoration-2 underline-offset-4 hover:decoration-[#007185]">
                 Sell on Vyntra
               </Link>
             </div>
-            <ul className="mt-9 grid max-w-xl grid-cols-1 gap-3 text-sm text-[#2A2A1F] sm:grid-cols-3">
+            <ul className="mt-9 grid max-w-xl grid-cols-1 gap-3 text-sm text-[#4A3A63] sm:grid-cols-3">
               <li className="flex items-start gap-2">
-                <Truck className="mt-0.5 h-4 w-4 shrink-0" />
+                <Truck className="mt-0.5 h-4 w-4 shrink-0 text-[#3B1F5C]" />
                 <span>Free delivery, ₹49 packaging fee per order</span>
               </li>
               <li className="flex items-start gap-2">
-                <RotateCcw className="mt-0.5 h-4 w-4 shrink-0" />
+                <RotateCcw className="mt-0.5 h-4 w-4 shrink-0 text-[#3B1F5C]" />
                 <span>7-day returns on eligible items</span>
               </li>
               <li className="flex items-start gap-2">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#3B1F5C]" />
                 <span>Pay with UPI, card or Cash on Delivery</span>
               </li>
             </ul>
           </div>
 
           {/* Directory board */}
-          <nav aria-label="Departments" className="self-center rounded-2xl bg-[#131921] p-5 text-white shadow-[0_20px_50px_-24px_rgba(19,25,33,0.8)] sm:p-7">
+          <nav aria-label="Departments" className="self-center rounded-2xl bg-[#3B1F5C] p-5 text-white shadow-[0_24px_50px_-24px_rgba(59,31,92,0.7)] sm:p-7">
             <p className="font-brand text-2xl font-semibold text-[#FFD814] [font-stretch:80%]">What&apos;s in store</p>
             <ul className="mt-4 divide-y divide-white/10">
               {departments.map((d, i) => (
@@ -252,7 +252,7 @@ export default async function HomePage() {
           </div>
           <Link
             href="/become-seller"
-            className="group flex items-center gap-5 rounded-2xl bg-[#131921] p-6 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007185] sm:p-8"
+            className="group flex items-center gap-5 rounded-2xl bg-[#3B1F5C] p-6 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007185] sm:p-8"
           >
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#FFD814] text-[#0F1111]">
               <Store className="h-6 w-6" />

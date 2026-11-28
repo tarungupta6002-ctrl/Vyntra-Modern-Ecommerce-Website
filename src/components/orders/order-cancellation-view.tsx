@@ -387,7 +387,7 @@ export function OrderCancellationView({ orderId = '' }: OrderCancellationViewPro
           </Card>
         </div>
 
-        <aside className="lg:col-span-5 lg:sticky lg:top-28">
+        <aside className="lg:col-span-5 lg:sticky lg:top-[calc(var(--header-h,108px)+16px)]">
           <Card>
             <h2 className="text-base font-bold text-[#0F1111]">Refund summary</h2>
             <dl className="mt-3 space-y-1.5 text-sm">

@@ -326,7 +326,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
       <section className="mx-auto grid max-w-[1400px] grid-cols-1 gap-8 px-4 pb-12 pt-5 sm:px-6 lg:grid-cols-12 lg:gap-12">
         {/* ============ Gallery ============ */}
         <div className="lg:col-span-7">
-          <div className="lg:sticky lg:top-[124px]">
+          <div className="lg:sticky lg:top-[calc(var(--header-h,108px)+16px)]">
             <div className="flex flex-col-reverse gap-3 md:flex-row">
               {images.length > 1 && (
                 <div className="hidden gap-2 md:flex md:max-h-[680px] md:flex-col md:overflow-y-auto no-scrollbar" role="tablist" aria-label="Product photos">
@@ -702,7 +702,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
 
       {/* ============ Section tabs ============ */}
       {sections.length > 1 && (
-        <nav aria-label="Product sections" className="sticky top-[146px] z-20 border-y md:top-[100px] border-[#E3E6E6] bg-white/95 backdrop-blur">
+        <nav aria-label="Product sections" className="sticky top-[var(--header-h,108px)] z-20 border-y border-[#E3E6E6] bg-white transition-[top] duration-200">
           <div className="mx-auto flex max-w-[1400px] gap-1 overflow-x-auto px-4 py-2 no-scrollbar sm:px-6">
             {sections.map((s) => (
               <a key={s.id} href={`#${s.id}`} className="shrink-0 rounded-full px-4 py-2 text-sm font-medium text-[#565959] transition hover:bg-[#F7F8F8] hover:text-[#0F1111]">
@@ -715,7 +715,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
 
       <div className="mx-auto max-w-[1400px] space-y-16 px-4 py-12 sm:px-6">
         {(descriptionParas.length > 0 || hasAplus) && (
-          <section id="overview" className="scroll-mt-52 space-y-8">
+          <section id="overview" className="scroll-mt-[calc(var(--header-h,108px)+64px)] space-y-8">
             {descriptionParas.length > 0 && (
               <div className="max-w-3xl space-y-4">
                 <h2 className="text-2xl font-semibold tracking-tight">Overview</h2>
@@ -733,7 +733,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
         )}
 
         {specRows.length > 0 && (
-          <section id="specifications" className="scroll-mt-52 space-y-5">
+          <section id="specifications" className="scroll-mt-[calc(var(--header-h,108px)+64px)] space-y-5">
             <h2 className="text-2xl font-semibold tracking-tight">Specifications</h2>
             <dl className="grid max-w-5xl grid-cols-1 overflow-hidden rounded-3xl border border-[#E3E6E6] sm:grid-cols-2">
               {specRows.map((row, i) => (
@@ -747,7 +747,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
         )}
 
         {showSizeGuide && (
-          <section id="size-chart" className="scroll-mt-52">
+          <section id="size-chart" className="scroll-mt-[calc(var(--header-h,108px)+64px)]">
             <SizeChartTable
               chart={product.sizeChart}
               kind={product.sizeChartKind}
@@ -761,7 +761,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
         <ProductReviewsSection product={product} isFashion={wearable} />
 
         {related.length > 0 && (
-          <section id="similar" className="scroll-mt-52 space-y-5">
+          <section id="similar" className="scroll-mt-[calc(var(--header-h,108px)+64px)] space-y-5">
             <h2 className="text-2xl font-semibold tracking-tight">Similar products</h2>
             <ul className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 no-scrollbar sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-4">
               {related.slice(0, 8).map((item) => (

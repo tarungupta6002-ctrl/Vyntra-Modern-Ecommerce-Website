@@ -960,7 +960,7 @@ export default function CheckoutPage() {
 
           {/* ============ Summary ============ */}
           <aside className="lg:col-span-5">
-            <div className="space-y-5 rounded-3xl border border-[#E3E6E6] p-6 lg:sticky lg:top-[124px]">
+            <div className="space-y-5 rounded-3xl border border-[#E3E6E6] p-6 lg:sticky lg:top-[calc(var(--header-h,108px)+16px)]">
               <h2 className="text-lg font-semibold">Order summary</h2>
 
               {isCouponApplied && couponCode ? (
