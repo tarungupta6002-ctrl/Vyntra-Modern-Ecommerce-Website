@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { formatINR } from '@/lib/utils';
 
+import { useEscapeKey } from '@/hooks/use-escape-key';
 interface AdminDisputeReviewModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -29,6 +30,7 @@ export function AdminDisputeReviewModal({
   returnRequest,
   onSuccess,
 }: AdminDisputeReviewModalProps) {
+  useEscapeKey(isOpen, onClose);
   const [resolution, setResolution] = useState<'REFUND_APPROVED' | 'REPLACEMENT_APPROVED' | 'REJECTED'>('REFUND_APPROVED');
   const [adminNotes, setAdminNotes] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);

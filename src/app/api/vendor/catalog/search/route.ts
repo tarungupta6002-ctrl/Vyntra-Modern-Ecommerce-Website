@@ -134,7 +134,7 @@ export async function GET(request: Request) {
       const primaryImage =
         prod.images.find((img) => img.isPrimary)?.url ||
         prod.images[0]?.url ||
-        'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=800&q=80';
+        '';
 
       // Find my existing offer on this master product (if any)
       const myOffer = prod.sellerOffers.find((o) => o.vendorId === auth.vendorProfileId) || null;

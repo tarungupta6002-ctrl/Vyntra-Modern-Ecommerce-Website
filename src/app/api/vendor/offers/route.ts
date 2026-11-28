@@ -6,6 +6,7 @@ import { apiSuccess, apiError, handleApiError } from '@/lib/api-response';
 import { OfferCondition, FulfillmentType } from '@prisma/client';
 import { resolveBuyBox } from '@/lib/buy-box';
 import { SellerOfferItem } from '@/types/multiseller';
+import { getVendorRatings, NEUTRAL_RANKING_RATING } from '@/lib/vendor-ratings';
 import { invalidateProduct } from '@/lib/cache-invalidation';
 
 export const dynamic = 'force-dynamic';
@@ -231,6 +232,7 @@ export async function POST(request: Request) {
       });
 
       if (allActiveOffers.length > 0) {
+        const ratings = await getVendorRatings(allActiveOffers.map((so) => so.vendorId));
         const buyBoxCandidates: SellerOfferItem[] = allActiveOffers.map((so) => {
           const prices = so.offerVariants.map((ov) => Number(ov.sellingPrice));
           const minPrice = prices.length > 0 ? Math.min(...prices) : 999999;
@@ -250,7 +252,7 @@ export async function POST(request: Request) {
               id: so.vendor.id,
               storeName: so.vendor.storeName,
               storeSlug: so.vendor.storeSlug,
-              rating: so.vendor.rating,
+              rating: ratings.get(so.vendorId)?.average ?? NEUTRAL_RANKING_RATING,
               isVerified: so.vendor.isVerified,
             },
             condition: so.condition as any,

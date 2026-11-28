@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { isHeaderlessPath } from '@/components/layout/main-content';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -328,12 +329,7 @@ export function Header({ initialUser = null, wishlistCount = 0 }: HeaderProps) {
   const desktopSearch = useSearchAutocomplete(searchAutocompleteOptions);
   const mobileSearch = useSearchAutocomplete(searchAutocompleteOptions);
 
-  if (
-    pathname === '/login' ||
-    pathname === '/signup' ||
-    pathname?.startsWith('/admin') ||
-    pathname?.startsWith('/vendor')
-  ) {
+  if (isHeaderlessPath(pathname)) {
     return null;
   }
 

@@ -110,7 +110,7 @@ export async function GET(request: Request) {
     const formatted = products.map((prod) => {
       const primaryImage =
         prod.images[0]?.url ||
-        'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=800&q=80';
+        '';
       const totalStock = prod.inventories.reduce(
         (sum, inv) => sum + Math.max(0, inv.quantity - inv.reservedQuantity),
         0

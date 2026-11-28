@@ -587,12 +587,14 @@ function VendorOrdersContent() {
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <div className="w-16 h-20 rounded-lg overflow-hidden bg-[#F7F8F8] shrink-0 relative border border-[#EAEDED]">
+                              {item.image ? (
                               <Image
                                 src={item.image}
                                 alt={item.title}
                                 fill
                                 className="object-cover"
                               />
+                              ) : null}
                             </div>
 
                             <div className="space-y-0.5 min-w-0">

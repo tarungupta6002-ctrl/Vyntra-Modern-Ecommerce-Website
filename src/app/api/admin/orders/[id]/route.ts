@@ -146,7 +146,7 @@ export async function GET(request: Request, context: RouteContext) {
         image:
           item.variant?.imageUrl ||
           item.product?.images[0]?.url ||
-          'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=800&q=80',
+          '',
         returnRequest: item.returnRequest,
       };
     });

@@ -12,6 +12,7 @@ import { formatINR } from '@/lib/utils';
 import { getCourierTrackingUrl } from '@/lib/courier-tracking';
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
+import { useEscapeKey } from '@/hooks/use-escape-key';
 interface OrderItem {
   id: string;
   productId: string;
@@ -77,6 +78,7 @@ export default function VendorOrderDetailPage({ params }: { params: { id: string
 
   // Dispatch modal state
   const [dispatchModalItem, setDispatchModalItem] = useState<OrderItem | null>(null);
+  useEscapeKey(Boolean(dispatchModalItem), () => setDispatchModalItem(null));
   const [courierPartnerInput, setCourierPartnerInput] = useState('Delhivery');
   const [trackingNumberInput, setTrackingNumberInput] = useState('');
   const [dispatchError, setDispatchError] = useState<string | null>(null);

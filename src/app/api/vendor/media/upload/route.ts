@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/lib/auth';
 import { apiSuccess, apiError, handleApiError } from '@/lib/api-response';
 import { validateImageUpload } from '@/lib/media/validation';
-import { getStorageProvider } from '@/lib/storage';
+import { getStorageProvider, StorageError } from '@/lib/storage';
 import { createMediaAssetRecord } from '@/lib/media/media-service';
 import { MediaAssetCategory, UserRole } from '@prisma/client';
 
@@ -79,6 +79,7 @@ export async function POST(request: Request) {
 
     return apiSuccess(record, undefined, 201);
   } catch (err: any) {
+    if (err instanceof StorageError) return apiError(err.message, err.statusCode, null, 'STORAGE_UNAVAILABLE');
     return handleApiError(err);
   }
 }

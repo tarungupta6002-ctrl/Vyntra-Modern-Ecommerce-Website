@@ -27,6 +27,7 @@ import { formatINR } from '@/lib/utils';
 import { resolveRefundDestination, resolveRefundReference } from '@/lib/refund-ui-helpers';
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
+import { useEscapeKey } from '@/hooks/use-escape-key';
 interface AdminReturnDetailsModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -46,6 +47,7 @@ export function AdminReturnDetailsModal({
   onOpenRefundAction,
   onConfirmDeliveryAction,
 }: AdminReturnDetailsModalProps) {
+  useEscapeKey(isOpen, onClose);
   const [activeTab, setActiveTab] = useState<'overview' | 'items' | 'financials' | 'timeline' | 'impact'>('overview');
 
   if (!isOpen) return null;

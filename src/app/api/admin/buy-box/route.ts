@@ -3,6 +3,7 @@ import { requireAdmin, handleAuthError } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { apiSuccess, handleApiError } from '@/lib/api-response';
 import { resolveBuyBox, calculateBuyBoxScore } from '@/lib/buy-box';
+import { getVendorRatings, NEUTRAL_RANKING_RATING } from '@/lib/vendor-ratings';
 import { SellerOfferItem } from '@/types/multiseller';
 
 export const dynamic = 'force-dynamic';
@@ -31,6 +32,7 @@ export async function GET(request: Request) {
         take: 30,
       });
 
+      const ratings = await getVendorRatings(products.flatMap((prod: any) => prod.sellerOffers.map((o: any) => o.vendorId)));
       const monitoredProducts = products.map((prod: any) => {
         const candidateOffers: SellerOfferItem[] = prod.sellerOffers.map((o: any) => {
           const v = o.offerVariants[0];
@@ -48,8 +50,8 @@ export async function GET(request: Request) {
               storeName: o.vendor.storeName,
               storeSlug: o.vendor.storeSlug || o.vendor.id,
               isVerified: o.vendor.isVerified,
-              rating: o.vendor.rating || 4.5,
-              totalSales: o.vendor.totalSales || 10,
+              rating: ratings.get(o.vendorId)?.average ?? NEUTRAL_RANKING_RATING,
+              totalSales: o.vendor.totalSales || 0,
             },
             sellingPrice: v ? Number(v.sellingPrice) : 99999,
             mrpPrice: v?.mrpPrice ? Number(v.mrpPrice) : null,
@@ -74,7 +76,7 @@ export async function GET(request: Request) {
           const isOOS = r.stock <= 0;
           const priceDiffRatio = minPrice > 0 ? (r.sellingPrice - minPrice) / minPrice : 0;
           const pricePenalty = Math.min(50, priceDiffRatio * 50);
-          const ratingPenalty = Math.max(0, 5.0 - (r.vendor?.rating || 5.0)) * 5;
+          const ratingPenalty = Math.max(0, 5.0 - (r.vendor?.rating ?? NEUTRAL_RANKING_RATING)) * 5;
           const deliveryPenalty = Math.min(25, ((r.handlingDays || 2) - 1) * 3);
           const verificationBonus = r.vendor?.isVerified ? -5.0 : 0;
 

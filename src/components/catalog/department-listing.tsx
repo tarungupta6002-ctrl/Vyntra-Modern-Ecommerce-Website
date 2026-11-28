@@ -10,7 +10,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { matchesSearchQuery } from '@/lib/search';
+import { tokenizeQuery } from '@/lib/search';
 import {
   LayoutGrid,
   SlidersHorizontal,
@@ -231,7 +231,7 @@ export function DepartmentListing({ config }: { config: DepartmentConfig }) {
   const [minRating, setMinRating] = useState(0);
   const [inStockOnly, setInStockOnly] = useState(false);
   const [sortBy, setSortBy] = useState<SortId>('relevance');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') || searchParams.get('search') || '');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [addedIds, setAddedIds] = useState<Record<string, boolean>>({});
 
@@ -278,38 +278,32 @@ export function DepartmentListing({ config }: { config: DepartmentConfig }) {
     router.replace(qs ? `${config.basePath}?${qs}` : config.basePath, { scroll: false });
   };
 
+  // The search runs on the server over the whole department. Words that only name the
+  // department ("phone" on Mobiles) are dropped so they don't have to appear in every title.
+  const serverSearch = useMemo(() => {
+    const ignore = new Set(config.searchStopWords || []);
+    return tokenizeQuery(searchQuery).filter((t) => !ignore.has(t)).join(' ');
+  }, [searchQuery, config.searchStopWords]);
+
   const { products: liveProducts, isLoading } = useCategoryProducts({
     categoryKey: config.departmentSlug,
     // Only products filed under this department in the catalog tree (keyword matching pulled in
     // unrelated items, e.g. "ac" inside "Acer").
     departmentSlug: config.departmentSlug,
+    search: serverSearch,
   });
 
   const excluded = config.excludeCategorySlugs || [];
   const pathOf = (p: CategoryProductItem) => p.categoryPath || [p.category];
-  const matchesSearch = (p: CategoryProductItem) =>
-    matchesSearchQuery(
-      searchQuery,
-      [
-        p.title,
-        p.brand,
-        p.subCategory,
-        p.category,
-        ...Object.values(p.specs || {}).map(String),
-        ...Object.values(p.attributes || {}).map(String),
-      ],
-      config.searchStopWords
-    );
   // A search narrows the whole page (heading counts, tiles and the hero photos), not only the grid.
   const products = useMemo(
     () =>
       liveProducts.filter(
         (p) =>
           !pathOf(p).some((slug) => excluded.includes(slug)) &&
-          (!config.restrictToTypes || typeOf(p) !== null) &&
-          (!searchQuery.trim() || matchesSearch(p))
+          (!config.restrictToTypes || typeOf(p) !== null)
       ),
-    [liveProducts, searchQuery] // eslint-disable-line react-hooks/exhaustive-deps
+    [liveProducts] // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   // Tiles: child categories, or (brand mode) the brands on sale, most products first.

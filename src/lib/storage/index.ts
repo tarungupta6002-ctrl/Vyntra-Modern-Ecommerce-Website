@@ -7,6 +7,7 @@
 
 import fs from 'fs';
 import path from 'path';
+import { createClient as createSupabaseClient, type SupabaseClient } from '@supabase/supabase-js';
 
 export interface StorageUploadOptions {
   fileName: string;
@@ -28,9 +29,8 @@ export interface StorageProvider {
 }
 
 /**
- * Local / Mock Storage Provider
- * Safe for offline development, sandboxed builds, and CI testing.
- * Writes uploads to `public/uploads` or returns reliable URLs.
+ * Local storage for development: writes to `public/uploads`. Fails with a clear error where the
+ * disk is read-only (serverless hosting), so set up Supabase Storage for production.
  */
 export class LocalStorageProvider implements StorageProvider {
   name = 'local';
@@ -60,20 +60,17 @@ export class LocalStorageProvider implements StorageProvider {
     const targetDir = this.ensureUploadDir(folder);
     const targetPath = path.join(targetDir, uniqueFileName);
 
-    let written = false;
     try {
       fs.writeFileSync(targetPath, fileBuffer);
-      written = true;
     } catch {
-      // If filesystem write fails due to sandbox permissions, we still generate a valid serving URL
-      written = false;
+      // Read-only hosting (e.g. serverless): fail loudly rather than hand back someone else's photo.
+      throw new StorageError(
+        'Photo upload is not set up on this server. Paste a photo link instead, or ask the admin to set up storage.'
+      );
     }
 
-    const publicPath = `/uploads/${folder}/${uniqueFileName}`;
-    const url = written ? publicPath : `https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=1200&q=80&file=${encodeURIComponent(uniqueFileName)}`;
-
     return {
-      url,
+      url: `/uploads/${folder}/${uniqueFileName}`,
       path: `${folder}/${uniqueFileName}`,
       size: fileBuffer.byteLength,
     };
@@ -98,31 +95,53 @@ export class LocalStorageProvider implements StorageProvider {
 }
 
 /**
- * Supabase Storage Provider
- * Configured for production Supabase Storage buckets.
- * Note: Never logs secret keys or service roles. Falls back gracefully when unconfigured.
+ * Supabase Storage: used when SUPABASE_SERVICE_ROLE_KEY is set. Files go to a public bucket
+ * (SUPABASE_STORAGE_BUCKET, default "vyntra-catalog-media") and are served from its public URL.
+ * The service key stays on the server; it is never logged or sent to the browser.
  */
 export class SupabaseStorageProvider implements StorageProvider {
   name = 'supabase';
   private bucketName: string;
+  private client: SupabaseClient;
 
-  constructor(bucketName: string = 'vyntra-catalog-media') {
+  constructor(url: string, serviceKey: string, bucketName: string) {
     this.bucketName = bucketName;
+    this.client = createSupabaseClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   }
 
   async upload(fileBuffer: Buffer | Uint8Array, options: StorageUploadOptions): Promise<StorageUploadResult> {
-    // If Supabase Storage client is unavailable, delegate to LocalStorageProvider
-    const fallback = new LocalStorageProvider();
-    return await fallback.upload(fileBuffer, options);
+    const folder = (options.folder || 'media').replace(/[^a-z0-9-]/gi, '');
+    const safeBase = options.fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const storagePath = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeBase}`;
+    const { error } = await this.client.storage.from(this.bucketName).upload(storagePath, fileBuffer, {
+      contentType: options.mimeType,
+      upsert: false,
+    });
+    if (error) {
+      throw new StorageError('The photo could not be uploaded. Please try again.');
+    }
+    return { url: this.getPublicUrl(storagePath), path: storagePath, size: fileBuffer.byteLength };
   }
 
   async delete(filePathOrUrl: string): Promise<boolean> {
-    const fallback = new LocalStorageProvider();
-    return await fallback.delete(filePathOrUrl);
+    const marker = `/object/public/${this.bucketName}/`;
+    const i = filePathOrUrl.indexOf(marker);
+    const storagePath = i >= 0 ? filePathOrUrl.slice(i + marker.length) : filePathOrUrl.replace(/^\//, '');
+    const { error } = await this.client.storage.from(this.bucketName).remove([storagePath]);
+    return !error;
   }
 
   getPublicUrl(storagePath: string): string {
-    return `/uploads/${storagePath.replace(/^\//, '')}`;
+    return this.client.storage.from(this.bucketName).getPublicUrl(storagePath).data.publicUrl;
+  }
+}
+
+/** An upload the user should hear about (shown as a 503 with this message). */
+export class StorageError extends Error {
+  statusCode = 503;
+  constructor(message: string) {
+    super(message);
+    this.name = 'StorageError';
   }
 }
 
@@ -130,8 +149,12 @@ let activeProvider: StorageProvider | null = null;
 
 export function getStorageProvider(): StorageProvider {
   if (!activeProvider) {
-    // Default to Local/Mock provider for secure, zero-cloud-touch offline sandbox operation
-    activeProvider = new LocalStorageProvider();
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    activeProvider =
+      url && serviceKey
+        ? new SupabaseStorageProvider(url, serviceKey, process.env.SUPABASE_STORAGE_BUCKET || 'vyntra-catalog-media')
+        : new LocalStorageProvider(); // local development: files go to public/uploads
   }
   return activeProvider;
 }

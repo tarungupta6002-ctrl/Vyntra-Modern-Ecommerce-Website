@@ -5,6 +5,7 @@ import { apiSuccess, apiError, handleApiError } from '@/lib/api-response';
 import { logAdminAction } from '@/lib/audit';
 import { resolveBuyBox } from '@/lib/buy-box';
 import { SellerOfferItem } from '@/types/multiseller';
+import { getVendorRatings, NEUTRAL_RANKING_RATING } from '@/lib/vendor-ratings';
 import { invalidateProduct } from '@/lib/cache-invalidation';
 
 export const dynamic = 'force-dynamic';
@@ -71,6 +72,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       });
 
       if (activeOffers.length > 0) {
+        const ratings = await getVendorRatings(activeOffers.map((o: any) => o.vendorId));
         const candidateOffers: SellerOfferItem[] = activeOffers.map((o: any) => {
           const v = o.offerVariants[0];
           const stock = o.offerVariants.reduce(
@@ -87,8 +89,8 @@ export async function PATCH(request: Request, context: RouteContext) {
               storeName: o.vendor.storeName,
               storeSlug: o.vendor.storeSlug || o.vendor.id,
               isVerified: o.vendor.isVerified,
-              rating: o.vendor.rating || 4.5,
-              totalSales: o.vendor.totalSales || 10,
+              rating: ratings.get(o.vendorId)?.average ?? NEUTRAL_RANKING_RATING,
+              totalSales: o.vendor.totalSales || 0,
             },
             sellingPrice: v ? Number(v.sellingPrice) : 99999,
             mrpPrice: v?.mrpPrice ? Number(v.mrpPrice) : null,

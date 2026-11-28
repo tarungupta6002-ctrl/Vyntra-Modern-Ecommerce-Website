@@ -24,6 +24,7 @@ import { ReviewStatus } from '@prisma/client';
 import { PageHeader, StatRow, consoleButton } from '@/components/console/console-ui';
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
+import { useEscapeKey } from '@/hooks/use-escape-key';
 interface AdminReview {
   id: string;
   productId: string;
@@ -81,6 +82,7 @@ export default function AdminReviewsPage() {
 
   // Moderation Modal state
   const [activeModalReview, setActiveModalReview] = useState<AdminReview | null>(null);
+  useEscapeKey(Boolean(activeModalReview), () => setActiveModalReview(null));
   const [modalTargetStatus, setModalTargetStatus] = useState<ReviewStatus>('APPROVED');
   const [modalNote, setModalNote] = useState('');
 

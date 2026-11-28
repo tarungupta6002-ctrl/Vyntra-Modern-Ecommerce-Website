@@ -22,6 +22,7 @@ import { formatINR } from '@/lib/utils';
 import { PageHeader, StatRow, consoleButton, humanize } from '@/components/console/console-ui';
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
+import { useEscapeKey } from '@/hooks/use-escape-key';
 export const dynamic = 'force-dynamic';
 
 interface ShipmentItem {
@@ -56,6 +57,7 @@ export default function AdminShipmentsPage() {
 
   // Notice Modal State
   const [noticeShipment, setNoticeShipment] = useState<ShipmentItem | null>(null);
+  useEscapeKey(Boolean(noticeShipment), () => setNoticeShipment(null));
   const [noticeReason, setNoticeReason] = useState('SLA_DISPATCH_BREACH');
   const [noticeSeverity, setNoticeSeverity] = useState<'WARNING' | 'CRITICAL'>('WARNING');
   const [noticeDeadline, setNoticeDeadline] = useState(24);
@@ -65,6 +67,7 @@ export default function AdminShipmentsPage() {
 
   // Status & Courier Manage Modal State
   const [editingShipment, setEditingShipment] = useState<ShipmentItem | null>(null);
+  useEscapeKey(Boolean(editingShipment), () => setEditingShipment(null));
   const [targetStatus, setTargetStatus] = useState<string>('');
   const [courierPartnerInput, setCourierPartnerInput] = useState('');
   const [trackingNumberInput, setTrackingNumberInput] = useState('');

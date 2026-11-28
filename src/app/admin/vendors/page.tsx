@@ -37,6 +37,7 @@ import {
 import { PageHeader, StatRow, consoleButton } from '@/components/console/console-ui';
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
+import { useEscapeKey } from '@/hooks/use-escape-key';
 interface VerifiedVendorItem {
   id: string;
   merchantId?: string;
@@ -150,11 +151,13 @@ export default function AdminVendorsPage() {
 
   // Vendor Dossier Inspection
   const [selectedVendorDossier, setSelectedVendorDossier] = useState<VerifiedVendorItem | null>(null);
+  useEscapeKey(Boolean(selectedVendorDossier), () => setSelectedVendorDossier(null));
   const [copiedId, setCopiedId] = useState(false);
 
   // Revoke License State
   const [vendorToRevoke, setVendorToRevoke] = useState<VerifiedVendorItem | null>(null);
   const [revokeModalOpen, setRevokeModalOpen] = useState(false);
+  useEscapeKey(Boolean(revokeModalOpen), () => setRevokeModalOpen(false));
   const [revokeReason, setRevokeReason] = useState('');
 
   const fetchVerifiedVendors = async () => {
@@ -210,9 +213,12 @@ export default function AdminVendorsPage() {
   // Modals
   const [selectedApp, setSelectedApp] = useState<VendorApp | null>(null);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
+  useEscapeKey(Boolean(detailModalOpen), () => setDetailModalOpen(false));
   const [approveModalOpen, setApproveModalOpen] = useState(false);
+  useEscapeKey(Boolean(approveModalOpen), () => setApproveModalOpen(false));
   const [appToApprove, setAppToApprove] = useState<VendorApp | null>(null);
   const [rejectModalOpen, setRejectModalOpen] = useState(false);
+  useEscapeKey(Boolean(rejectModalOpen), () => setRejectModalOpen(false));
   const [rejectionReason, setRejectionReason] = useState('');
   const [isSubmittingAction, setIsSubmittingAction] = useState(false);
   const [actionMessage, setActionMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);

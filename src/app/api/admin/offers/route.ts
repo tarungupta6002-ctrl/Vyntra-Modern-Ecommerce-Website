@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin, handleAuthError } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { getVendorRatings, NEUTRAL_RANKING_RATING } from '@/lib/vendor-ratings';
 import { apiSuccess, handleApiError } from '@/lib/api-response';
 
 export const dynamic = 'force-dynamic';
@@ -46,6 +47,7 @@ export async function GET(request: Request) {
         take: limit,
       });
 
+      const ratings = await getVendorRatings(offers.map((off: any) => off.vendorId));
       const formatted = offers.map((off: any) => {
         const primaryVariant = off.offerVariants[0];
         const totalStock = off.offerVariants.reduce(
@@ -60,7 +62,9 @@ export async function GET(request: Request) {
           productSlug: off.product?.slug || '',
           vendorId: off.vendorId,
           vendorStoreName: off.vendor?.storeName || 'Unknown Vendor',
-          vendorRating: off.vendor?.rating || 4.5,
+          // Real average from approved reviews; null when the seller has none yet.
+          vendorRating: ratings.get(off.vendorId)?.average ?? null,
+          vendorRatingCount: ratings.get(off.vendorId)?.count ?? 0,
           isVendorVerified: off.vendor?.isVerified || false,
           status: off.status,
           condition: off.condition,

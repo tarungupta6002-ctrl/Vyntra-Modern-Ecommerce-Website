@@ -29,7 +29,8 @@ interface SellerOfferItem {
   productSlug: string;
   vendorId: string;
   vendorStoreName: string;
-  vendorRating: number;
+  vendorRating: number | null;
+  vendorRatingCount: number;
   isVendorVerified: boolean;
   status: string;
   condition: string;
@@ -221,7 +222,11 @@ export default function AdminOffersPage() {
                             </span>
                           )}
                         </div>
-                        <p className="text-[10px] text-[#565959]">★ {off.vendorRating.toFixed(1)} Rating</p>
+                        <p className="text-[10px] text-[#565959]">
+                          {off.vendorRating !== null
+                            ? `★ ${off.vendorRating.toFixed(1)} from ${off.vendorRatingCount} ${off.vendorRatingCount === 1 ? 'review' : 'reviews'}`
+                            : 'No reviews yet'}
+                        </p>
                       </td>
 
                       {/* Price */}

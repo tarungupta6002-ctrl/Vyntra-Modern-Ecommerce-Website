@@ -28,6 +28,7 @@ import {
 import { VendorPageHeader, VendorStats, vendorButton } from '@/components/vendor/vendor-ui';
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
+import { useEscapeKey } from '@/hooks/use-escape-key';
 interface VendorProduct {
   id: string;
   title: string;
@@ -98,6 +99,7 @@ function VendorProductsContent() {
 
   // Modal State
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  useEscapeKey(Boolean(deleteConfirmId), () => setDeleteConfirmId(null));
 
   // Form Fields
   const [toastMessage, setToastMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);

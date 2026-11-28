@@ -35,7 +35,10 @@ export function buildProductSearchWhere(
   if (tokens.length === 0) return null;
 
   return {
-    AND: tokens.map((token) => {
+    AND: tokens.map((raw) => {
+      // Plurals match their singular too: "laptops" -> "laptop", "batteries" -> "batter(y|ies)".
+      const token =
+        raw.length > 4 && raw.endsWith('ies') ? raw.slice(0, -3) : raw.length > 3 && raw.endsWith('s') && !raw.endsWith('ss') ? raw.slice(0, -1) : raw;
       const contains = { contains: token, mode: 'insensitive' as const };
       const fields: Prisma.ProductWhereInput[] = [
         { title: contains },

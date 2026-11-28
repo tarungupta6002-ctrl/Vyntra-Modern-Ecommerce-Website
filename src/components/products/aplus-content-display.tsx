@@ -230,6 +230,8 @@ function renderModule(mod: APlusModule, brandName: string) {
     /* MODULE 1: FULL-WIDTH HERO BANNER (AMAZON A+ RESPONSIVE NATURAL HEIGHT)  */
     /* ----------------------------------------------------------------------- */
     case 'hero_banner':
+      // A banner is its photo: without one there is nothing to show (no stand-in stock image).
+      if (!mod.imageUrl) return null;
       const isBoilerplateTitle =
         !mod.title ||
         mod.title.trim().toLowerCase() === 'product description' ||
@@ -253,7 +255,7 @@ function renderModule(mod: APlusModule, brandName: string) {
           <div className="relative w-full bg-[#131921] flex items-center justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={mod.imageUrl || 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=1600&q=80'}
+              src={mod.imageUrl}
               alt={mod.altText || mod.title || 'Hero Banner'}
               loading="lazy"
               decoding="async"
@@ -293,12 +295,13 @@ function renderModule(mod: APlusModule, brandName: string) {
       return (
         <div className="bg-[#F7F8F8] rounded-2xl p-6 sm:p-8 border border-[#D5D9D9] shadow-sm">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-            {/* Image Column */}
+            {/* Image Column (only when the seller added a photo) */}
+            {mod.imageUrl && (
             <div className={`md:col-span-6 ${isLeft ? 'md:order-1' : 'md:order-2'}`}>
               <div className="rounded-xl overflow-hidden bg-white border border-[#D5D9D9] shadow-sm flex items-center justify-center p-2 group">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={mod.imageUrl || 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=1000&q=80'}
+                  src={mod.imageUrl}
                   alt={mod.altText || mod.title || 'Artisan split showcase'}
                   loading="lazy"
                   decoding="async"
@@ -306,9 +309,10 @@ function renderModule(mod: APlusModule, brandName: string) {
                 />
               </div>
             </div>
+            )}
 
             {/* Narrative Column */}
-            <div className={`md:col-span-6 space-y-3 ${isLeft ? 'md:order-2' : 'md:order-1'}`}>
+            <div className={`${mod.imageUrl ? 'md:col-span-6' : 'md:col-span-12'} space-y-3 ${isLeft ? 'md:order-2' : 'md:order-1'}`}>
               {cleanAplusText(mod.badgeText) && (
                 <span className="bg-[#800020] text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full inline-block">
                   {cleanAplusText(mod.badgeText)}
@@ -651,12 +655,13 @@ function renderModule(mod: APlusModule, brandName: string) {
     /* MODULE 9: FULL-WIDTH PROMOTIONAL BANNER                                 */
     /* ----------------------------------------------------------------------- */
     case 'promo_banner':
+      if (!mod.imageUrl) return null;
       return (
         <div className="w-full rounded-2xl overflow-hidden shadow-md border border-[#D5D9D9] bg-white">
           <div className="relative w-full bg-[#EAEDED] flex items-center justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={mod.imageUrl || 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=1600&q=80'}
+              src={mod.imageUrl}
               alt={mod.altText || 'Promotional Banner'}
               loading="lazy"
               decoding="async"

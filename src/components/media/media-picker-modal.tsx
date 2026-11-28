@@ -18,6 +18,7 @@ import {
 import { validateClientImage, CATEGORY_DIMENSION_GUIDELINES } from '@/lib/media/validation';
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
+import { useEscapeKey } from '@/hooks/use-escape-key';
 export interface SelectedMedia {
   id: string;
   url: string;
@@ -68,6 +69,7 @@ export function MediaPickerModal({
   allowedCategory = 'ALL',
   title = 'Media Asset Library',
 }: MediaPickerModalProps) {
+  useEscapeKey(isOpen, onClose);
   const [activeTab, setActiveTab] = useState<'library' | 'upload'>('library');
   const [selectedCategory, setSelectedCategory] = useState<string>(allowedCategory || 'ALL');
   const [searchQuery, setSearchQuery] = useState('');

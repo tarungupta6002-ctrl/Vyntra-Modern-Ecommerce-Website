@@ -23,6 +23,7 @@ import {
 import { APlusData, APlusModule, APlusModuleType, APlusHeaderStyle } from '@/types/aplus';
 import { MediaPickerModal, SelectedMedia } from '@/components/media/media-picker-modal';
 
+import { useEscapeKey } from '@/hooks/use-escape-key';
 interface APlusBuilderProps {
   aplusData: APlusData;
   onChange: (data: APlusData) => void;
@@ -99,6 +100,7 @@ const MODULE_DEFINITIONS: Array<{
 
 export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand' }: APlusBuilderProps) {
   const [showAddMenu, setShowAddMenu] = useState(false);
+  useEscapeKey(Boolean(showAddMenu), () => setShowAddMenu(false));
   const [highlightedModuleId, setHighlightedModuleId] = useState<string | null>(null);
 
   // Central Media Manager Integration (Phase 6)

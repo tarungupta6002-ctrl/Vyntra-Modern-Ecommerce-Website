@@ -62,6 +62,8 @@ export interface UseCategoryProductsOptions {
    * unrelated items (e.g. "ac" matching "Acer" or "Black").
    */
   departmentSlug?: string;
+  /** Keyword search run on the server across the whole catalog (not just the first page). */
+  search?: string;
 }
 // An empty departmentSlug ('') means every published product (the All products page).
 
@@ -217,8 +219,11 @@ export function matchesCategory(
   return false;
 }
 
+const PAGE_SIZE = 100;
+const MAX_PAGES = 10; // 1,000 products per page view; beyond that the listing needs server-side filters
+
 export function useCategoryProducts(options: UseCategoryProductsOptions) {
-  const { categoryKey, extraKeywords = [], departmentSlug } = options;
+  const { categoryKey, extraKeywords = [], departmentSlug, search = '' } = options;
   const [dbProducts, setDbProducts] = useState<CategoryProductItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -229,17 +234,25 @@ export function useCategoryProducts(options: UseCategoryProductsOptions) {
       try {
         setIsLoading(true);
         setError(null);
-        // Fetch live verified marketplace products
-        const url = departmentSlug
-          ? `/api/products?limit=100&category=${encodeURIComponent(departmentSlug)}`
-          : '/api/products?limit=100';
-        const res = await fetch(url);
-        const json = await res.json();
-        const rawList: any[] = Array.isArray(json.data)
-          ? json.data
-          : Array.isArray(json.data?.products)
-          ? json.data.products
-          : [];
+        // Live products from approved sellers. The API pages at 100, so later pages are fetched
+        // too (up to MAX_PAGES) and the page's filters see the whole department.
+        const params = new URLSearchParams({ limit: String(PAGE_SIZE) });
+        if (departmentSlug) params.set('category', departmentSlug);
+        if (search.trim()) params.set('search', search.trim());
+        const fetchPage = async (page: number) => {
+          params.set('page', String(page));
+          const res = await fetch(`/api/products?${params.toString()}`);
+          return res.json();
+        };
+        const json = await fetchPage(1);
+        const listOf = (j: any): any[] =>
+          Array.isArray(j?.data) ? j.data : Array.isArray(j?.data?.products) ? j.data.products : [];
+        let rawList: any[] = listOf(json);
+        const totalPages = Math.min(Number(json?.meta?.totalPages) || 1, MAX_PAGES);
+        if (json.success && totalPages > 1) {
+          const rest = await Promise.all(Array.from({ length: totalPages - 1 }, (_, i) => fetchPage(i + 2)));
+          rawList = rawList.concat(...rest.map(listOf));
+        }
 
         if (isMounted) {
           if (json.success && rawList.length > 0) {
@@ -302,7 +315,7 @@ export function useCategoryProducts(options: UseCategoryProductsOptions) {
     return () => {
       isMounted = false;
     };
-  }, [categoryKey, extraKeywords.join(','), departmentSlug]);
+  }, [categoryKey, extraKeywords.join(','), departmentSlug, search]);
 
   // Dynamically derived list of brands from the actual database products
   const dynamicBrands = useMemo(() => {

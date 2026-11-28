@@ -36,6 +36,7 @@ import { formatINR } from '@/lib/utils';
 import { PageHeader, StatRow, consoleButton, humanize } from '@/components/console/console-ui';
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
+import { useEscapeKey } from '@/hooks/use-escape-key';
 interface VariantItem {
   id: string;
   sku: string;
@@ -133,6 +134,7 @@ export default function AdminVendorDetailPage() {
 
   // Issue Notice State
   const [showNoticeModal, setShowNoticeModal] = useState(false);
+  useEscapeKey(Boolean(showNoticeModal), () => setShowNoticeModal(false));
   const [targetProduct, setTargetProduct] = useState<{ id: string; title: string; slug: string } | null>(null);
   const [noticeReason, setNoticeReason] = useState('SLA_DISPATCH_BREACH');
   const [noticeSeverity, setNoticeSeverity] = useState<'WARNING' | 'CRITICAL'>('WARNING');

@@ -26,6 +26,7 @@ import {
 import { PageHeader, StatRow, consoleButton } from '@/components/console/console-ui';
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
+import { useEscapeKey } from '@/hooks/use-escape-key';
 export interface SettledProductItem {
   id: string;
   orderId: string;
@@ -124,12 +125,14 @@ export default function AdminPayoutsPage() {
 
   // Commission Edit Modal State
   const [isCommissionModalOpen, setIsCommissionModalOpen] = useState(false);
+  useEscapeKey(Boolean(isCommissionModalOpen), () => setIsCommissionModalOpen(false));
   const [newCommissionRate, setNewCommissionRate] = useState<string>('10.00');
   const [isUpdatingCommission, setIsUpdatingCommission] = useState(false);
   const [commissionSuccessMsg, setCommissionSuccessMsg] = useState<string | null>(null);
 
   // Settlement Processing Modal State
   const [settlementVendor, setSettlementVendor] = useState<VendorSummary | null>(null);
+  useEscapeKey(Boolean(settlementVendor), () => setSettlementVendor(null));
   const [payoutReference, setPayoutReference] = useState('');
   const [payoutMethod, setPayoutMethod] = useState('BANK_TRANSFER');
   const [isProcessingSettlement, setIsProcessingSettlement] = useState(false);
@@ -137,8 +140,11 @@ export default function AdminPayoutsPage() {
 
   // Modals for Product-Level Payout History, Adjustments, and All-Vendor Ledger
   const [activeHistoryModalVendor, setActiveHistoryModalVendor] = useState<VendorSummary | null>(null);
+  useEscapeKey(Boolean(activeHistoryModalVendor), () => setActiveHistoryModalVendor(null));
   const [activeAdjustmentsModalVendor, setActiveAdjustmentsModalVendor] = useState<VendorSummary | null>(null);
+  useEscapeKey(Boolean(activeAdjustmentsModalVendor), () => setActiveAdjustmentsModalVendor(null));
   const [allVendorsLedgerOpen, setAllVendorsLedgerOpen] = useState(false);
+  useEscapeKey(Boolean(allVendorsLedgerOpen), () => setAllVendorsLedgerOpen(false));
   const [ledgerSearch, setLedgerSearch] = useState('');
 
   const fetchAdminPayouts = async () => {

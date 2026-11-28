@@ -34,7 +34,7 @@ import {
   X,
 } from 'lucide-react';
 import { formatINR } from '@/lib/utils';
-import { APlusData, createDefaultAPlusContent, cleanAplusText } from '@/types/aplus';
+import { APlusData, cleanAplusText } from '@/types/aplus';
 import { APlusBuilder } from '@/components/vendor/aplus-builder';
 import { ProductAttributesSection } from '@/components/vendor/product-attributes-section';
 import {
@@ -54,6 +54,7 @@ import { vendorButton } from '@/components/vendor/vendor-ui';
 import { ProductPricingSection } from '@/components/vendor/product-pricing-section';
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
+import { useEscapeKey } from '@/hooks/use-escape-key';
 export interface CategoryOption {
   id: string;
   name: string;
@@ -284,6 +285,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
   // Auto-Save Draft & Crash Recovery State
   const [existingDraft, setExistingDraft] = useState<ProductDraft | null>(null);
   const [showDraftModal, setShowDraftModal] = useState(false);
+  useEscapeKey(Boolean(showDraftModal), () => setShowDraftModal(false));
   const [lastAutoSavedTime, setLastAutoSavedTime] = useState<string | null>(null);
 
   const isFormDirty = Boolean(

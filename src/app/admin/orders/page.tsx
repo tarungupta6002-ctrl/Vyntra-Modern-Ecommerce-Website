@@ -25,6 +25,7 @@ import { getCourierTrackingUrl } from '@/lib/courier-tracking';
 import { PageHeader, StatRow, consoleButton, humanize } from '@/components/console/console-ui';
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
+import { useEscapeKey } from '@/hooks/use-escape-key';
 interface AdminOrder {
   id: string;
   orderNumber: string;
@@ -83,6 +84,7 @@ export default function AdminOrdersManagementPage() {
 
   // COD Remittance Modal State
   const [remittanceOrder, setRemittanceOrder] = useState<AdminOrder | null>(null);
+  useEscapeKey(Boolean(remittanceOrder), () => setRemittanceOrder(null));
   const [remittanceRefInput, setRemittanceRefInput] = useState('');
   const [isSubmittingRemittance, setIsSubmittingRemittance] = useState(false);
   const [remittanceSuccess, setRemittanceSuccess] = useState<string | null>(null);

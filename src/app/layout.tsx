@@ -1,3 +1,4 @@
+import { MainContent } from '@/components/layout/main-content';
 import type { Metadata } from 'next';
 import { Anek_Latin } from 'next/font/google';
 import './globals.css';
@@ -31,7 +32,7 @@ export default function RootLayout({
         <Header />
         <CartDrawer />
         <WishlistSignInPromptHost />
-        <main className="flex-1 w-full pt-[146px] md:pt-[100px] print:pt-0 print:p-0">{children}</main>
+        <MainContent>{children}</MainContent>
         <Footer />
       </body>
     </html>

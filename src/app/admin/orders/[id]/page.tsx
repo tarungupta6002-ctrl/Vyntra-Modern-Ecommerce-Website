@@ -406,6 +406,7 @@ export default function AdminOrderDetailPage() {
                 <div key={item.id} className="pt-4 first:pt-0 flex flex-col sm:flex-row gap-4 items-start justify-between">
                   <div className="flex items-start gap-4 flex-1 min-w-0">
                     <div className="relative w-20 h-24 rounded-xl overflow-hidden bg-[#F0F2F2] border border-[#E3E6E6] shrink-0">
+                      {item.image ? (
                       <Image
                         src={item.image}
                         alt={item.title}
@@ -413,6 +414,7 @@ export default function AdminOrderDetailPage() {
                         unoptimized
                         className="object-cover object-top"
                       />
+                      ) : null}
                     </div>
 
                     <div className="space-y-1.5 flex-1 min-w-0">

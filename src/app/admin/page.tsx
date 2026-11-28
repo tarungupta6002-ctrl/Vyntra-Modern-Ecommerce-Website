@@ -28,6 +28,7 @@ import { formatINR } from '@/lib/utils';
 import { PageHeader, StatRow, consoleButton } from '@/components/console/console-ui';
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
+import { useEscapeKey } from '@/hooks/use-escape-key';
 interface AdminKPIs {
   totalCustomers: number;
   totalVendors: number;
@@ -79,6 +80,7 @@ export default function AdminOverviewPage() {
   const [recentApps, setRecentApps] = useState<RecentApp[]>([]);
   const [verifiedVendors, setVerifiedVendors] = useState<VerifiedVendor[]>([]);
   const [selectedVendor, setSelectedVendor] = useState<VerifiedVendor | null>(null);
+  useEscapeKey(Boolean(selectedVendor), () => setSelectedVendor(null));
   const [copiedId, setCopiedId] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

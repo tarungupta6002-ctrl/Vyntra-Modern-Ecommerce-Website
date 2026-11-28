@@ -128,7 +128,7 @@ export function ConsoleShell({ title, homeHref, navGroups, sideBlock, user, menu
   };
 
   return (
-    <div className="-mt-[146px] md:-mt-[100px] flex min-h-screen flex-col bg-[#F7F8F8] font-sans text-[#0F1111] print:mt-0">
+    <div className="flex min-h-screen flex-col bg-[#F7F8F8] font-sans text-[#0F1111] print:mt-0">
       <header className="sticky top-0 z-40 h-14 bg-[#131921] text-white print:hidden">
         <div className="flex h-full items-center gap-3 px-3 sm:px-5">
           <button

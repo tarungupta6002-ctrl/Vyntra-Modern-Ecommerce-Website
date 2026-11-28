@@ -342,7 +342,7 @@ export function SellPortal() {
               <div className="bg-white rounded-xl border border-[#D5D9D9] p-6 shadow-sm flex flex-col md:flex-row items-start gap-6">
                 <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-xl border border-[#D5D9D9] overflow-hidden shrink-0 bg-[#F7F8F8] relative">
                   <img
-                    src={selectedProduct.image}
+                    src={selectedProduct.image || undefined}
                     alt={selectedProduct.title}
                     className="w-full h-full object-cover"
                   />
@@ -709,7 +709,7 @@ export function SellPortal() {
                       >
                         <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl border border-[#D5D9D9] overflow-hidden shrink-0 bg-[#F7F8F8] relative">
                           <img
-                            src={prod.image}
+                            src={prod.image || undefined}
                             alt={prod.title}
                             className="w-full h-full object-cover"
                           />

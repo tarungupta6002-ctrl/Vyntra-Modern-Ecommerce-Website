@@ -29,6 +29,7 @@ import { formatINR } from '@/lib/utils';
 import { VendorPageHeader, VendorStats, vendorButton } from '@/components/vendor/vendor-ui';
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
+import { useEscapeKey } from '@/hooks/use-escape-key';
 interface ReturnRequestItem {
   id: string;
   orderId: string;
@@ -107,6 +108,7 @@ function VendorReturnsContent() {
 
   // Modals state
   const [actionItem, setActionItem] = useState<ReturnRequestItem | null>(null);
+  useEscapeKey(Boolean(actionItem), () => handleCloseModal());
   const [modalAction, setModalAction] = useState<'APPROVE' | 'REJECT' | 'LOGISTICS' | 'QC' | 'DISPATCH' | null>(null);
   const [qcResult, setQcResult] = useState<'PASS' | 'FAIL'>('PASS');
   const [conditionDetails, setConditionDetails] = useState('');

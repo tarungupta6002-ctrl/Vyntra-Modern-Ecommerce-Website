@@ -31,6 +31,7 @@ import { AdminDisputeReviewModal } from '@/components/admin/admin-dispute-review
 import { PageHeader, StatRow, consoleButton, humanize } from '@/components/console/console-ui';
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
+import { useEscapeKey } from '@/hooks/use-escape-key';
 interface AdminReturnItem {
   id: string;
   type: string;
@@ -127,6 +128,7 @@ export default function AdminReturnsManagementPage() {
 
   // Active Refund Modal State
   const [activeReturn, setActiveReturn] = useState<AdminReturnItem | null>(null);
+  useEscapeKey(Boolean(activeReturn), () => closeRefundModal());
   const [refundCalculation, setRefundCalculation] = useState<any>(null);
   const [isLoadingDetails, setIsLoadingDetails] = useState(false);
   const [refundAmountInput, setRefundAmountInput] = useState<string>('');

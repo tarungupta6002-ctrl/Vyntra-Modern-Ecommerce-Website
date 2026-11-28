@@ -27,6 +27,7 @@ import { formatINR } from '@/lib/utils';
 import { PageHeader, StatRow, consoleButton } from '@/components/console/console-ui';
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
+import { useEscapeKey } from '@/hooks/use-escape-key';
 interface SellerOfferSummary {
   id: string;
   vendorId: string;
@@ -85,6 +86,7 @@ export default function AdminProductModerationPage() {
   const [selectedProduct, setSelectedProduct] = useState<AdminProduct | null>(null);
   const [moderationReason, setModerationReason] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
+  useEscapeKey(Boolean(modalOpen), () => setModalOpen(false));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [toastMessage, setToastMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
@@ -320,12 +322,14 @@ export default function AdminProductModerationPage() {
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-3">
                         <div className="relative w-12 h-14 rounded-lg bg-[#F7F8F8] overflow-hidden shrink-0 border border-[#D5D9D9]">
+                          {prod.image ? (
                           <Image
                             src={prod.image}
                             alt={prod.title}
                             fill
                             className="object-cover"
                           />
+                          ) : null}
                         </div>
                         <div className="min-w-0">
                           <Link
