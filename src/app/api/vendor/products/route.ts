@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { parseStockInput } from '@/lib/catalog/stock-input';
 import { requireVendor, handleAuthError } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { findDefaultPickupAddress, PICKUP_ADDRESS_REQUIRED, warehouseLabel } from '@/lib/vendor/pickup-address';
@@ -178,7 +179,44 @@ export async function GET(request: Request) {
       };
     });
 
-    return apiSuccess(formatted);
+    // Catalogue totals for the page header: always over all of this seller's listings, whatever
+    // filter or search is applied to the list itself.
+    const summarySource =
+      baseConditions.length === 0
+        ? formatted
+        : (
+            await prisma.product.findMany({
+              where: {
+                OR: [{ vendorId: auth.vendorProfileId }, { sellerOffers: { some: { vendorId: auth.vendorProfileId } } }],
+              },
+              select: {
+                vendorId: true,
+                isPublished: true,
+                inventories: { where: { vendorId: auth.vendorProfileId }, select: { quantity: true, reservedQuantity: true } },
+                sellerOffers: {
+                  where: { vendorId: auth.vendorProfileId },
+                  select: { offerVariants: { select: { inventories: { select: { quantity: true, reservedQuantity: true } } } } },
+                },
+              },
+            })
+          ).map((p) => {
+            const own = p.vendorId === auth.vendorProfileId;
+            const invs = own
+              ? p.inventories
+              : (p.sellerOffers[0]?.offerVariants || []).flatMap((ov) => ov.inventories);
+            return {
+              isPublished: p.isPublished,
+              totalStock: invs.reduce((sum, inv) => sum + Math.max(0, inv.quantity - inv.reservedQuantity), 0),
+            };
+          });
+    const summary = {
+      listings: summarySource.length,
+      live: summarySource.filter((p) => p.isPublished).length,
+      drafts: summarySource.filter((p) => !p.isPublished).length,
+      unitsInStock: summarySource.reduce((sum, p) => sum + p.totalStock, 0),
+    };
+
+    return apiSuccess(formatted, { summary });
   } catch (err: any) {
     if (err.name === 'AuthError') {
       return handleAuthError(err);
@@ -271,7 +309,8 @@ export async function POST(request: Request) {
     }
 
     // Variants & stock
-    const stockQuantity = Math.max(0, parseInt(body.stock, 10) || 10);
+    // A missing stock count means none in stock (never an invented number).
+    const stockQuantity = parseStockInput(body.stock) ?? 0;
     const variantsInput = Array.isArray(body.variants) && body.variants.length > 0 ? body.variants : null;
 
     // Generate unique slug
@@ -323,7 +362,7 @@ export async function POST(request: Request) {
           const rawVariantSku = (v.sku?.trim() || `${rawSku}-V${i + 1}`).toUpperCase();
           const variantSku = await ensureUniqueVariantSku(tx, rawVariantSku);
           const vPrice = Number(v.price) || price;
-          const vStock = Math.max(0, parseInt(v.stock, 10) || stockQuantity);
+          const vStock = parseStockInput(v.stock) ?? stockQuantity;
 
           const variant = await tx.productVariant.create({
             data: {

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { parseStockInput } from '@/lib/catalog/stock-input';
 import { requireVendor, verifyVendorOwnership, handleAuthError } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { findDefaultPickupAddress, PICKUP_ADDRESS_REQUIRED, warehouseLabel } from '@/lib/vendor/pickup-address';
@@ -221,7 +222,8 @@ export async function PUT(request: Request, context: RouteContext) {
     }
     const description = body.description?.trim() || null;
     const subtitle = body.subtitle?.trim() || null;
-    const stockQuantity = Math.max(0, parseInt(body.stock, 10) || 10);
+    // null when the request didn't send a stock count: the stored count is then left alone.
+    const stockQuantity = parseStockInput(body.stock);
 
     // Category-specific attributes. Only touched when the client sends them (older clients don't).
     let attributesUpdate: Prisma.InputJsonValue | typeof Prisma.DbNull | undefined;
@@ -318,7 +320,8 @@ export async function PUT(request: Request, context: RouteContext) {
           const matched = existingVariants.find((ev) => ev.id === v.id || ev.sku === rawVariantSku);
           const variantSku = await ensureUniqueVariantSku(tx, rawVariantSku, matched?.id);
           const vPrice = Number(v.price) || price;
-          const vStock = Math.max(0, parseInt(v.stock, 10) || stockQuantity);
+          // null: no count sent for this variant, so an existing one keeps its stock.
+          const vStock = parseStockInput(v.stock) ?? stockQuantity;
 
           let variantId = v.id;
 
@@ -361,7 +364,7 @@ export async function PUT(request: Request, context: RouteContext) {
               },
             },
             update: {
-              quantity: vStock,
+              ...(vStock === null ? {} : { quantity: vStock }),
               variantId,
               ...(resolvedWarehouseLocation ? { warehouseLocation: resolvedWarehouseLocation } : {}),
             },
@@ -370,7 +373,7 @@ export async function PUT(request: Request, context: RouteContext) {
               variantId,
               vendorId: auth.vendorProfileId,
               sku: variantSku,
-              quantity: vStock,
+              quantity: vStock ?? 0,
               reservedQuantity: 0,
               lowStockThreshold: 5,
               warehouseLocation: resolvedWarehouseLocation,
@@ -409,15 +412,13 @@ export async function PUT(request: Request, context: RouteContext) {
                 sku: primaryVariant.sku,
               },
             },
-            update: {
-              quantity: stockQuantity,
-            },
+            update: stockQuantity === null ? {} : { quantity: stockQuantity },
             create: {
               productId: id,
               variantId: primaryVariant.id,
               vendorId: auth.vendorProfileId,
               sku: primaryVariant.sku,
-              quantity: stockQuantity,
+              quantity: stockQuantity ?? 0,
               reservedQuantity: 0,
               lowStockThreshold: 5,
               warehouseLocation: resolvedWarehouseLocation,

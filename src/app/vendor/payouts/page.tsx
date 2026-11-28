@@ -146,6 +146,7 @@ export default function VendorPayoutsPage() {
         <div className="rounded-xl border border-[#D5D9D9] bg-white px-4 py-3">
           <p className="text-xs text-[#565959]">When you get paid</p>
           <p className="mt-0.5 font-semibold">After delivery and confirmed payment</p>
+          <p className="mt-0.5 text-xs text-[#565959]">For Cash on Delivery, once the courier hands the cash to Vyntra</p>
         </div>
       </div>
 
@@ -161,7 +162,7 @@ export default function VendorPayoutsPage() {
                   ? `Less ${rupees(data.metrics.outstandingAdjustments || 0)} in deductions; about ${rupees(data.metrics.estimatedNextPayout || 0)} will be paid`
                   : 'Delivered and paid; goes in the next payout',
             },
-            { label: 'Not yet delivered', value: rupees(data.metrics.awaitingDeliveryEarnings), hint: 'Earned once delivered and paid' },
+            { label: 'Not yet payable', value: rupees(data.metrics.awaitingDeliveryEarnings), hint: 'Waiting for delivery, or for Cash on Delivery money to reach Vyntra' },
             { label: 'Paid to your bank', value: rupees(data.metrics.totalPaidOut) },
             { label: 'Total earned', value: rupees(data.metrics.totalLifetimeNetEarnings), hint: 'After commission, all time' },
           ]}

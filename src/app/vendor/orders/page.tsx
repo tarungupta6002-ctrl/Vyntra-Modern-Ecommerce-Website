@@ -344,11 +344,11 @@ function VendorOrdersContent() {
 
       <VendorStats
         items={[
-          { label: 'Orders', value: metrics ? metrics.totalOrders : '—', hint: metrics ? `${metrics.totalUnitsSold} items ordered` : undefined },
+          { label: 'Orders', value: metrics ? metrics.totalOrders : '—', hint: metrics ? `${metrics.totalUnitsSold} ${metrics.totalUnitsSold === 1 ? 'unit' : 'units'} ordered` : undefined },
           { label: 'To confirm', value: metrics ? metrics.pendingCount : '—', tone: metrics && metrics.pendingCount > 0 ? 'warn' : 'neutral' },
           { label: 'Packing', value: metrics ? metrics.processingCount : '—', tone: 'info' },
           { label: 'Shipped', value: metrics ? metrics.shippedCount : '—' },
-          { label: 'Net revenue', value: metrics ? formatINR(metrics.totalRevenue) : '—', hint: 'After returns' },
+          { label: 'Sales', value: metrics ? formatINR(metrics.totalRevenue) : '—', hint: 'Before commission; cancelled and returned left out' },
         ]}
       />
 

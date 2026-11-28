@@ -125,6 +125,7 @@ export async function GET(request: Request) {
         select: {
           id: true,
           status: true,
+          quantity: true,
           totalPrice: true,
           orderId: true,
           returnRequest: {
@@ -157,7 +158,8 @@ export async function GET(request: Request) {
 
     const metrics = {
       totalOrders: distinctOrderIds.size,
-      totalUnitsSold: allVendorItemsForStats.length,
+      // Units, not order lines: two pieces of one product count as 2.
+      totalUnitsSold: allVendorItemsForStats.reduce((sum: number, i: any) => sum + (Number(i.quantity) || 0), 0),
       pendingCount: allVendorItemsForStats.filter((i) => i.status === OrderItemStatus.PENDING).length,
       processingCount: allVendorItemsForStats.filter((i) => i.status === OrderItemStatus.PROCESSING).length,
       shippedCount: allVendorItemsForStats.filter((i) => i.status === OrderItemStatus.SHIPPED).length,

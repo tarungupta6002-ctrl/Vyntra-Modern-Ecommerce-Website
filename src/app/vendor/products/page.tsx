@@ -93,6 +93,7 @@ function VendorProductsContent() {
   const [sessionLoading, setSessionLoading] = useState(true);
   const [isCheckingStatus, setIsCheckingStatus] = useState(false);
   const [products, setProducts] = useState<VendorProduct[]>([]);
+  const [summary, setSummary] = useState<{ listings: number; live: number; drafts: number; unitsInStock: number } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft'>('all');
@@ -144,6 +145,7 @@ function VendorProductsContent() {
       const json = await res.json();
       if (json.success && Array.isArray(json.data)) {
         setProducts(json.data);
+        if (json.meta?.summary) setSummary(json.meta.summary);
       } else {
         setProducts([]);
       }
@@ -515,11 +517,11 @@ function VendorProductsContent() {
     );
   }
 
-  // Calculate Statistics
-  const totalListings = products.length;
-  const publishedCount = products.filter((p) => p.isPublished).length;
-  const draftCount = products.filter((p) => !p.isPublished).length;
-  const totalStockUnits = products.reduce((sum, p) => sum + p.totalStock, 0);
+  // Catalogue totals (all listings, not just the filtered list); counted locally until the API answers.
+  const totalListings = summary?.listings ?? products.length;
+  const publishedCount = summary?.live ?? products.filter((p) => p.isPublished).length;
+  const draftCount = summary?.drafts ?? products.filter((p) => !p.isPublished).length;
+  const totalStockUnits = summary?.unitsInStock ?? products.reduce((sum, p) => sum + p.totalStock, 0);
 
   return (
     <div className="space-y-6">
