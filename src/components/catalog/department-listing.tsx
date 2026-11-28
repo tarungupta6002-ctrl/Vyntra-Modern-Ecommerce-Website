@@ -731,9 +731,9 @@ export function DepartmentListing({ config }: { config: DepartmentConfig }) {
 
   /* --------------------------------- View --------------------------------- */
   return (
-    <div className="min-h-screen bg-[#F5F6F7] text-[#0F1111]">
+    <div className="min-h-screen bg-[#F6F3F9] text-[#0F1111]">
       {/* Hero: what the department holds, and one real listing with its real specs */}
-      <section className="border-b border-stone-200 bg-white">
+      <section className="border-b border-[#E9E3F0] bg-[#FCFAFE]">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 pt-4 pb-8">
           <nav aria-label="Breadcrumb" className="text-xs text-stone-500 flex items-center gap-1.5">
             <Link href="/" className="hover:text-[#007185] hover:underline">Home</Link>
@@ -794,7 +794,7 @@ export function DepartmentListing({ config }: { config: DepartmentConfig }) {
                   <>
                     <span className={`relative block aspect-[4/3] ${img ? 'bg-white' : 'bg-[#007185]/[0.06]'}`}>
                       {img ? (
-                        <Image src={img} alt="" fill unoptimized sizes="160px" className="object-contain p-3" />
+                        <Image src={img} alt="" fill unoptimized sizes="160px" className="object-contain p-3 mix-blend-multiply" />
                       ) : (
                         <span className="absolute inset-0 grid place-items-center text-[#007185]">
                           <Icon className="h-8 w-8" strokeWidth={1.5} />

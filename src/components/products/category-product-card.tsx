@@ -81,7 +81,7 @@ export function CategoryProductCard({
               alt={product.title}
               fill
               unoptimized
-              className={`transition-transform duration-300 group-hover:scale-104 ${
+              className={`mix-blend-multiply transition-transform duration-300 group-hover:scale-104 ${
                 isSquare ? 'object-contain p-2' : 'object-cover object-top'
               }`}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 25vw"

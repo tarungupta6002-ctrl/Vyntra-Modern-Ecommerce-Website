@@ -656,7 +656,7 @@ export default function CheckoutPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-white pb-28 text-[#0F1111] lg:pb-0">
+    <div className="min-h-screen bg-[#FCFAFE] pb-28 text-[#0F1111] lg:pb-0">
       <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>

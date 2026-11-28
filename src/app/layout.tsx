@@ -1,4 +1,5 @@
 import { MainContent } from '@/components/layout/main-content';
+import { ThemeSync, themeBootScript } from '@/components/layout/theme';
 import type { Metadata } from 'next';
 import { Anek_Latin } from 'next/font/google';
 import './globals.css';
@@ -27,8 +28,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={anek.variable}>
+    <html lang="en" className={anek.variable} suppressHydrationWarning>
+      <head>
+        {/* Sets dark mode before the first paint (no white flash). */}
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+      </head>
       <body className="bg-surface font-body text-on-surface min-h-screen flex flex-col antialiased">
+        <ThemeSync />
         <Header />
         <CartDrawer />
         <WishlistSignInPromptHost />

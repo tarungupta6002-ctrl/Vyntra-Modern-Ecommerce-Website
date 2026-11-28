@@ -3,7 +3,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ChevronDown, Heart, Menu, MapPin, Search, ShoppingBag, User, X } from 'lucide-react';
+import { ChevronDown, Heart, Menu, MapPin, Moon, Search, ShoppingBag, Sun, User, X } from 'lucide-react';
+import { useTheme } from './theme';
 import { isHeaderlessPath } from '@/components/layout/main-content';
 import { BrandLogo } from './brand-logo';
 import { useCartStore } from '@/store/cart-store';
@@ -57,6 +58,7 @@ export function Header({ initialUser = null, wishlistCount = 0 }: HeaderProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [compact, setCompact] = useState(false);
   const headerRef = useRef<HTMLElement | null>(null);
+  const { isDark, toggle: toggleTheme } = useTheme();
   const accountRef = useRef<HTMLDivElement | null>(null);
 
   const { toggleCart, getTotalItems, getSubtotal } = useCartStore();
@@ -351,6 +353,17 @@ export function Header({ initialUser = null, wishlistCount = 0 }: HeaderProps) {
           </div>
 
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2 md:ml-0">
+            {/* Light / dark */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={isDark ? 'Light mode' : 'Dark mode'}
+              className="grid h-10 w-10 place-items-center rounded-full hover:bg-white/10 max-[389px]:hidden"
+            >
+              {isDark ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}
+            </button>
+
             {/* Account */}
             <div ref={accountRef} className="relative">
               <button
@@ -537,6 +550,10 @@ export function Header({ initialUser = null, wishlistCount = 0 }: HeaderProps) {
             <Link href={isVendor ? '/vendor' : '/become-seller'} className="rounded-xl px-3 py-3 ring-1 ring-[#E3DDEA]">
               {isVendor ? 'Seller Central' : 'Sell on Vyntra'}
             </Link>
+            <button type="button" onClick={toggleTheme} className="col-span-2 flex items-center gap-2 rounded-xl px-3 py-3 text-left ring-1 ring-[#E3DDEA]">
+              {isDark ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
+              {isDark ? 'Light mode' : 'Dark mode'}
+            </button>
           </div>
         </div>
       )}

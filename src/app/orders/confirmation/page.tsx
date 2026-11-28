@@ -116,7 +116,7 @@ function OrderConfirmationContent() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-[#0F1111]">
+    <div className="min-h-screen bg-[#FCFAFE] text-[#0F1111]">
       <div className="mx-auto max-w-[1000px] px-4 py-10 sm:px-6">
         {/* Header */}
         <header className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">

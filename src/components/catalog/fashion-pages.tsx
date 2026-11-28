@@ -410,7 +410,7 @@ export function FashionListing({ pageKey, basePath }: { pageKey: string; basePat
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#F5F6F7]">
+        <div className="flex min-h-screen items-center justify-center bg-[#F6F3F9]">
           <CometSpinner className="h-12 w-12" />
         </div>
       }

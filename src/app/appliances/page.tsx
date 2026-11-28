@@ -45,7 +45,7 @@ export default function AppliancesPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-[#F5F6F7]">
+        <div className="min-h-screen flex items-center justify-center bg-[#F6F3F9]">
           <CometSpinner className="h-12 w-12" />
         </div>
       }

@@ -316,7 +316,7 @@ function AccountDashboardContent() {
   const onTheWay = activeTransitOrders.length;
 
   return (
-    <div className="min-h-screen w-full bg-[#F7F8F8] py-6 text-[#0F1111] sm:py-8">
+    <div className="min-h-screen w-full bg-[#F6F3F9] py-6 text-[#0F1111] sm:py-8">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <nav className="mb-5 flex items-center gap-1.5 text-sm text-[#565959]" aria-label="Breadcrumb">
           <Link href="/" className="hover:text-[#007185] hover:underline">Home</Link>

@@ -17,6 +17,6 @@ export function isHeaderlessPath(pathname: string | null): boolean {
 export function MainContent({ children }: { children: React.ReactNode }) {
   const bare = isHeaderlessPath(usePathname());
   return (
-    <main className={`flex-1 w-full print:p-0 ${bare ? '' : 'pt-[150px] md:pt-[108px] print:pt-0'}`}>{children}</main>
+    <main className={`flex-1 w-full print:p-0 ${bare ? '' : 'bg-[#FCFAFE] pt-[150px] md:pt-[108px] print:bg-white print:pt-0'}`}>{children}</main>
   );
 }

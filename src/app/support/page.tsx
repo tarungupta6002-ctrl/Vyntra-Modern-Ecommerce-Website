@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function GeneralSupportPage() {
   return (
-    <div className="w-full bg-[#F7F8F8] min-h-screen text-[#0F1111] antialiased py-6 sm:py-8">
+    <div className="w-full bg-[#F6F3F9] min-h-screen text-[#0F1111] antialiased py-6 sm:py-8">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
         <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-2 text-xs text-[#565959]">
           <Link href="/" className="hover:text-[#007185] hover:underline">

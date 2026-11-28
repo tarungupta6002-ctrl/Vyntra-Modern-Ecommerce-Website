@@ -305,7 +305,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
   const sellerName = selectedOffer?.vendor?.storeName || product.vendorName;
 
   return (
-    <div className="min-h-screen w-full bg-white text-[#0F1111] antialiased">
+    <div className="min-h-screen w-full bg-[#FCFAFE] text-[#0F1111] antialiased">
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="mx-auto max-w-[1400px] px-4 pt-4 sm:px-6">
         <ol className="flex flex-wrap items-center gap-1.5 text-xs text-[#565959]">
@@ -702,7 +702,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
 
       {/* ============ Section tabs ============ */}
       {sections.length > 1 && (
-        <nav aria-label="Product sections" className="sticky top-[var(--header-h,108px)] z-20 border-y border-[#E3E6E6] bg-white transition-[top] duration-200">
+        <nav aria-label="Product sections" className="sticky top-[var(--header-h,108px)] z-20 border-y border-[#E9E3F0] bg-[#FCFAFE] transition-[top] duration-200">
           <div className="mx-auto flex max-w-[1400px] gap-1 overflow-x-auto px-4 py-2 no-scrollbar sm:px-6">
             {sections.map((s) => (
               <a key={s.id} href={`#${s.id}`} className="shrink-0 rounded-full px-4 py-2 text-sm font-medium text-[#565959] transition hover:bg-[#F7F8F8] hover:text-[#0F1111]">

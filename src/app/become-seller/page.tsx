@@ -307,7 +307,7 @@ export default function BecomeSellerPage() {
   }
 
   return (
-    <div className="bg-white text-[#0F1111]">
+    <div className="bg-[#FCFAFE] text-[#0F1111]">
       {/* Intro */}
       <section className="mx-auto max-w-[1100px] px-4 pb-12 pt-10 sm:px-6">
         <h1 className="max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">Sell on Vyntra</h1>
@@ -341,7 +341,7 @@ export default function BecomeSellerPage() {
       </section>
 
       {/* Application */}
-      <section className="border-t border-[#E3E6E6] bg-[#F7F8F8]">
+      <section className="border-t border-[#E9E3F0] bg-[#F6F3F9]">
         <div className="mx-auto max-w-[760px] px-4 py-12 sm:px-6">
           <h2 className="text-2xl font-semibold tracking-tight">Apply to sell</h2>
 

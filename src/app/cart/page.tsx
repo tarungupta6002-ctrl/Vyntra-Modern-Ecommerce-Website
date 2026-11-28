@@ -108,7 +108,7 @@ export default function CartPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white text-[#0F1111]">
+    <div className="min-h-screen bg-[#FCFAFE] text-[#0F1111]">
       <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6">
         <h1 className="text-3xl font-semibold tracking-tight">Cart</h1>
         <p className="mt-1 text-sm text-[#565959]">
