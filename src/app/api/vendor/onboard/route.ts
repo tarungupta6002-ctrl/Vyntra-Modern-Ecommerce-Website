@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth';
+import { BANK_ACCOUNT_PATTERN, GSTIN_PATTERN, IFSC_PATTERN, PAN_PATTERN, PINCODE_PATTERN } from '@/lib/seller/kyc-formats';
 import { prisma } from '@/lib/prisma';
 import { apiSuccess, apiError, handleApiError } from '@/lib/api-response';
 import { checkRateLimit, rateLimitResponse, getClientIp } from '@/lib/rate-limit';
@@ -71,6 +72,22 @@ export async function POST(request: Request) {
     }
     if (panNumber && panNumber.length > 20) {
       return apiError('PAN number cannot exceed 20 characters.', 400, null, 'INVALID_PAN');
+    }
+    // Formats (the form checks these too; this stops bad data from other clients).
+    if (!panNumber || !PAN_PATTERN.test(panNumber.toUpperCase())) {
+      return apiError('Enter a valid PAN, like ABCDE1234F.', 400, null, 'INVALID_PAN');
+    }
+    if (gstNumber && !GSTIN_PATTERN.test(gstNumber.toUpperCase())) {
+      return apiError('Enter a valid 15-character GSTIN, or leave it empty.', 400, null, 'INVALID_GST');
+    }
+    if (!ifscCode || !IFSC_PATTERN.test(ifscCode)) {
+      return apiError('Enter a valid IFSC code, like HDFC0001234.', 400, null, 'INVALID_IFSC');
+    }
+    if (!bankAccountNumber || !BANK_ACCOUNT_PATTERN.test(bankAccountNumber)) {
+      return apiError('Enter a valid bank account number (9 to 18 digits).', 400, null, 'INVALID_BANK_ACCOUNT');
+    }
+    if (!pincode || !PINCODE_PATTERN.test(pincode)) {
+      return apiError('Enter a valid 6-digit pincode for pickups.', 400, null, 'INVALID_PINCODE');
     }
 
     const storeName = rawStoreName;
