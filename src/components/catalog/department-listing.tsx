@@ -203,30 +203,6 @@ function CheckRow({
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
 
-/** "1024 GB" reads better as "1 TB". */
-function formatSpecValue(def: AttributeDef, v: string | number): string {
-  if (def.type !== 'number') return String(v);
-  const n = Number(v);
-  if (def.unit === 'GB' && n >= 1024 && n % 1024 === 0) return `${n / 1024} TB`;
-  return `${n.toLocaleString('en-IN')} ${def.unit}`;
-}
-
-/** The listing's real specs from its template (variant values combined, e.g. "512 GB / 1 TB"). */
-function specRowsOf(p: CategoryProductItem): Array<{ label: string; value: string }> {
-  const tpl = templateOf(p);
-  if (!tpl) return [];
-  return tpl.attributes
-    .map((def) => {
-      const vals = Array.from(
-        new Set(attributeSets(p).map((a) => a[def.key]).filter((v) => v !== undefined && v !== ''))
-      ) as Array<string | number>;
-      if (vals.length === 0) return null;
-      if (def.type === 'number') vals.sort((a, b) => Number(a) - Number(b));
-      return { label: def.label, value: vals.map((v) => formatSpecValue(def, v)).join(' / ') };
-    })
-    .filter((r): r is { label: string; value: string } => r !== null);
-}
-
 export function DepartmentListing({ config }: { config: DepartmentConfig }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -324,7 +300,7 @@ export function DepartmentListing({ config }: { config: DepartmentConfig }) {
       ],
       config.searchStopWords
     );
-  // A search narrows the whole page (heading counts, tiles and the spotlight), not only the grid.
+  // A search narrows the whole page (heading counts, tiles and the hero photos), not only the grid.
   const products = useMemo(
     () =>
       liveProducts.filter(
@@ -589,18 +565,28 @@ export function DepartmentListing({ config }: { config: DepartmentConfig }) {
     return pool.find((p) => p.image)?.image;
   };
 
-  // The hero shows one real listing with its real specs, from the chosen category (all when none is
-  // chosen): the in-stock one with the most detail. An empty category shows no card.
-  const spotlight = useMemo(() => {
+  // Hero mosaic: up to five real product photos from the chosen category (all when none is chosen),
+  // spread across departments or brands so one listing doesn't stand for the whole page.
+  const mosaic = useMemo(() => {
     const inScope = products.filter(
-      (p) => inTypeScope(p) && (!brandMode || brands.length === 0 || brands.includes(p.brand))
+      (p) => p.image && inTypeScope(p) && (!brandMode || brands.length === 0 || brands.includes(p.brand))
     );
-    const withImage = inScope.filter((p) => p.image);
-    const pool = withImage.filter((p) => p.inStock).length > 0 ? withImage.filter((p) => p.inStock) : withImage;
-    return [...pool].sort((a, b) => specRowsOf(b).length - specRowsOf(a).length)[0] || null;
+    const ordered = [...inScope.filter((p) => p.inStock), ...inScope.filter((p) => !p.inStock)];
+    const keyOf = (p: CategoryProductItem) => (type === 'all' && !brandMode ? typeOf(p) || p.brand : p.brand);
+    const groups = new Map<string, CategoryProductItem[]>();
+    for (const p of ordered) {
+      const k = keyOf(p) || '';
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k)!.push(p);
+    }
+    // Round-robin across groups: one from each, then a second from each, and so on.
+    const picked: CategoryProductItem[] = [];
+    const lists = Array.from(groups.values());
+    for (let round = 0; picked.length < 5 && lists.some((l) => l.length > round); round++) {
+      for (const l of lists) if (l[round] && picked.length < 5) picked.push(l[round]);
+    }
+    return picked;
   }, [products, type, brands]); // eslint-disable-line react-hooks/exhaustive-deps
-  const spotlightSpecs = spotlight ? specRowsOf(spotlight).slice(0, 5) : [];
-  const spotlightType = spotlight ? TILES.find((t) => t.slug === typeOf(spotlight))?.name : undefined;
   const selectedTypeName = TILES.find((t) => t.slug === type)?.name;
 
   /* ----------------------------- Filters panel ----------------------------- */
@@ -774,7 +760,7 @@ export function DepartmentListing({ config }: { config: DepartmentConfig }) {
           </nav>
 
           <div className="mt-6 grid gap-8 lg:grid-cols-12 lg:items-center">
-            <div className={spotlight ? 'lg:col-span-6 xl:col-span-7' : 'lg:col-span-12'}>
+            <div className={mosaic.length > 0 ? 'lg:col-span-5' : 'lg:col-span-12'}>
               <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight font-headline leading-[1.05]">
                 {config.title}
               </h1>
@@ -788,50 +774,7 @@ export function DepartmentListing({ config }: { config: DepartmentConfig }) {
               )}
             </div>
 
-            {spotlight && (
-              <Link
-                href={`/products/${spotlight.slug}`}
-                className="group lg:col-span-6 xl:col-span-5 grid grid-cols-1 sm:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] overflow-hidden rounded-3xl border border-stone-200 bg-[#F7F8F8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007185]"
-              >
-                <div className="relative bg-white aspect-[16/10] sm:aspect-auto">
-                  <Image
-                    src={spotlight.image}
-                    alt={spotlight.title}
-                    fill
-                    unoptimized
-                    sizes="(max-width: 1024px) 45vw, 260px"
-                    className="object-contain p-5 transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                  />
-                </div>
-                <div className="flex flex-col p-5 min-w-0">
-                  <p className="text-xs font-semibold text-[#007185]">
-                    {`${
-                      spotlightType && spotlightType !== config.allLabel
-                        ? spotlightType
-                        : nounOne.charAt(0).toUpperCase() + nounOne.slice(1)
-                    } by ${spotlight.brand}`}
-                  </p>
-                  <p className="mt-1 text-[15px] font-bold leading-snug line-clamp-2 group-hover:underline">{spotlight.title}</p>
-                  {spotlightSpecs.length > 0 && (
-                    <dl className="mt-3 space-y-1.5 text-[13px]">
-                      {spotlightSpecs.map((r) => (
-                        <div key={r.label} className="flex items-baseline justify-between gap-3 border-b border-dashed border-stone-300 pb-1">
-                          <dt className="text-stone-500 shrink-0">{r.label}</dt>
-                          <dd className="font-semibold text-right truncate">{r.value}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  )}
-                  <p className="mt-auto pt-4 flex items-baseline gap-2">
-                    <span className="text-2xl font-extrabold tabular-nums">{formatINR(spotlight.price)}</span>
-                    {spotlight.originalPrice > spotlight.price && (
-                      <span className="text-xs text-stone-500 line-through tabular-nums">{formatINR(spotlight.originalPrice)}</span>
-                    )}
-                  </p>
-                  <span className="mt-2 text-[13px] font-semibold text-[#007185]">See full specs</span>
-                </div>
-              </Link>
-            )}
+            {mosaic.length > 0 && <HeroMosaic items={mosaic} />}
           </div>
 
           {/* Category tiles with real product photos */}
@@ -1145,5 +1088,58 @@ export function DepartmentListing({ config }: { config: DepartmentConfig }) {
         </div>
       )}
     </div>
+  );
+}
+
+/** Bento grid of real product photos; every tile opens its product. */
+function HeroMosaic({ items }: { items: CategoryProductItem[] }) {
+  const n = items.length;
+  // Tile placement on a 4 x 2 grid, by how many photos there are.
+  const spans: Record<number, string[]> = {
+    1: ['col-span-4 row-span-2'],
+    2: ['col-span-2 row-span-2', 'col-span-2 row-span-2'],
+    3: ['col-span-2 row-span-2', 'col-span-2', 'col-span-2'],
+    4: ['col-span-2 row-span-2', 'col-span-2', 'col-span-1', 'col-span-1'],
+    5: ['col-span-2 row-span-2', 'col-span-1', 'col-span-1', 'col-span-1', 'col-span-1'],
+  };
+  return (
+    <ul className="lg:col-span-7 grid h-[300px] grid-cols-4 grid-rows-2 gap-3 sm:h-[360px]" aria-label="Products in this section">
+      {items.map((p, i) => {
+        const big = i === 0;
+        return (
+          <li key={p.id} className={`${spans[n][i]} min-w-0`}>
+            <Link
+              href={`/products/${p.slug}`}
+              className="group relative flex h-full flex-col overflow-hidden rounded-3xl bg-[#F3F4F4] transition hover:bg-[#ECEEEE] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007185]"
+            >
+              <div className="relative flex-1">
+                <Image
+                  src={p.image}
+                  alt=""
+                  fill
+                  unoptimized
+                  sizes={big ? '(max-width: 1024px) 50vw, 400px' : '(max-width: 1024px) 25vw, 200px'}
+                  className={`object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${big ? 'p-6' : 'p-3'}`}
+                />
+              </div>
+              <div className={`flex items-end gap-2 ${big ? 'justify-between px-4 pb-4 sm:px-5' : 'justify-end px-2.5 pb-2.5 sm:justify-between sm:px-3'}`}>
+                <div className="min-w-0">
+                  <p className={`truncate font-semibold text-[#0F1111] ${big ? 'text-sm' : 'hidden text-xs sm:block'}`}>{p.brand}</p>
+                  {big && (
+                    <div className="hidden sm:block">
+                      <p className="line-clamp-1 text-xs text-stone-600 group-hover:underline">{p.title}</p>
+                    </div>
+                  )}
+                  <span className="sr-only">{big ? '' : `${p.brand}: `}{p.title}</span>
+                </div>
+                <span className={`shrink-0 rounded-full bg-white font-semibold tabular-nums text-[#0F1111] shadow-sm ${big ? 'px-3 py-1 text-sm' : 'px-2 py-0.5 text-[11px]'}`}>
+                  {formatINR(p.price)}
+                </span>
+              </div>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
