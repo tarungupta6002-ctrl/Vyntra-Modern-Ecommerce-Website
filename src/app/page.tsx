@@ -37,7 +37,7 @@ function ProductCard({ product }: { product: HomeProduct }) {
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="group flex h-full flex-col rounded-xl bg-white p-3 ring-1 ring-[#E3E6E6] transition-shadow hover:shadow-[0_6px_24px_-12px_rgba(15,17,17,0.35)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007185]"
+      className="group flex h-full flex-col rounded-xl bg-white p-3 ring-1 ring-[#E3E6E6] transition-shadow hover:shadow-[0_6px_24px_-12px_rgba(15,17,17,0.35)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6A35A8]"
     >
       <div className="relative aspect-square overflow-hidden rounded-lg bg-[#F7F8F8]">
         {product.image ? (
@@ -52,7 +52,7 @@ function ProductCard({ product }: { product: HomeProduct }) {
         )}
       </div>
       <p className="mt-3 text-xs font-semibold text-[#565959]">{product.brand}</p>
-      <p className="mt-0.5 line-clamp-2 text-sm leading-snug text-[#0F1111] group-hover:text-[#007185]">{product.title}</p>
+      <p className="mt-0.5 line-clamp-2 text-sm leading-snug text-[#0F1111] group-hover:text-[#6A35A8]">{product.title}</p>
       <div className="mt-auto pt-2">
         <PriceTag product={product} />
       </div>
@@ -65,7 +65,7 @@ function SectionTitle({ title, href, linkLabel }: { title: string; href?: string
     <div className="mb-5 flex items-end justify-between gap-4">
       <h2 className="font-brand text-3xl font-semibold leading-none text-[#0F1111] [font-stretch:80%] sm:text-4xl">{title}</h2>
       {href && (
-        <Link href={href} className="shrink-0 text-sm font-semibold text-[#007185] hover:underline">
+        <Link href={href} className="shrink-0 text-sm font-semibold text-[#6A35A8] hover:underline">
           {linkLabel}
         </Link>
       )}
@@ -105,7 +105,7 @@ export default async function HomePage() {
               >
                 Browse all {totalProducts} products
               </Link>
-              <Link href="/become-seller" className="text-sm font-semibold text-[#3B1F5C] underline decoration-2 underline-offset-4 hover:decoration-[#007185]">
+              <Link href="/become-seller" className="text-sm font-semibold text-[#3B1F5C] underline decoration-2 underline-offset-4 hover:decoration-[#6A35A8]">
                 Sell on Vyntra
               </Link>
             </div>
@@ -184,7 +184,7 @@ export default async function HomePage() {
                 <li key={d.key}>
                   <Link
                     href={d.href}
-                    className="group flex h-full flex-col overflow-hidden rounded-xl bg-white ring-1 ring-[#E3E6E6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007185]"
+                    className="group flex h-full flex-col overflow-hidden rounded-xl bg-white ring-1 ring-[#E3E6E6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6A35A8]"
                   >
                     <div className="relative aspect-[4/3] overflow-hidden bg-[#F7F8F8]">
                       {d.image && (
@@ -193,7 +193,7 @@ export default async function HomePage() {
                       )}
                     </div>
                     <div className="flex items-baseline justify-between gap-2 px-3 py-2.5">
-                      <span className="text-sm font-semibold group-hover:text-[#007185]">{d.name}</span>
+                      <span className="text-sm font-semibold group-hover:text-[#6A35A8]">{d.name}</span>
                       <span className="text-xs tabular-nums text-[#565959]">{d.count}</span>
                     </div>
                   </Link>
@@ -223,7 +223,7 @@ export default async function HomePage() {
                     </span>
                     <span className="min-w-0">
                       <span className="block text-xs font-semibold text-[#565959]">{p.brand}</span>
-                      <span className="line-clamp-2 text-sm leading-snug group-hover:text-[#007185] sm:line-clamp-1">{p.title}</span>
+                      <span className="line-clamp-2 text-sm leading-snug group-hover:text-[#6A35A8] sm:line-clamp-1">{p.title}</span>
                       <span className="mt-0.5 block text-sm">
                         <span className="font-semibold tabular-nums">{inr(p.price)}</span>{' '}
                         <s className="text-xs tabular-nums text-[#565959]">{inr(p.mrp)}</s>
@@ -252,7 +252,7 @@ export default async function HomePage() {
           </div>
           <Link
             href="/become-seller"
-            className="group flex items-center gap-5 rounded-2xl bg-[#3B1F5C] p-6 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007185] sm:p-8"
+            className="group flex items-center gap-5 rounded-2xl bg-[#3B1F5C] p-6 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6A35A8] sm:p-8"
           >
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#FFD814] text-[#0F1111]">
               <Store className="h-6 w-6" />

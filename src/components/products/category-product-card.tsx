@@ -96,7 +96,7 @@ export function CategoryProductCard({
               </span>
             )}
             {product.badge === 'New Launch' && (
-              <span className="absolute top-2 left-2 bg-[#007185] text-white text-[10px] font-black px-2 py-0.5 rounded-xs tracking-wider uppercase shadow-xs">
+              <span className="absolute top-2 left-2 bg-[#6A35A8] text-white text-[10px] font-black px-2 py-0.5 rounded-xs tracking-wider uppercase shadow-xs">
                 New Launch
               </span>
             )}
@@ -114,7 +114,7 @@ export function CategoryProductCard({
         </span>
         <Link
           href={`/products/${product.slug}`}
-          className={`text-[13px] sm:text-[14px] font-medium text-[#0F1111] hover:text-[#007185] hover:underline ${clampClass} leading-relaxed block mb-2 transition-colors`}
+          className={`text-[13px] sm:text-[14px] font-medium text-[#0F1111] hover:text-[#6A35A8] hover:underline ${clampClass} leading-relaxed block mb-2 transition-colors`}
           title={product.title}
         >
           {product.title}
@@ -136,7 +136,7 @@ export function CategoryProductCard({
                   />
                 ))}
               </div>
-              <span className="text-[12px] text-[#007185] hover:underline cursor-pointer font-medium">
+              <span className="text-[12px] text-[#6A35A8] hover:underline cursor-pointer font-medium">
                 {product.reviews.toLocaleString('en-IN')}
               </span>
             </>
@@ -174,12 +174,12 @@ export function CategoryProductCard({
         {/* Fulfillment: only what the product data actually says (no invented delivery dates). */}
         <div className="space-y-0.5 text-[11px] text-[#565959] mb-3">
           {fulfillmentBadge ? (
-            <span className="font-extrabold text-[#007185] text-xs tracking-tight flex items-center gap-1">
+            <span className="font-extrabold text-[#6A35A8] text-xs tracking-tight flex items-center gap-1">
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#00A8E8]" />
               {fulfillmentBadge}
             </span>
           ) : product.isPrime ? (
-            <span className="font-extrabold text-[#007185] text-xs tracking-tight flex items-center gap-1">
+            <span className="font-extrabold text-[#6A35A8] text-xs tracking-tight flex items-center gap-1">
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#00A8E8]" />
               Vyntra Express
             </span>

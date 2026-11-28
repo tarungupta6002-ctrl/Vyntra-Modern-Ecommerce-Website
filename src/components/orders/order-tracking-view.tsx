@@ -131,7 +131,7 @@ export function OrderTrackingView({ orderId = '', embeddedInAccount = true }: Or
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Order number, for example VYN-ORD-123456"
-            className="w-full rounded-full border border-[#D5D9D9] py-2 pl-9 pr-3 text-sm focus:border-[#007185] focus:outline-none focus:ring-1 focus:ring-[#007185]"
+            className="w-full rounded-full border border-[#D5D9D9] py-2 pl-9 pr-3 text-sm focus:border-[#6A35A8] focus:outline-none focus:ring-1 focus:ring-[#6A35A8]"
           />
         </div>
         <button type="submit" className={btn.primary}>
@@ -313,12 +313,12 @@ export function OrderTrackingView({ orderId = '', embeddedInAccount = true }: Or
                       <Truck className="h-4 w-4" aria-hidden="true" />
                       {s.courierPartner || 'Courier'}
                       <span className="tabular-nums text-[#0F1111]">{s.trackingNumber}</span>
-                      <button type="button" onClick={() => copy(s.trackingNumber)} className="inline-flex items-center gap-0.5 text-[#007185] hover:underline">
+                      <button type="button" onClick={() => copy(s.trackingNumber)} className="inline-flex items-center gap-0.5 text-[#6A35A8] hover:underline">
                         {copied === s.trackingNumber ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
                         {copied === s.trackingNumber ? 'Copied' : 'Copy'}
                       </button>
                       {url && (
-                        <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-[#007185] hover:underline">
+                        <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-[#6A35A8] hover:underline">
                           Track on courier site <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                         </a>
                       )}
@@ -356,7 +356,7 @@ export function OrderTrackingView({ orderId = '', embeddedInAccount = true }: Or
                 </div>
                 <div className="min-w-0 flex-1 text-sm">
                   {it.slug ? (
-                    <Link href={`/products/${it.slug}`} className="font-semibold text-[#0F1111] hover:text-[#007185] hover:underline">
+                    <Link href={`/products/${it.slug}`} className="font-semibold text-[#0F1111] hover:text-[#6A35A8] hover:underline">
                       {it.title}
                     </Link>
                   ) : (

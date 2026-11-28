@@ -162,7 +162,7 @@ export default function CartPage() {
                           <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
                             <div className="min-w-0">
                               {item.brand && <p className="text-xs text-[#565959]">{item.brand}</p>}
-                              <Link href={href} className="line-clamp-2 text-[15px] font-medium leading-snug hover:text-[#007185] hover:underline">
+                              <Link href={href} className="line-clamp-2 text-[15px] font-medium leading-snug hover:text-[#6A35A8] hover:underline">
                                 {item.title}
                               </Link>
                               <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-[#565959]">
@@ -207,7 +207,7 @@ export default function CartPage() {
                                 <Plus className="h-4 w-4" />
                               </button>
                             </div>
-                            <button type="button" onClick={() => saveForLater(item)} className="inline-flex items-center gap-1.5 font-medium text-[#007185] hover:underline">
+                            <button type="button" onClick={() => saveForLater(item)} className="inline-flex items-center gap-1.5 font-medium text-[#6A35A8] hover:underline">
                               <Heart className="h-4 w-4" aria-hidden="true" />
                               Save for later
                             </button>
@@ -269,7 +269,7 @@ export default function CartPage() {
                       onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
                       placeholder="Coupon code"
                       autoComplete="off"
-                      className="h-11 min-w-0 flex-1 rounded-full bg-[#F7F8F8] px-4 text-sm uppercase tracking-wide outline-none ring-1 ring-transparent focus:bg-white focus:ring-[#007185]"
+                      className="h-11 min-w-0 flex-1 rounded-full bg-[#F7F8F8] px-4 text-sm uppercase tracking-wide outline-none ring-1 ring-transparent focus:bg-white focus:ring-[#6A35A8]"
                     />
                     <button type="submit" disabled={t.applying} className="h-11 rounded-full px-5 text-sm font-semibold ring-1 ring-[#D5D9D9] hover:bg-[#F7F8F8] disabled:opacity-60">
                       Apply
@@ -327,7 +327,7 @@ export default function CartPage() {
                 <li>Pay online with UPI, cards or net banking, or choose Cash on Delivery (+{formatINR(COD_FEE)}).</li>
                 <li>{DEFAULT_RETURN_WINDOW_DAYS}-day returns on eligible items.</li>
               </ul>
-              <Link href="/products" className="block text-center text-sm font-medium text-[#007185] hover:underline">
+              <Link href="/products" className="block text-center text-sm font-medium text-[#6A35A8] hover:underline">
                 Continue shopping
               </Link>
             </div>

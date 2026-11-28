@@ -143,7 +143,7 @@ function OrderConfirmationContent() {
               <span className="text-[#565959]">Order number </span>
               <span className="font-semibold tracking-wide">{orderNumber}</span>
             </span>
-            <button type="button" onClick={copyNumber} className="inline-flex items-center gap-1.5 font-medium text-[#007185] hover:underline">
+            <button type="button" onClick={copyNumber} className="inline-flex items-center gap-1.5 font-medium text-[#6A35A8] hover:underline">
               {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
               {copied ? 'Copied' : 'Copy'}
             </button>
@@ -210,7 +210,7 @@ function OrderConfirmationContent() {
                             </span>
                             <span className="min-w-0 flex-1 text-sm">
                               {item.slug ? (
-                                <Link href={`/products/${item.slug}`} className="line-clamp-1 font-medium hover:text-[#007185] hover:underline">
+                                <Link href={`/products/${item.slug}`} className="line-clamp-1 font-medium hover:text-[#6A35A8] hover:underline">
                                   {item.title}
                                 </Link>
                               ) : (

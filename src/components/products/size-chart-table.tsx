@@ -55,7 +55,7 @@ export function SizeChartTable({ chart, kind, fit, offered, selectedSize }: Prop
   return (
     <div id="size-chart" className="space-y-3 pt-4 border-t border-[#D5D9D9]">
       <h2 className="flex items-center gap-2 text-xl font-bold text-[#0F1111]">
-        <Ruler className="h-5 w-5 text-[#007185]" aria-hidden="true" />
+        <Ruler className="h-5 w-5 text-[#6A35A8]" aria-hidden="true" />
         {title}
       </h2>
       <p className="text-sm text-[#565959]">
@@ -79,7 +79,7 @@ export function SizeChartTable({ chart, kind, fit, offered, selectedSize }: Prop
               const isSelected = Boolean(selectedSize && sameSize(selectedSize, row.size));
               const a = availability(row.size);
               return (
-                <tr key={row.size} className={isSelected ? 'bg-[#007185]/[0.07]' : undefined} aria-current={isSelected || undefined}>
+                <tr key={row.size} className={isSelected ? 'bg-[#6A35A8]/[0.07]' : undefined} aria-current={isSelected || undefined}>
                   <th scope="row" className="px-4 py-2.5 font-semibold text-[#0F1111] whitespace-nowrap">{row.size}</th>
                   {columns.map((c, i) => (
                     <td key={c} className="px-4 py-2.5 tabular-nums text-[#0F1111]">{row.values[i] || '–'}</td>
@@ -93,7 +93,7 @@ export function SizeChartTable({ chart, kind, fit, offered, selectedSize }: Prop
       </div>
       {(chart?.kind === 'footwear' || general) && (
         <p className="flex max-w-3xl items-start gap-2 text-xs text-[#565959]">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#007185]" aria-hidden="true" />
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#6A35A8]" aria-hidden="true" />
           To measure your foot, stand on a sheet of paper, mark your heel and longest toe, and measure the distance in centimetres.
         </p>
       )}

@@ -64,7 +64,7 @@ export default function ResetPasswordPage() {
   };
 
   const inputClass =
-    'mt-1 w-full rounded-lg border border-[#888C8C] bg-white px-3 py-2.5 text-sm focus:border-[#007185] focus:outline-none focus:ring-2 focus:ring-[#007185]/20';
+    'mt-1 w-full rounded-lg border border-[#888C8C] bg-white px-3 py-2.5 text-sm focus:border-[#6A35A8] focus:outline-none focus:ring-2 focus:ring-[#6A35A8]/20';
 
   return (
     <div className="min-h-[70vh] bg-[#F7F8F8] px-4 py-12">
@@ -83,7 +83,7 @@ export default function ResetPasswordPage() {
               This reset link has expired or was already used. Links work once, for a limited time, and only in the
               browser where you asked for them.
             </p>
-            <Link href="/login" className="inline-block font-semibold text-[#007185] hover:underline">
+            <Link href="/login" className="inline-block font-semibold text-[#6A35A8] hover:underline">
               Request a new link from the sign-in page
             </Link>
           </div>
@@ -129,7 +129,7 @@ export default function ResetPasswordPage() {
             <button
               type="button"
               onClick={() => setShow((s) => !s)}
-              className="inline-flex items-center gap-1.5 text-sm text-[#007185] hover:underline"
+              className="inline-flex items-center gap-1.5 text-sm text-[#6A35A8] hover:underline"
             >
               {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               {show ? 'Hide passwords' : 'Show passwords'}

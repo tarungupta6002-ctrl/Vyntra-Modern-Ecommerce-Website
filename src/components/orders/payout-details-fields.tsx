@@ -35,7 +35,7 @@ export function checkPayoutForm(v: PayoutFormValue): { body: Record<string, stri
 }
 
 const input =
-  'w-full rounded-lg border border-[#D5D9D9] bg-white px-3 py-2 text-sm text-[#0F1111] focus:border-[#007185] focus:outline-none focus:ring-1 focus:ring-[#007185]';
+  'w-full rounded-lg border border-[#D5D9D9] bg-white px-3 py-2 text-sm text-[#0F1111] focus:border-[#6A35A8] focus:outline-none focus:ring-1 focus:ring-[#6A35A8]';
 
 /**
  * Where a Cash on Delivery refund should go: a UPI ID or a bank account.
@@ -71,7 +71,7 @@ export function PayoutDetailsFields({
           <label
             key={m}
             className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${
-              value.method === m ? 'border-[#007185] bg-[#007185]/5 font-semibold text-[#0F1111]' : 'border-[#D5D9D9] text-[#0F1111]'
+              value.method === m ? 'border-[#6A35A8] bg-[#6A35A8]/5 font-semibold text-[#0F1111]' : 'border-[#D5D9D9] text-[#0F1111]'
             }`}
           >
             <input
@@ -79,7 +79,7 @@ export function PayoutDetailsFields({
               name={id('method')}
               checked={value.method === m}
               onChange={() => set({ method: m })}
-              className="h-4 w-4 accent-[#007185]"
+              className="h-4 w-4 accent-[#6A35A8]"
             />
             {label}
           </label>

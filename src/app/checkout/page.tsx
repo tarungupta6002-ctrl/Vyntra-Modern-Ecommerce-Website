@@ -513,7 +513,7 @@ export default function CheckoutPage() {
           method: chosenMethod,
         },
         theme: {
-          color: '#007185',
+          color: '#6A35A8',
         },
         modal: {
           confirm_close: true,
@@ -645,7 +645,7 @@ export default function CheckoutPage() {
     : `Pay ${formatINR(finalPayable)}`;
   const payDisabled = isProcessing || isOrderPlaced || soldOut.length > 0;
   const field =
-    'h-11 w-full rounded-xl bg-white px-3.5 text-sm text-[#0F1111] ring-1 ring-[#D5D9D9] outline-none placeholder:text-[#8A8F8F] focus:ring-2 focus:ring-[#007185]';
+    'h-11 w-full rounded-xl bg-white px-3.5 text-sm text-[#0F1111] ring-1 ring-[#D5D9D9] outline-none placeholder:text-[#8A8F8F] focus:ring-2 focus:ring-[#6A35A8]';
   const showAddressForm = isAddingNewAddress || savedAddresses.length === 0;
 
   const PAYMENT_OPTIONS: Array<{ id: 'upi' | 'card' | 'netbanking' | 'cod'; title: string; note: string; icon: React.ElementType }> = [
@@ -660,7 +660,7 @@ export default function CheckoutPage() {
       <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <Link href="/cart" className="inline-flex items-center gap-1 text-sm text-[#565959] hover:text-[#007185]">
+            <Link href="/cart" className="inline-flex items-center gap-1 text-sm text-[#565959] hover:text-[#6A35A8]">
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Back to cart
             </Link>
@@ -701,7 +701,7 @@ export default function CheckoutPage() {
                       setAddressDrawerOpen(true);
                       setIsAddingNewAddress(false);
                     }}
-                    className="shrink-0 rounded-full px-4 py-2 text-sm font-semibold text-[#007185] ring-1 ring-[#D5D9D9] hover:bg-[#F7F8F8]"
+                    className="shrink-0 rounded-full px-4 py-2 text-sm font-semibold text-[#6A35A8] ring-1 ring-[#D5D9D9] hover:bg-[#F7F8F8]"
                   >
                     Change
                   </button>
@@ -794,7 +794,7 @@ export default function CheckoutPage() {
                             type="checkbox"
                             checked={newAddressForm.isDefault}
                             onChange={(e) => setNewAddressForm({ ...newAddressForm, isDefault: e.target.checked })}
-                            className="h-4 w-4 accent-[#007185]"
+                            className="h-4 w-4 accent-[#6A35A8]"
                           />
                           Make default
                         </label>
@@ -839,7 +839,7 @@ export default function CheckoutPage() {
                     );
                   })}
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <button type="button" onClick={() => setIsAddingNewAddress(true)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#007185] hover:underline">
+                    <button type="button" onClick={() => setIsAddingNewAddress(true)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#6A35A8] hover:underline">
                       <Plus className="h-4 w-4" aria-hidden="true" />
                       Add a new address
                     </button>
@@ -991,7 +991,7 @@ export default function CheckoutPage() {
                       First order? <span className="font-semibold">{FIRST_ORDER_COUPON.code}</span> gives {FIRST_ORDER_COUPON.percent}% off
                     </span>
                   </span>
-                  <button type="button" onClick={applyFirstOrderCoupon} className="shrink-0 font-semibold text-[#007185] hover:underline">
+                  <button type="button" onClick={applyFirstOrderCoupon} className="shrink-0 font-semibold text-[#6A35A8] hover:underline">
                     Apply
                   </button>
                 </div>
@@ -1046,11 +1046,11 @@ export default function CheckoutPage() {
               {!activeAddress && <p className="text-xs text-[#B12704]">Add a delivery address to continue.</p>}
               <p className="text-xs leading-relaxed text-[#565959]">
                 By placing the order you agree to Vyntra’s{' '}
-                <Link href="/terms" className="text-[#007185] underline">
+                <Link href="/terms" className="text-[#6A35A8] underline">
                   Terms of Use
                 </Link>{' '}
                 and{' '}
-                <Link href="/privacy" className="text-[#007185] underline">
+                <Link href="/privacy" className="text-[#6A35A8] underline">
                   Privacy Policy
                 </Link>
                 .

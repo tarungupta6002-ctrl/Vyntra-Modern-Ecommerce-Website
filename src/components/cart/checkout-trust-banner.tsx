@@ -13,7 +13,7 @@ export function CheckoutTrustBanner() {
         <p className="mt-1 text-[#565959]">
           Refund or replacement for damaged, defective or wrong items; exchange for size or fit. Innerwear, made-to-order and
           some other items can&apos;t be returned for a change of mind.{' '}
-          <Link href="/terms" className="text-[#007185] underline">
+          <Link href="/terms" className="text-[#6A35A8] underline">
             Return policy
           </Link>
         </p>

@@ -27,13 +27,13 @@ export function LegalPage({
           <h2 className="text-base font-semibold text-[#0F1111]">Questions and complaints</h2>
           <p className="mt-1">
             Write to us from{' '}
-            <Link href="/support" className="font-semibold text-[#007185] hover:underline">
+            <Link href="/support" className="font-semibold text-[#6A35A8] hover:underline">
               Help &amp; Support
             </Link>
             {contact.email && (
               <>
                 {' '}or at{' '}
-                <a href={`mailto:${contact.email}`} className="font-semibold text-[#007185] hover:underline">
+                <a href={`mailto:${contact.email}`} className="font-semibold text-[#6A35A8] hover:underline">
                   {contact.email}
                 </a>
               </>
@@ -48,7 +48,7 @@ export function LegalPage({
                 <>
                   {' '}
                   (
-                  <a href={`mailto:${contact.grievanceOfficer.email}`} className="text-[#007185] hover:underline">
+                  <a href={`mailto:${contact.grievanceOfficer.email}`} className="text-[#6A35A8] hover:underline">
                     {contact.grievanceOfficer.email}
                   </a>
                   )

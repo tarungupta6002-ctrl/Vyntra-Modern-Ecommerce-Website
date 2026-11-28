@@ -16,7 +16,7 @@ export default function TermsPage() {
         <p>
           These terms apply when you use Vyntra to buy or sell. By creating an account or placing an order you agree to them, and
           to our{' '}
-          <Link href="/privacy" className="text-[#007185] hover:underline">
+          <Link href="/privacy" className="text-[#6A35A8] hover:underline">
             Privacy Policy
           </Link>
           .
@@ -90,7 +90,7 @@ export default function TermsPage() {
       <LegalSection title="Selling on Vyntra">
         <p>
           Sellers apply through{' '}
-          <Link href="/become-seller" className="text-[#007185] hover:underline">
+          <Link href="/become-seller" className="text-[#6A35A8] hover:underline">
             Sell on Vyntra
           </Link>{' '}
           and may list products only after approval. Sellers must describe products accurately, keep stock and prices up to date,

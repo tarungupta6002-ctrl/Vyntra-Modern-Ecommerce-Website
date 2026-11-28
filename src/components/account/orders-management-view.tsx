@@ -41,7 +41,7 @@ const btn = {
     'inline-flex items-center justify-center gap-1.5 rounded-full border border-[#FCD200] bg-[#FFD814] px-4 py-2 text-sm font-semibold text-[#0F1111] hover:bg-[#F7CA00] disabled:opacity-60',
   secondary:
     'inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D5D9D9] bg-white px-4 py-2 text-sm font-semibold text-[#0F1111] hover:bg-[#F7F8F8] disabled:opacity-60',
-  link: 'inline-flex items-center gap-1 text-sm font-medium text-[#007185] hover:underline',
+  link: 'inline-flex items-center gap-1 text-sm font-medium text-[#6A35A8] hover:underline',
 };
 
 const STATUS_TABS = [
@@ -284,7 +284,7 @@ export function OrdersManagementView({ embeddedInAccount = false }: OrdersManage
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by product or order number"
             aria-label="Search orders"
-            className="w-full rounded-full border border-[#D5D9D9] bg-white py-2 pl-9 pr-3 text-sm focus:border-[#007185] focus:outline-none focus:ring-1 focus:ring-[#007185]"
+            className="w-full rounded-full border border-[#D5D9D9] bg-white py-2 pl-9 pr-3 text-sm focus:border-[#6A35A8] focus:outline-none focus:ring-1 focus:ring-[#6A35A8]"
           />
         </form>
       </div>
@@ -445,7 +445,7 @@ export function OrdersManagementView({ embeddedInAccount = false }: OrdersManage
               value={reviewTitle}
               onChange={(e) => setReviewTitle(e.target.value)}
               placeholder="Sum it up in a few words"
-              className="w-full rounded-lg border border-[#D5D9D9] px-3 py-2 text-sm focus:border-[#007185] focus:outline-none focus:ring-1 focus:ring-[#007185]"
+              className="w-full rounded-lg border border-[#D5D9D9] px-3 py-2 text-sm focus:border-[#6A35A8] focus:outline-none focus:ring-1 focus:ring-[#6A35A8]"
             />
           </div>
           <div>
@@ -462,7 +462,7 @@ export function OrdersManagementView({ embeddedInAccount = false }: OrdersManage
               value={reviewComment}
               onChange={(e) => setReviewComment(e.target.value)}
               placeholder="What did you like or not like? How is the quality, fit or performance?"
-              className="w-full rounded-lg border border-[#D5D9D9] px-3 py-2 text-sm focus:border-[#007185] focus:outline-none focus:ring-1 focus:ring-[#007185]"
+              className="w-full rounded-lg border border-[#D5D9D9] px-3 py-2 text-sm focus:border-[#6A35A8] focus:outline-none focus:ring-1 focus:ring-[#6A35A8]"
             />
           </div>
           <div className="flex justify-end gap-2">
@@ -619,7 +619,7 @@ function OrderCard({
             <dt className="text-xs text-[#565959]">Order</dt>
             <dd className="flex items-center gap-1 font-medium tabular-nums text-[#0F1111]">
               #{order.orderNumber}
-              <button type="button" onClick={() => onCopy(order.orderNumber)} className="rounded p-0.5 text-[#565959] hover:text-[#007185]" aria-label="Copy order number">
+              <button type="button" onClick={() => onCopy(order.orderNumber)} className="rounded p-0.5 text-[#565959] hover:text-[#6A35A8]" aria-label="Copy order number">
                 <Copy className="h-3.5 w-3.5" />
               </button>
             </dd>
@@ -704,7 +704,7 @@ function OrderCard({
                   <span className="text-[#565959]">
                     {shp.courierPartner} <span className="tabular-nums">{shp.trackingNumber}</span>
                     {url && (
-                      <a href={url} target="_blank" rel="noopener noreferrer" className="ml-2 inline-flex items-center gap-0.5 text-[#007185] hover:underline">
+                      <a href={url} target="_blank" rel="noopener noreferrer" className="ml-2 inline-flex items-center gap-0.5 text-[#6A35A8] hover:underline">
                         Track <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                       </a>
                     )}
@@ -723,7 +723,7 @@ function OrderCard({
             <ItemThumb src={item.image} dim={cancelled} />
             <div className="min-w-0 flex-1 space-y-1">
               {item.slug ? (
-                <Link href={`/products/${item.slug}`} className="text-sm font-semibold leading-snug text-[#0F1111] hover:text-[#007185] hover:underline">
+                <Link href={`/products/${item.slug}`} className="text-sm font-semibold leading-snug text-[#0F1111] hover:text-[#6A35A8] hover:underline">
                   {item.title}
                 </Link>
               ) : (

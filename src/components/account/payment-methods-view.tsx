@@ -29,7 +29,7 @@ export function PaymentMethodsView(_props: { embeddedInAccount?: boolean }) {
         <ul className="mt-5 grid gap-3 sm:grid-cols-2">
           {METHODS.map(({ icon: Icon, name, detail }) => (
             <li key={name} className="flex items-start gap-3 rounded-xl border border-[#EAEDED] p-4">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#007185]/10 text-[#007185]">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#6A35A8]/10 text-[#6A35A8]">
                 <Icon className="h-4 w-4" />
               </span>
               <span>
@@ -53,13 +53,13 @@ export function PaymentMethodsView(_props: { embeddedInAccount?: boolean }) {
           </div>
         </div>
         <div className="rounded-2xl bg-white border border-[#D5D9D9] p-5 flex gap-3">
-          <RotateCcw className="h-5 w-5 text-[#007185] shrink-0 mt-0.5" />
+          <RotateCcw className="h-5 w-5 text-[#6A35A8] shrink-0 mt-0.5" />
           <div>
             <h3 className="text-sm font-semibold text-[#0F1111]">Refunds</h3>
             <p className="text-xs text-[#565959] mt-1">
               Refunds for cancelled orders and eligible returns (within {DEFAULT_RETURN_WINDOW_DAYS} days of delivery) go
               back to the original payment method, usually in 5–7 business days.{' '}
-              <Link href="/account?tab=orders" className="text-[#007185] hover:underline">
+              <Link href="/account?tab=orders" className="text-[#6A35A8] hover:underline">
                 See your orders
               </Link>
             </p>

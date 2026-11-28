@@ -669,3 +669,23 @@ html.dark [data-category-strip] {
 html.dark .bg-\[\#EFE8F6\] {
   background-color: #1C1528;
 }
+/* Plum accent (links, selected states) in dark mode */
+html.dark .text-\[\#6A35A8\],
+html.dark .hover\:text-\[\#6A35A8\]:hover,
+html.dark .group:hover .group-hover\:text-\[\#6A35A8\],
+html.dark .text-\[\#4F2585\],
+html.dark .hover\:text-\[\#4F2585\]:hover {
+  color: #C9A8F2;
+}
+html.dark .ring-\[\#6A35A8\],
+html.dark .focus\:ring-\[\#6A35A8\]:focus,
+html.dark .focus-within\:ring-\[\#6A35A8\]:focus-within {
+  --tw-ring-color: #B28AE6;
+}
+html.dark .border-\[\#6A35A8\] {
+  border-color: #B28AE6;
+}
+html.dark .bg-\[\#F1EAF9\],
+html.dark .bg-\[\#F4EEFA\] {
+  background-color: #2A1F3A;
+}

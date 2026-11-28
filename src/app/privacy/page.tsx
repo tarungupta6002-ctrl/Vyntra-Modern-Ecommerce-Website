@@ -73,14 +73,14 @@ export default function PrivacyPage() {
         <ul className="list-disc space-y-1.5 pl-5">
           <li>tell you what personal data we hold about you and who we have shared it with;</li>
           <li>correct or complete it (you can edit your name, phone and addresses in{' '}
-            <Link href="/account?tab=profile" className="text-[#007185] hover:underline">your account</Link>);</li>
+            <Link href="/account?tab=profile" className="text-[#6A35A8] hover:underline">your account</Link>);</li>
           <li>delete it, except records we must keep by law;</li>
           <li>nominate someone to act for you if you are unable to;</li>
           <li>hear a complaint, through our Grievance Officer below.</li>
         </ul>
         <p>
           Send these requests from{' '}
-          <Link href="/support?topic=ACCOUNT" className="text-[#007185] hover:underline">Help &amp; Support</Link>. If you are not
+          <Link href="/support?topic=ACCOUNT" className="text-[#6A35A8] hover:underline">Help &amp; Support</Link>. If you are not
           satisfied with our answer, you can complain to the Data Protection Board of India.
         </p>
       </LegalSection>

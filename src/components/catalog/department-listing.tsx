@@ -181,7 +181,7 @@ function CheckRow({
   return (
     <label
       className={`flex items-center justify-between gap-2 py-1 text-[13px] ${
-        disabled ? 'text-stone-400 cursor-not-allowed' : 'text-[#0F1111] cursor-pointer hover:text-[#007185]'
+        disabled ? 'text-stone-400 cursor-not-allowed' : 'text-[#0F1111] cursor-pointer hover:text-[#6A35A8]'
       }`}
     >
       <span className="flex items-center gap-2.5 min-w-0">
@@ -190,7 +190,7 @@ function CheckRow({
           checked={checked}
           onChange={onChange}
           disabled={disabled}
-          className="h-4 w-4 rounded border-stone-300 text-[#007185] focus:ring-[#007185] focus:ring-offset-0"
+          className="h-4 w-4 rounded border-stone-300 text-[#6A35A8] focus:ring-[#6A35A8] focus:ring-offset-0"
         />
         <span className="truncate">{label}</span>
       </span>
@@ -648,7 +648,7 @@ export function DepartmentListing({ config }: { config: DepartmentConfig }) {
             placeholder="Min ₹"
             value={minPrice}
             onChange={(e) => setMinPrice(e.target.value.replace(/[^0-9]/g, ''))}
-            className="w-full min-w-0 px-3 py-2 text-[13px] border border-stone-300 rounded-lg focus:outline-none focus:border-[#007185] focus:ring-1 focus:ring-[#007185]"
+            className="w-full min-w-0 px-3 py-2 text-[13px] border border-stone-300 rounded-lg focus:outline-none focus:border-[#6A35A8] focus:ring-1 focus:ring-[#6A35A8]"
           />
           <span className="text-stone-400">–</span>
           <label className="sr-only" htmlFor="dept-max">Maximum price</label>
@@ -660,7 +660,7 @@ export function DepartmentListing({ config }: { config: DepartmentConfig }) {
             placeholder="Max ₹"
             value={maxPrice}
             onChange={(e) => setMaxPrice(e.target.value.replace(/[^0-9]/g, ''))}
-            className="w-full min-w-0 px-3 py-2 text-[13px] border border-stone-300 rounded-lg focus:outline-none focus:border-[#007185] focus:ring-1 focus:ring-[#007185]"
+            className="w-full min-w-0 px-3 py-2 text-[13px] border border-stone-300 rounded-lg focus:outline-none focus:border-[#6A35A8] focus:ring-1 focus:ring-[#6A35A8]"
           />
         </div>
         {priceRangeInvalid && (
@@ -703,7 +703,7 @@ export function DepartmentListing({ config }: { config: DepartmentConfig }) {
                 onClick={() => setMinRating(minRating === r ? 0 : r)}
                 aria-pressed={minRating === r}
                 className={`flex items-center gap-1.5 w-full px-2 py-1.5 rounded-lg text-[13px] text-left transition-colors ${
-                  minRating === r ? 'bg-[#007185]/10 text-[#007185] font-bold' : 'text-[#0F1111] hover:bg-stone-100'
+                  minRating === r ? 'bg-[#6A35A8]/10 text-[#6A35A8] font-bold' : 'text-[#0F1111] hover:bg-stone-100'
                 }`}
               >
                 <span className="flex">
@@ -736,15 +736,15 @@ export function DepartmentListing({ config }: { config: DepartmentConfig }) {
       <section className="border-b border-[#E9E3F0] bg-[#FCFAFE]">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 pt-4 pb-8">
           <nav aria-label="Breadcrumb" className="text-xs text-stone-500 flex items-center gap-1.5">
-            <Link href="/" className="hover:text-[#007185] hover:underline">Home</Link>
+            <Link href="/" className="hover:text-[#6A35A8] hover:underline">Home</Link>
             <ChevronRight className="h-3 w-3" />
             {config.parent && (
               <>
-                <Link href={config.parent.href} className="hover:text-[#007185] hover:underline">{config.parent.label}</Link>
+                <Link href={config.parent.href} className="hover:text-[#6A35A8] hover:underline">{config.parent.label}</Link>
                 <ChevronRight className="h-3 w-3" />
               </>
             )}
-            <Link href={config.basePath} className="hover:text-[#007185] hover:underline">{config.title}</Link>
+            <Link href={config.basePath} className="hover:text-[#6A35A8] hover:underline">{config.title}</Link>
             {type !== 'all' && (
               <>
                 <ChevronRight className="h-3 w-3" />
@@ -787,16 +787,16 @@ export function DepartmentListing({ config }: { config: DepartmentConfig }) {
                   : type === slug;
                 const count = typeCounts[slug] || 0;
                 const img = tileImage(slug, href);
-                const tileClass = `group flex flex-col overflow-hidden rounded-2xl border bg-white text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007185] ${
-                  selected ? 'border-[#007185] ring-2 ring-[#007185]' : 'border-stone-200 hover:border-[#007185]/60'
+                const tileClass = `group flex flex-col overflow-hidden rounded-2xl border bg-white text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6A35A8] ${
+                  selected ? 'border-[#6A35A8] ring-2 ring-[#6A35A8]' : 'border-stone-200 hover:border-[#6A35A8]/60'
                 }`;
                 const inner = (
                   <>
-                    <span className={`relative block aspect-[4/3] ${img ? 'bg-white' : 'bg-[#007185]/[0.06]'}`}>
+                    <span className={`relative block aspect-[4/3] ${img ? 'bg-white' : 'bg-[#6A35A8]/[0.06]'}`}>
                       {img ? (
                         <Image src={img} alt="" fill unoptimized sizes="160px" className="object-contain p-3 mix-blend-multiply" />
                       ) : (
-                        <span className="absolute inset-0 grid place-items-center text-[#007185]">
+                        <span className="absolute inset-0 grid place-items-center text-[#6A35A8]">
                           <Icon className="h-8 w-8" strokeWidth={1.5} />
                         </span>
                       )}
@@ -853,10 +853,10 @@ export function DepartmentListing({ config }: { config: DepartmentConfig }) {
             <div className="rounded-2xl border border-stone-200 bg-white p-5">
               <div className="flex items-center justify-between pb-4 mb-1 border-b border-stone-200/80">
                 <h2 className="text-sm font-extrabold flex items-center gap-2">
-                  <SlidersHorizontal className="h-4 w-4 text-[#007185]" /> Filters
+                  <SlidersHorizontal className="h-4 w-4 text-[#6A35A8]" /> Filters
                 </h2>
                 {activeChips.length > 0 && (
-                  <button type="button" onClick={clearAll} className="text-xs font-semibold text-[#007185] hover:underline">
+                  <button type="button" onClick={clearAll} className="text-xs font-semibold text-[#6A35A8] hover:underline">
                     Clear all
                   </button>
                 )}
@@ -890,7 +890,7 @@ export function DepartmentListing({ config }: { config: DepartmentConfig }) {
                   <SlidersHorizontal className="h-4 w-4" />
                   Filters
                   {activeChips.length > 0 && (
-                    <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#007185] px-1 text-[11px] text-white">
+                    <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#6A35A8] px-1 text-[11px] text-white">
                       {activeChips.length}
                     </span>
                   )}
@@ -902,7 +902,7 @@ export function DepartmentListing({ config }: { config: DepartmentConfig }) {
                     id="department-sort"
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value as SortId)}
-                    className="appearance-none rounded-full border border-stone-300 bg-white py-2 pl-4 pr-9 text-[13px] font-semibold focus:outline-none focus:border-[#007185] focus:ring-1 focus:ring-[#007185] cursor-pointer"
+                    className="appearance-none rounded-full border border-stone-300 bg-white py-2 pl-4 pr-9 text-[13px] font-semibold focus:outline-none focus:border-[#6A35A8] focus:ring-1 focus:ring-[#6A35A8] cursor-pointer"
                   >
                     {SORTS.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -923,14 +923,14 @@ export function DepartmentListing({ config }: { config: DepartmentConfig }) {
                     key={c.key}
                     type="button"
                     onClick={c.clear}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#007185]/10 py-1.5 pl-3 pr-2 text-xs font-semibold text-[#005B6B] hover:bg-[#007185]/15"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#6A35A8]/10 py-1.5 pl-3 pr-2 text-xs font-semibold text-[#4F2585] hover:bg-[#6A35A8]/15"
                     aria-label={`Remove filter ${c.label}`}
                   >
                     {c.label}
                     <X className="h-3.5 w-3.5" />
                   </button>
                 ))}
-                <button type="button" onClick={clearAll} className="text-xs font-semibold text-stone-600 hover:text-[#007185] hover:underline px-1">
+                <button type="button" onClick={clearAll} className="text-xs font-semibold text-stone-600 hover:text-[#6A35A8] hover:underline px-1">
                   Clear all
                 </button>
               </div>
@@ -1104,7 +1104,7 @@ function HeroMosaic({ items }: { items: CategoryProductItem[] }) {
           <li key={p.id} className={`${spans[n][i]} min-w-0`}>
             <Link
               href={`/products/${p.slug}`}
-              className="group relative flex h-full flex-col overflow-hidden rounded-3xl bg-[#F3F4F4] transition hover:bg-[#ECEEEE] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007185]"
+              className="group relative flex h-full flex-col overflow-hidden rounded-3xl bg-[#F3F4F4] transition hover:bg-[#ECEEEE] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6A35A8]"
             >
               <div className="relative flex-1">
                 <Image

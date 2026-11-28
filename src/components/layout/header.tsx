@@ -395,7 +395,7 @@ export function Header({ initialUser = null, wishlistCount = 0 }: HeaderProps) {
                         </Link>
                         <p className="mt-2 text-center text-xs text-[#565959]">
                           New here?{' '}
-                          <Link href="/login?mode=signup" className="font-medium text-[#007185] hover:underline">
+                          <Link href="/login?mode=signup" className="font-medium text-[#6A35A8] hover:underline">
                             Create an account
                           </Link>
                         </p>

@@ -204,14 +204,14 @@ function LoginContent() {
 
   const input = (hasError: boolean) =>
     `h-12 w-full rounded-xl bg-white px-4 text-[15px] text-[#0F1111] outline-none ring-1 placeholder:text-[#8A8F8F] focus:ring-2 ${
-      hasError ? 'ring-[#B12704] focus:ring-[#B12704]' : 'ring-[#D5D9D9] focus:ring-[#007185]'
+      hasError ? 'ring-[#B12704] focus:ring-[#B12704]' : 'ring-[#D5D9D9] focus:ring-[#6A35A8]'
     }`;
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#0F1111]">
       <header className="mx-auto flex w-full max-w-[1100px] items-center justify-between px-4 py-5 sm:px-6">
         <BrandLogo className="h-8 w-auto" variant="dark" showTagline={false} />
-        <Link href={redirectParam && target !== '/account' ? target : '/'} className="inline-flex items-center gap-1.5 text-sm font-medium text-[#565959] hover:text-[#007185]">
+        <Link href={redirectParam && target !== '/account' ? target : '/'} className="inline-flex items-center gap-1.5 text-sm font-medium text-[#565959] hover:text-[#6A35A8]">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to store
         </Link>
@@ -235,7 +235,7 @@ function LoginContent() {
                 <button type="button" onClick={resendConfirmation} disabled={busy} className="h-11 rounded-full px-5 text-sm font-semibold ring-1 ring-[#D5D9D9] hover:bg-[#F7F8F8] disabled:opacity-60">
                   Send the link again
                 </button>
-                <button type="button" onClick={() => switchMode('signin')} className="h-11 rounded-full px-5 text-sm font-semibold text-[#007185] hover:underline">
+                <button type="button" onClick={() => switchMode('signin')} className="h-11 rounded-full px-5 text-sm font-semibold text-[#6A35A8] hover:underline">
                   Back to sign in
                 </button>
               </div>
@@ -321,7 +321,7 @@ function LoginContent() {
                   hint={mode === 'signup' ? PASSWORD_HINT : undefined}
                   action={
                     mode === 'signin' ? (
-                      <button type="button" onClick={handleForgotPassword} disabled={busy} className="text-sm font-medium text-[#007185] hover:underline">
+                      <button type="button" onClick={handleForgotPassword} disabled={busy} className="text-sm font-medium text-[#6A35A8] hover:underline">
                         Forgot password?
                       </button>
                     ) : undefined
@@ -360,11 +360,11 @@ function LoginContent() {
 
               <p className="mt-6 text-xs leading-relaxed text-[#565959]">
                 By continuing you agree to Vyntra’s{' '}
-                <Link href="/terms" className="text-[#007185] underline">
+                <Link href="/terms" className="text-[#6A35A8] underline">
                   Terms of Use
                 </Link>{' '}
                 and{' '}
-                <Link href="/privacy" className="text-[#007185] underline">
+                <Link href="/privacy" className="text-[#6A35A8] underline">
                   Privacy Policy
                 </Link>
                 .
@@ -378,21 +378,21 @@ function LoginContent() {
           <h2 className="text-2xl font-semibold tracking-tight lg:text-3xl">Fashion, phones, appliances and books from sellers across India.</h2>
           <ul className="mt-8 space-y-5 text-[15px]">
             <li className="flex gap-3">
-              <Truck className="mt-0.5 h-5 w-5 shrink-0 text-[#007185]" aria-hidden="true" />
+              <Truck className="mt-0.5 h-5 w-5 shrink-0 text-[#6A35A8]" aria-hidden="true" />
               <span>Free delivery, with a ₹49 packaging fee per order</span>
             </li>
             <li className="flex gap-3">
-              <RotateCcw className="mt-0.5 h-5 w-5 shrink-0 text-[#007185]" aria-hidden="true" />
+              <RotateCcw className="mt-0.5 h-5 w-5 shrink-0 text-[#6A35A8]" aria-hidden="true" />
               <span>{DEFAULT_RETURN_WINDOW_DAYS}-day returns on eligible items</span>
             </li>
             <li className="flex gap-3">
-              <Wallet className="mt-0.5 h-5 w-5 shrink-0 text-[#007185]" aria-hidden="true" />
+              <Wallet className="mt-0.5 h-5 w-5 shrink-0 text-[#6A35A8]" aria-hidden="true" />
               <span>Pay by UPI, card or net banking through Razorpay, or Cash on Delivery</span>
             </li>
           </ul>
           <p className="mt-8 text-sm text-[#565959]">
             Selling on Vyntra?{' '}
-            <Link href="/become-seller" className="font-medium text-[#007185] hover:underline">
+            <Link href="/become-seller" className="font-medium text-[#6A35A8] hover:underline">
               Apply to become a seller
             </Link>
           </p>
@@ -439,7 +439,7 @@ function Field({
 
 function NoticeBox({ notice }: { notice: NonNullable<Notice> }) {
   const tone =
-    notice.tone === 'error' ? 'bg-[#B12704]/10 text-[#8C1D03]' : notice.tone === 'success' ? 'bg-[#067D62]/10 text-[#05614C]' : 'bg-[#007185]/10 text-[#00525F]';
+    notice.tone === 'error' ? 'bg-[#B12704]/10 text-[#8C1D03]' : notice.tone === 'success' ? 'bg-[#067D62]/10 text-[#05614C]' : 'bg-[#6A35A8]/10 text-[#00525F]';
   return (
     <p role={notice.tone === 'error' ? 'alert' : 'status'} className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${tone}`}>
       {notice.text}

@@ -311,7 +311,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
         <ol className="flex flex-wrap items-center gap-1.5 text-xs text-[#565959]">
           {product.breadcrumb.map((crumb) => (
             <li key={crumb.href + crumb.label} className="flex items-center gap-1.5">
-              <Link href={crumb.href} className="hover:text-[#007185] hover:underline">
+              <Link href={crumb.href} className="hover:text-[#6A35A8] hover:underline">
                 {crumb.label}
               </Link>
               <ChevronRight className="h-3 w-3 text-[#8A8F8F]" aria-hidden="true" />
@@ -339,7 +339,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                       aria-label={`Photo ${idx + 1} of ${images.length}`}
                       onClick={() => setActiveImage(idx)}
                       onMouseEnter={() => setActiveImage(idx)}
-                      className={`relative h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-[#F7F8F8] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007185] ${
+                      className={`relative h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-[#F7F8F8] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A35A8] ${
                         idx === activeImage ? 'ring-2 ring-[#0F1111]' : 'opacity-70 hover:opacity-100'
                       }`}
                     >
@@ -396,7 +396,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                     disabled={wishlistBusy}
                     aria-pressed={isWishlisted}
                     aria-label={isWishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
-                    className="grid h-10 w-10 place-items-center rounded-full bg-white shadow-sm ring-1 ring-black/5 transition hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007185]"
+                    className="grid h-10 w-10 place-items-center rounded-full bg-white shadow-sm ring-1 ring-black/5 transition hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A35A8]"
                   >
                     <Heart className={`h-[18px] w-[18px] ${isWishlisted ? 'fill-[#CC0C39] text-[#CC0C39]' : 'text-[#0F1111]'}`} />
                   </button>
@@ -404,7 +404,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                     type="button"
                     onClick={handleShare}
                     aria-label="Share this product"
-                    className="grid h-10 w-10 place-items-center rounded-full bg-white shadow-sm ring-1 ring-black/5 transition hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007185]"
+                    className="grid h-10 w-10 place-items-center rounded-full bg-white shadow-sm ring-1 ring-black/5 transition hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A35A8]"
                   >
                     <Share2 className="h-[18px] w-[18px]" />
                   </button>
@@ -443,7 +443,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
         {/* ============ Details and purchase ============ */}
         <div className="flex flex-col gap-6 lg:col-span-5">
           <header className="space-y-2">
-            <Link href={brandStoreHref} className="text-sm font-semibold text-[#007185] hover:underline">
+            <Link href={brandStoreHref} className="text-sm font-semibold text-[#6A35A8] hover:underline">
               {isBook ? `by ${product.brand}` : product.brand}
             </Link>
             <h1 className="text-2xl font-semibold leading-tight tracking-tight sm:text-[28px]">{product.title}</h1>
@@ -455,7 +455,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                     {product.rating.toFixed(1)}
                     <Star className="h-3.5 w-3.5 fill-[#FFA41C] text-[#FFA41C]" aria-hidden="true" />
                   </span>
-                  <span className="text-[#007185]">
+                  <span className="text-[#6A35A8]">
                     {product.reviewCount.toLocaleString('en-IN')} {product.reviewCount === 1 ? 'review' : 'reviews'}
                   </span>
                 </>
@@ -500,7 +500,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                       aria-pressed={selected}
                       aria-label={`${color.name}${soldOut ? ', out of stock' : ''}`}
                       title={color.name}
-                      className={`relative h-16 w-14 overflow-hidden rounded-xl bg-[#F7F8F8] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007185] focus-visible:ring-offset-2 ${
+                      className={`relative h-16 w-14 overflow-hidden rounded-xl bg-[#F7F8F8] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A35A8] focus-visible:ring-offset-2 ${
                         selected ? 'ring-2 ring-[#0F1111] ring-offset-2' : 'ring-1 ring-[#D5D9D9] hover:ring-[#565959]'
                       } ${soldOut ? 'opacity-50' : ''}`}
                     >
@@ -526,7 +526,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                   <span className="font-semibold">{selectedSize || 'Choose one'}</span>
                 </legend>
                 {showSizeGuide && (
-                  <a href="#size-chart" className="inline-flex items-center gap-1 text-sm font-semibold text-[#007185] hover:underline">
+                  <a href="#size-chart" className="inline-flex items-center gap-1 text-sm font-semibold text-[#6A35A8] hover:underline">
                     <Ruler className="h-4 w-4" aria-hidden="true" />
                     Size chart
                   </a>
@@ -543,7 +543,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                       onClick={() => setSelectedSize(s.size)}
                       aria-pressed={selected}
                       aria-label={`${optionLabel} ${s.size}${s.disabled ? ', out of stock' : ''}`}
-                      className={`min-w-[3.25rem] rounded-full px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007185] focus-visible:ring-offset-2 ${
+                      className={`min-w-[3.25rem] rounded-full px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A35A8] focus-visible:ring-offset-2 ${
                         selected
                           ? 'bg-[#0F1111] text-white'
                           : s.disabled
@@ -612,7 +612,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                 type="button"
                 onClick={handleAddToCart}
                 disabled={isOutOfStock}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#FFD814] px-6 text-sm font-semibold text-[#0F1111] transition hover:bg-[#F7CA00] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007185] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#F0F2F2] disabled:text-[#8A8F8F]"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#FFD814] px-6 text-sm font-semibold text-[#0F1111] transition hover:bg-[#F7CA00] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A35A8] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#F0F2F2] disabled:text-[#8A8F8F]"
               >
                 <ShoppingCart className="h-[18px] w-[18px]" aria-hidden="true" />
                 Add to cart
@@ -621,7 +621,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                 type="button"
                 onClick={handleBuyNow}
                 disabled={isOutOfStock}
-                className="inline-flex h-12 items-center justify-center rounded-full bg-[#0F1111] px-6 text-sm font-semibold text-white transition hover:bg-[#2A2F2F] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007185] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#F0F2F2] disabled:text-[#8A8F8F]"
+                className="inline-flex h-12 items-center justify-center rounded-full bg-[#0F1111] px-6 text-sm font-semibold text-white transition hover:bg-[#2A2F2F] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A35A8] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#F0F2F2] disabled:text-[#8A8F8F]"
               >
                 Buy now
               </button>
@@ -659,7 +659,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                 <span className="font-medium">{sellerName}</span>
                 {selectedOffer?.shipsFrom && <span className="text-[#565959]"> · ships from {selectedOffer.shipsFrom}</span>}
                 {!isListingSeller && (
-                  <button type="button" onClick={() => setSelectedOffer(listingOffer)} className="ml-2 text-[#007185] hover:underline">
+                  <button type="button" onClick={() => setSelectedOffer(listingOffer)} className="ml-2 text-[#6A35A8] hover:underline">
                     Back to original seller
                   </button>
                 )}
@@ -690,7 +690,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
               <ul className="space-y-2.5 text-sm leading-relaxed">
                 {product.highlights.map((hl, i) => (
                   <li key={i} className="flex gap-3">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#007185]" aria-hidden="true" />
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#6A35A8]" aria-hidden="true" />
                     <span>{hl}</span>
                   </li>
                 ))}
@@ -772,7 +772,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                       <img src={item.image} alt="" loading="lazy" className="h-full w-full object-contain p-4 mix-blend-multiply transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none" />
                     </div>
                     <p className="mt-3 text-xs text-[#565959]">{item.brand}</p>
-                    <p className="line-clamp-2 text-sm font-medium group-hover:text-[#007185]">{item.title}</p>
+                    <p className="line-clamp-2 text-sm font-medium group-hover:text-[#6A35A8]">{item.title}</p>
                     <p className="mt-1 text-sm">
                       <span className="font-semibold tabular-nums">{formatINR(item.price)}</span>
                       {item.originalPrice > item.price && (
@@ -856,7 +856,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                           setSelectedOffer(o);
                           setDrawerOpen(false);
                         }}
-                        className="mt-3 text-sm font-medium text-[#007185] hover:underline"
+                        className="mt-3 text-sm font-medium text-[#6A35A8] hover:underline"
                       >
                         Buy from this seller
                       </button>

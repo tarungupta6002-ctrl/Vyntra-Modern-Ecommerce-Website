@@ -328,16 +328,16 @@ function SuggestionRow({ item }: { item: SuggestionItem }) {
     case 'category':
       return (
         <>
-          <LayoutGrid className="h-4 w-4 text-[#007185] shrink-0" />
+          <LayoutGrid className="h-4 w-4 text-[#6A35A8] shrink-0" />
           <span className="truncate">
-            in <span className="font-semibold text-[#007185]">{item.label}</span>
+            in <span className="font-semibold text-[#6A35A8]">{item.label}</span>
           </span>
         </>
       );
     case 'brand':
       return (
         <>
-          <Tag className="h-4 w-4 text-[#007185] shrink-0" />
+          <Tag className="h-4 w-4 text-[#6A35A8] shrink-0" />
           <span className="truncate">
             Brand: <span className="font-semibold">{item.label}</span>
           </span>

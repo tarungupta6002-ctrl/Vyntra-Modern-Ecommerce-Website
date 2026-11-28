@@ -568,24 +568,24 @@ function renderModule(mod: APlusModule, brandName: string) {
           {/* Care Tips */}
           <div className="bg-white rounded-2xl p-6 border border-[#D5D9D9] shadow-sm space-y-4">
             <div className="flex items-center gap-2 pb-2 border-b border-[#D5D9D9]">
-              <RotateCcw className="h-4 w-4 text-[#007185]" />
+              <RotateCcw className="h-4 w-4 text-[#6A35A8]" />
               <h4 className="font-headline font-bold text-base text-[#0F1111]">Care &amp; Longevity Instructions</h4>
             </div>
             <ul className="space-y-2.5 text-xs text-[#0F1111]">
               <li className="flex items-start gap-2">
-                <span className="font-bold text-[#007185]">•</span>
+                <span className="font-bold text-[#6A35A8]">•</span>
                 <span>Dry clean recommended for first 2-3 washes to preserve natural luster.</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="font-bold text-[#007185]">•</span>
+                <span className="font-bold text-[#6A35A8]">•</span>
                 <span>Cold hand wash with mild botanical or silk-friendly detergent thereafter.</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="font-bold text-[#007185]">•</span>
+                <span className="font-bold text-[#6A35A8]">•</span>
                 <span>Dry inside out in shade; avoid harsh direct midday sunlight.</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="font-bold text-[#007185]">•</span>
+                <span className="font-bold text-[#6A35A8]">•</span>
                 <span>Warm iron on reverse side under protective cotton press cloth.</span>
               </li>
             </ul>
@@ -594,7 +594,7 @@ function renderModule(mod: APlusModule, brandName: string) {
           {/* Size Matrix */}
           <div className="bg-white rounded-2xl p-6 border border-[#D5D9D9] shadow-sm space-y-4">
             <div className="flex items-center gap-2 pb-2 border-b border-[#D5D9D9]">
-              <Ruler className="h-4 w-4 text-[#007185]" />
+              <Ruler className="h-4 w-4 text-[#6A35A8]" />
               <h4 className="font-headline font-bold text-base text-[#0F1111]">Fit &amp; Sizing Matrix (Inches)</h4>
             </div>
             <div className="overflow-x-auto border border-[#D5D9D9] rounded-xl">

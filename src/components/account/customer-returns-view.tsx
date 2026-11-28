@@ -180,7 +180,7 @@ export function CustomerReturnsView() {
           <h1 className="text-2xl font-bold text-[#0F1111]">Returns and refunds</h1>
           <p className="mt-1 max-w-2xl text-sm text-[#565959]">
             Track each return from pickup to refund or replacement. To start a new return, go to{' '}
-            <Link href="/account?tab=orders" className="text-[#007185] hover:underline">
+            <Link href="/account?tab=orders" className="text-[#6A35A8] hover:underline">
               Your orders
             </Link>
             .
@@ -222,7 +222,7 @@ export function CustomerReturnsView() {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by order number or item"
             aria-label="Search returns"
-            className="w-full rounded-full border border-[#D5D9D9] bg-white py-2 pl-9 pr-3 text-sm focus:border-[#007185] focus:outline-none focus:ring-1 focus:ring-[#007185]"
+            className="w-full rounded-full border border-[#D5D9D9] bg-white py-2 pl-9 pr-3 text-sm focus:border-[#6A35A8] focus:outline-none focus:ring-1 focus:ring-[#6A35A8]"
           />
         </div>
       </div>
@@ -319,7 +319,7 @@ function ReturnCard({ ret, onPayoutSaved }: { ret: ReturnItem; onPayoutSaved: ()
           </p>
           <p className="text-xs text-[#565959]">
             Order{' '}
-            <Link href="/account?tab=orders" className="text-[#007185] hover:underline">
+            <Link href="/account?tab=orders" className="text-[#6A35A8] hover:underline">
               #{ret.orderNumber}
             </Link>{' '}
             · Requested {formatDate(ret.createdAt)} · Sold by {ret.vendor.storeName}
@@ -379,7 +379,7 @@ function ReturnCard({ ret, onPayoutSaved }: { ret: ReturnItem; onPayoutSaved: ()
               {ret.reverseCourierPartner || 'Courier'}
               {ret.reverseTrackingNumber && <span className="tabular-nums"> · {ret.reverseTrackingNumber}</span>}
               {pickupUrl && (
-                <a href={pickupUrl} target="_blank" rel="noopener noreferrer" className="ml-2 inline-flex items-center gap-0.5 text-[#007185] hover:underline">
+                <a href={pickupUrl} target="_blank" rel="noopener noreferrer" className="ml-2 inline-flex items-center gap-0.5 text-[#6A35A8] hover:underline">
                   Track <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               )}
@@ -431,7 +431,7 @@ function ReturnCard({ ret, onPayoutSaved }: { ret: ReturnItem; onPayoutSaved: ()
                   Sent with {ret.replacementCourierPartner || 'courier'}
                   <span className="tabular-nums"> · {ret.replacementTrackingNumber}</span>
                   {replacementUrl && (
-                    <a href={replacementUrl} target="_blank" rel="noopener noreferrer" className="ml-2 inline-flex items-center gap-0.5 text-[#007185] hover:underline">
+                    <a href={replacementUrl} target="_blank" rel="noopener noreferrer" className="ml-2 inline-flex items-center gap-0.5 text-[#6A35A8] hover:underline">
                       Track <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   )}

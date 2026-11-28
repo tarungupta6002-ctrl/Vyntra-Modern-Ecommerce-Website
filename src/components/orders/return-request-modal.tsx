@@ -296,7 +296,7 @@ export function ReturnRequestModal({
                 id="return-reason"
                 value={reason}
                 onChange={(e) => handleReasonChange(e.target.value)}
-                className="w-full rounded-lg border border-[#D5D9D9] bg-white px-3 py-2 text-sm text-[#0F1111] focus:border-[#007185] focus:outline-none focus:ring-1 focus:ring-[#007185]"
+                className="w-full rounded-lg border border-[#D5D9D9] bg-white px-3 py-2 text-sm text-[#0F1111] focus:border-[#6A35A8] focus:outline-none focus:ring-1 focus:ring-[#6A35A8]"
                 required
               >
                 {REASON_OPTIONS.map((opt) => (
@@ -325,7 +325,7 @@ export function ReturnRequestModal({
                         disabled
                           ? 'cursor-not-allowed border-[#E3E6E6] bg-[#F7F8F8] text-[#8A8F8F]'
                           : requestType === value
-                          ? 'cursor-pointer border-[#007185] bg-[#007185]/5 font-semibold text-[#0F1111]'
+                          ? 'cursor-pointer border-[#6A35A8] bg-[#6A35A8]/5 font-semibold text-[#0F1111]'
                           : 'cursor-pointer border-[#D5D9D9] text-[#0F1111] hover:bg-[#F7F8F8]'
                       }`}
                     >
@@ -335,7 +335,7 @@ export function ReturnRequestModal({
                         checked={requestType === value}
                         disabled={disabled}
                         onChange={() => setRequestType(value)}
-                        className="h-4 w-4 accent-[#007185]"
+                        className="h-4 w-4 accent-[#6A35A8]"
                       />
                       <Icon className="h-4 w-4" aria-hidden="true" />
                       {label}
@@ -372,8 +372,8 @@ export function ReturnRequestModal({
                           isCurrent
                             ? 'cursor-not-allowed border-[#E3E6E6] bg-[#F7F8F8] text-[#8A8F8F]'
                             : isSelected
-                            ? 'border-[#007185] bg-[#007185] text-white'
-                            : 'border-[#D5D9D9] bg-white text-[#0F1111] hover:border-[#007185]'
+                            ? 'border-[#6A35A8] bg-[#6A35A8] text-white'
+                            : 'border-[#D5D9D9] bg-white text-[#0F1111] hover:border-[#6A35A8]'
                         }`}
                       >
                         {sizeOpt}
@@ -397,7 +397,7 @@ export function ReturnRequestModal({
                   max={item.quantity}
                   value={quantity}
                   onChange={(e) => setQuantity(Math.max(1, Math.min(item.quantity, parseInt(e.target.value) || 1)))}
-                  className="w-24 rounded-lg border border-[#D5D9D9] px-3 py-2 text-sm tabular-nums focus:border-[#007185] focus:outline-none focus:ring-1 focus:ring-[#007185]"
+                  className="w-24 rounded-lg border border-[#D5D9D9] px-3 py-2 text-sm tabular-nums focus:border-[#6A35A8] focus:outline-none focus:ring-1 focus:ring-[#6A35A8]"
                 />
               </div>
             )}
@@ -413,7 +413,7 @@ export function ReturnRequestModal({
                 value={detailedReason}
                 onChange={(e) => setDetailedReason(e.target.value)}
                 placeholder="For example: the zip is broken, or the colour is different from the photo"
-                className="w-full resize-none rounded-lg border border-[#D5D9D9] px-3 py-2 text-sm focus:border-[#007185] focus:outline-none focus:ring-1 focus:ring-[#007185]"
+                className="w-full resize-none rounded-lg border border-[#D5D9D9] px-3 py-2 text-sm focus:border-[#6A35A8] focus:outline-none focus:ring-1 focus:ring-[#6A35A8]"
               />
             </div>
 
@@ -427,7 +427,7 @@ export function ReturnRequestModal({
                 value={customerNotes}
                 onChange={(e) => setCustomerNotes(e.target.value)}
                 placeholder="For example: please call before coming"
-                className="w-full rounded-lg border border-[#D5D9D9] px-3 py-2 text-sm focus:border-[#007185] focus:outline-none focus:ring-1 focus:ring-[#007185]"
+                className="w-full rounded-lg border border-[#D5D9D9] px-3 py-2 text-sm focus:border-[#6A35A8] focus:outline-none focus:ring-1 focus:ring-[#6A35A8]"
               />
             </div>
 

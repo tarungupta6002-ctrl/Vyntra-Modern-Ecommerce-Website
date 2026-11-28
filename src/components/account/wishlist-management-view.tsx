@@ -97,7 +97,7 @@ export function WishlistManagementView({ embeddedInAccount = false }: WishlistMa
         </div>
         {items.length > 0 && (
           <label className="inline-flex cursor-pointer items-center gap-2 text-sm">
-            <input type="checkbox" checked={inStockOnly} onChange={(e) => setInStockOnly(e.target.checked)} className="h-4 w-4 accent-[#007185]" />
+            <input type="checkbox" checked={inStockOnly} onChange={(e) => setInStockOnly(e.target.checked)} className="h-4 w-4 accent-[#6A35A8]" />
             In stock only
           </label>
         )}
@@ -139,7 +139,7 @@ export function WishlistManagementView({ embeddedInAccount = false }: WishlistMa
                 </Link>
                 <div className="flex flex-1 flex-col gap-2 p-4">
                   {item.brand && <p className="text-xs text-[#565959]">{item.brand}</p>}
-                  <Link href={item.slug ? `/products/${item.slug}` : '#'} className="line-clamp-2 text-sm font-semibold leading-snug hover:text-[#007185] hover:underline">
+                  <Link href={item.slug ? `/products/${item.slug}` : '#'} className="line-clamp-2 text-sm font-semibold leading-snug hover:text-[#6A35A8] hover:underline">
                     {item.title}
                   </Link>
                   {(item.reviewCount || 0) > 0 && (
@@ -168,7 +168,7 @@ export function WishlistManagementView({ embeddedInAccount = false }: WishlistMa
                         id={`wl-variant-${item.id}`}
                         value={chosen[item.id] || ''}
                         onChange={(e) => setChosen((prev) => ({ ...prev, [item.id]: e.target.value }))}
-                        className="w-full rounded-lg border border-[#D5D9D9] bg-white px-3 py-2 text-sm focus:border-[#007185] focus:outline-none focus:ring-1 focus:ring-[#007185]"
+                        className="w-full rounded-lg border border-[#D5D9D9] bg-white px-3 py-2 text-sm focus:border-[#6A35A8] focus:outline-none focus:ring-1 focus:ring-[#6A35A8]"
                       >
                         <option value="">Choose size or option</option>
                         {variants.map((v) => (

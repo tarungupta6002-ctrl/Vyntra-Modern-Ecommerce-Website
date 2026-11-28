@@ -23,7 +23,7 @@ interface Profile {
 type FieldKey = 'name' | 'phone';
 
 const inputClass =
-  'w-full rounded-lg border border-[#888C8C] bg-white px-3 py-2 text-sm focus:border-[#007185] focus:outline-none focus:ring-2 focus:ring-[#007185]/20';
+  'w-full rounded-lg border border-[#888C8C] bg-white px-3 py-2 text-sm focus:border-[#6A35A8] focus:outline-none focus:ring-2 focus:ring-[#6A35A8]/20';
 
 async function readJson(res: Response) {
   const json = await res.json().catch(() => null);
@@ -161,7 +161,7 @@ export function ProfileSecurityView({ embeddedInAccount = false }: ProfileSecuri
       <div className="rounded-xl border border-[#D5D9D9] bg-white p-6 text-sm text-[#0F1111]">
         {loadError === 'Unauthenticated.' || /auth/i.test(loadError) ? (
           <>
-            <Link href="/login?redirect=/account?tab=profile" className="font-semibold text-[#007185] hover:underline">
+            <Link href="/login?redirect=/account?tab=profile" className="font-semibold text-[#6A35A8] hover:underline">
               Sign in
             </Link>{' '}
             to manage your account.
@@ -190,7 +190,7 @@ export function ProfileSecurityView({ embeddedInAccount = false }: ProfileSecuri
       hint: (
         <>
           Used to sign in and for order emails. To change it,{' '}
-          <Link href="/support?topic=ACCOUNT#support-contact-form" className="text-[#007185] hover:underline">
+          <Link href="/support?topic=ACCOUNT#support-contact-form" className="text-[#6A35A8] hover:underline">
             contact Customer Service
           </Link>
           .
@@ -329,7 +329,7 @@ export function ProfileSecurityView({ embeddedInAccount = false }: ProfileSecuri
             <button
               type="button"
               onClick={() => setShowPwd((s) => !s)}
-              className="inline-flex items-center gap-1.5 text-sm text-[#007185] hover:underline"
+              className="inline-flex items-center gap-1.5 text-sm text-[#6A35A8] hover:underline"
             >
               {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               {showPwd ? 'Hide passwords' : 'Show passwords'}
@@ -349,7 +349,7 @@ export function ProfileSecurityView({ embeddedInAccount = false }: ProfileSecuri
             </button>
             <p className="text-xs text-[#565959]">
               Forgot it?{' '}
-              <Link href="/login" className="text-[#007185] hover:underline">
+              <Link href="/login" className="text-[#6A35A8] hover:underline">
                 Reset it from the sign-in page
               </Link>
               .
@@ -396,7 +396,7 @@ export function ProfileSecurityView({ embeddedInAccount = false }: ProfileSecuri
         </p>
         <Link
           href="/support?topic=ACCOUNT#support-contact-form"
-          className="mt-3 inline-block text-sm font-semibold text-[#007185] hover:underline"
+          className="mt-3 inline-block text-sm font-semibold text-[#6A35A8] hover:underline"
         >
           Contact Customer Service
         </Link>

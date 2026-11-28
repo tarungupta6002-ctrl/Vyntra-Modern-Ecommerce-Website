@@ -182,7 +182,7 @@ export function OrderCancellationView({ orderId = '' }: OrderCancellationViewPro
             <div>
               <h1 className="text-lg font-bold text-[#0F1111]">We couldn&apos;t open this order</h1>
               <p className="mt-1 text-sm text-[#565959]">{loadError}</p>
-              <Link href="/account?tab=orders" className="inline-block mt-4 text-sm font-bold text-[#007185] hover:underline">
+              <Link href="/account?tab=orders" className="inline-block mt-4 text-sm font-bold text-[#6A35A8] hover:underline">
                 Go to Your Orders
               </Link>
             </div>
@@ -271,7 +271,7 @@ export function OrderCancellationView({ orderId = '' }: OrderCancellationViewPro
       <Shell orderNumber={order.orderNumber}>
         <Card>
           <div className="flex items-start gap-3">
-            <Info className="h-5 w-5 text-[#007185] shrink-0 mt-0.5" />
+            <Info className="h-5 w-5 text-[#6A35A8] shrink-0 mt-0.5" />
             <div>
               <h1 className="text-xl font-bold text-[#0F1111]">This order can no longer be cancelled</h1>
               <p className="mt-1 text-sm text-[#565959]">
@@ -354,7 +354,7 @@ export function OrderCancellationView({ orderId = '' }: OrderCancellationViewPro
                     <label
                       key={r.title}
                       className={`flex items-start gap-3 rounded-xl border p-3 cursor-pointer transition-colors ${
-                        checked ? 'border-[#007185] bg-[#EDF7F8]' : 'border-[#D5D9D9] bg-white hover:bg-[#F7F8F8]'
+                        checked ? 'border-[#6A35A8] bg-[#EDF7F8]' : 'border-[#D5D9D9] bg-white hover:bg-[#F7F8F8]'
                       }`}
                     >
                       <input
@@ -362,7 +362,7 @@ export function OrderCancellationView({ orderId = '' }: OrderCancellationViewPro
                         name="cancel_reason"
                         checked={checked}
                         onChange={() => setReason(r.title)}
-                        className="mt-0.5 accent-[#007185]"
+                        className="mt-0.5 accent-[#6A35A8]"
                       />
                       <span>
                         <span className="block text-sm font-semibold text-[#0F1111]">{r.title}</span>
@@ -382,7 +382,7 @@ export function OrderCancellationView({ orderId = '' }: OrderCancellationViewPro
               maxLength={250}
               value={remarks}
               onChange={(e) => setRemarks(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-[#D5D9D9] bg-white p-3 text-sm text-[#0F1111] focus:border-[#007185] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[#D5D9D9] bg-white p-3 text-sm text-[#0F1111] focus:border-[#6A35A8] focus:outline-none"
             />
           </Card>
         </div>
@@ -416,7 +416,7 @@ export function OrderCancellationView({ orderId = '' }: OrderCancellationViewPro
             >
               Cancel this order
             </button>
-            <Link href="/account?tab=orders" className="mt-2 block text-center text-sm text-[#007185] hover:underline">
+            <Link href="/account?tab=orders" className="mt-2 block text-center text-sm text-[#6A35A8] hover:underline">
               Keep my order
             </Link>
           </Card>
@@ -500,11 +500,11 @@ function Shell({ orderNumber, children }: { orderNumber: string; children: React
     <div className="w-full min-h-[70vh] bg-[#F7F8F8] py-6 sm:py-8 px-4 sm:px-6">
       <div className="max-w-5xl mx-auto">
         <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-1.5 text-xs text-[#565959]">
-          <Link href="/" className="inline-flex items-center gap-1 hover:text-[#007185]">
+          <Link href="/" className="inline-flex items-center gap-1 hover:text-[#6A35A8]">
             <Home className="h-3.5 w-3.5" /> Home
           </Link>
           <ChevronRight className="h-3 w-3" />
-          <Link href="/account?tab=orders" className="hover:text-[#007185]">
+          <Link href="/account?tab=orders" className="hover:text-[#6A35A8]">
             Your Orders
           </Link>
           <ChevronRight className="h-3 w-3" />
@@ -576,7 +576,7 @@ function RefundStatusBox({
       </p>
       <p className="mt-1 text-sm text-[#0F1111]">
         Our team is processing your refund to your original payment method. If you have questions,{' '}
-        <Link href="/support" className="font-semibold text-[#007185] hover:underline">
+        <Link href="/support" className="font-semibold text-[#6A35A8] hover:underline">
           contact Customer Service
         </Link>
         .

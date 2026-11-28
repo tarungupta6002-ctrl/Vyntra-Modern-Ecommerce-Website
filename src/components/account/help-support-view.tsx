@@ -365,7 +365,7 @@ export function HelpSupportView({ embeddedInAccount = false }: HelpSupportViewPr
         <button
           type="button"
           onClick={() => setTicketParam(null)}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#007185] hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#6A35A8] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" />
           All help topics and requests
@@ -373,7 +373,7 @@ export function HelpSupportView({ embeddedInAccount = false }: HelpSupportViewPr
 
         {signedIn === false ? (
           <div className="rounded-xl border border-[#D5D9D9] bg-white p-6 text-sm">
-            <Link href={loginHref} className="font-semibold text-[#007185] hover:underline">
+            <Link href={loginHref} className="font-semibold text-[#6A35A8] hover:underline">
               Sign in
             </Link>{' '}
             to see this request.
@@ -434,7 +434,7 @@ export function HelpSupportView({ embeddedInAccount = false }: HelpSupportViewPr
                 onChange={(e) => setReply(e.target.value)}
                 rows={4}
                 maxLength={4000}
-                className="mt-2 w-full rounded-lg border border-[#888C8C] bg-white px-3 py-2 text-sm focus:border-[#007185] focus:outline-none focus:ring-2 focus:ring-[#007185]/20"
+                className="mt-2 w-full rounded-lg border border-[#888C8C] bg-white px-3 py-2 text-sm focus:border-[#6A35A8] focus:outline-none focus:ring-2 focus:ring-[#6A35A8]/20"
               />
               {activeError && <p className="mt-2 text-sm text-[#B12704]">{activeError}</p>}
               <button
@@ -471,11 +471,11 @@ export function HelpSupportView({ embeddedInAccount = false }: HelpSupportViewPr
           <Link
             key={title}
             href={href}
-            className="group flex gap-3 rounded-xl border border-[#D5D9D9] bg-white p-4 transition-colors hover:border-[#007185] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#007185] lg:flex-col"
+            className="group flex gap-3 rounded-xl border border-[#D5D9D9] bg-white p-4 transition-colors hover:border-[#6A35A8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#6A35A8] lg:flex-col"
           >
-            <Icon className="h-6 w-6 shrink-0 text-[#007185]" />
+            <Icon className="h-6 w-6 shrink-0 text-[#6A35A8]" />
             <span>
-              <span className="block text-sm font-semibold text-[#0F1111] group-hover:text-[#007185]">{title}</span>
+              <span className="block text-sm font-semibold text-[#0F1111] group-hover:text-[#6A35A8]">{title}</span>
               <span className="mt-0.5 block text-xs leading-snug text-[#565959]">{body}</span>
             </span>
           </Link>
@@ -497,7 +497,7 @@ export function HelpSupportView({ embeddedInAccount = false }: HelpSupportViewPr
                 value={faqQuery}
                 onChange={(e) => setFaqQuery(e.target.value)}
                 placeholder="Search questions"
-                className="w-full rounded-lg border border-[#888C8C] bg-white py-2 pl-9 pr-3 text-sm focus:border-[#007185] focus:outline-none focus:ring-2 focus:ring-[#007185]/20"
+                className="w-full rounded-lg border border-[#888C8C] bg-white py-2 pl-9 pr-3 text-sm focus:border-[#6A35A8] focus:outline-none focus:ring-2 focus:ring-[#6A35A8]/20"
               />
             </label>
           </div>
@@ -521,7 +521,7 @@ export function HelpSupportView({ embeddedInAccount = false }: HelpSupportViewPr
                         type="button"
                         aria-expanded={open}
                         onClick={() => setOpenFaq(openFaq === key ? null : key)}
-                        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-semibold text-[#0F1111] hover:bg-[#F7F8F8] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#007185]"
+                        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-semibold text-[#0F1111] hover:bg-[#F7F8F8] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#6A35A8]"
                       >
                         {item.q}
                         <ChevronDown className={`h-4 w-4 shrink-0 text-[#565959] transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -548,7 +548,7 @@ export function HelpSupportView({ embeddedInAccount = false }: HelpSupportViewPr
               </div>
             ) : signedIn === false ? (
               <p className="px-4 py-4 text-sm text-[#565959]">
-                <Link href={loginHref} className="font-semibold text-[#007185] hover:underline">
+                <Link href={loginHref} className="font-semibold text-[#6A35A8] hover:underline">
                   Sign in
                 </Link>{' '}
                 to contact us and see your requests.
@@ -562,7 +562,7 @@ export function HelpSupportView({ embeddedInAccount = false }: HelpSupportViewPr
                     <button
                       type="button"
                       onClick={() => setTicketParam(t.ticketNumber)}
-                      className="w-full px-4 py-3 text-left hover:bg-[#F7F8F8] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#007185]"
+                      className="w-full px-4 py-3 text-left hover:bg-[#F7F8F8] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#6A35A8]"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <span className="line-clamp-1 text-sm font-semibold text-[#0F1111]">{t.subject}</span>
@@ -596,10 +596,10 @@ export function HelpSupportView({ embeddedInAccount = false }: HelpSupportViewPr
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-3 text-sm">
-                    <button type="button" onClick={() => setTicketParam(created.ticketNumber)} className="font-semibold text-[#007185] hover:underline">
+                    <button type="button" onClick={() => setTicketParam(created.ticketNumber)} className="font-semibold text-[#6A35A8] hover:underline">
                       View request
                     </button>
-                    <button type="button" onClick={() => setCreated(null)} className="font-semibold text-[#007185] hover:underline">
+                    <button type="button" onClick={() => setCreated(null)} className="font-semibold text-[#6A35A8] hover:underline">
                       Send another
                     </button>
                   </div>
@@ -614,7 +614,7 @@ export function HelpSupportView({ embeddedInAccount = false }: HelpSupportViewPr
                       id="support-topic"
                       value={topic}
                       onChange={(e) => setTopic(e.target.value as Topic)}
-                      className="mt-1 w-full rounded-lg border border-[#888C8C] bg-white px-3 py-2 text-sm focus:border-[#007185] focus:outline-none focus:ring-2 focus:ring-[#007185]/20"
+                      className="mt-1 w-full rounded-lg border border-[#888C8C] bg-white px-3 py-2 text-sm focus:border-[#6A35A8] focus:outline-none focus:ring-2 focus:ring-[#6A35A8]/20"
                     >
                       <option value="">Choose a topic</option>
                       {TOPICS.map((t) => (
@@ -633,7 +633,7 @@ export function HelpSupportView({ embeddedInAccount = false }: HelpSupportViewPr
                       id="support-order"
                       value={orderNumber}
                       onChange={(e) => setOrderNumber(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-[#888C8C] bg-white px-3 py-2 text-sm focus:border-[#007185] focus:outline-none focus:ring-2 focus:ring-[#007185]/20"
+                      className="mt-1 w-full rounded-lg border border-[#888C8C] bg-white px-3 py-2 text-sm focus:border-[#6A35A8] focus:outline-none focus:ring-2 focus:ring-[#6A35A8]/20"
                     >
                       <option value="">Not about a specific order</option>
                       {orderNumber && !orders.some((o) => o.orderNumber === orderNumber) && (
@@ -657,7 +657,7 @@ export function HelpSupportView({ embeddedInAccount = false }: HelpSupportViewPr
                       onChange={(e) => setSubject(e.target.value)}
                       maxLength={120}
                       placeholder="e.g. Package not delivered"
-                      className="mt-1 w-full rounded-lg border border-[#888C8C] bg-white px-3 py-2 text-sm focus:border-[#007185] focus:outline-none focus:ring-2 focus:ring-[#007185]/20"
+                      className="mt-1 w-full rounded-lg border border-[#888C8C] bg-white px-3 py-2 text-sm focus:border-[#6A35A8] focus:outline-none focus:ring-2 focus:ring-[#6A35A8]/20"
                     />
                   </div>
 
@@ -672,7 +672,7 @@ export function HelpSupportView({ embeddedInAccount = false }: HelpSupportViewPr
                       rows={5}
                       maxLength={4000}
                       placeholder="What happened, and what would you like us to do?"
-                      className="mt-1 w-full rounded-lg border border-[#888C8C] bg-white px-3 py-2 text-sm focus:border-[#007185] focus:outline-none focus:ring-2 focus:ring-[#007185]/20"
+                      className="mt-1 w-full rounded-lg border border-[#888C8C] bg-white px-3 py-2 text-sm focus:border-[#6A35A8] focus:outline-none focus:ring-2 focus:ring-[#6A35A8]/20"
                     />
                     <p className="mt-1 text-xs text-[#565959]">Don&apos;t include card numbers, OTPs or passwords. We will never ask for them.</p>
                   </div>
@@ -702,7 +702,7 @@ export function HelpSupportView({ embeddedInAccount = false }: HelpSupportViewPr
                 {contact.email && (
                   <li className="flex items-center gap-2">
                     <Mail className="h-4 w-4 text-[#565959]" />
-                    <a href={`mailto:${contact.email}`} className="break-all text-[#007185] hover:underline">
+                    <a href={`mailto:${contact.email}`} className="break-all text-[#6A35A8] hover:underline">
                       {contact.email}
                     </a>
                   </li>
@@ -710,7 +710,7 @@ export function HelpSupportView({ embeddedInAccount = false }: HelpSupportViewPr
                 {contact.phone && (
                   <li className="flex items-center gap-2">
                     <Phone className="h-4 w-4 text-[#565959]" />
-                    <a href={`tel:${contact.phone.replace(/\s+/g, '')}`} className="text-[#007185] hover:underline">
+                    <a href={`tel:${contact.phone.replace(/\s+/g, '')}`} className="text-[#6A35A8] hover:underline">
                       {contact.phone}
                     </a>
                   </li>
@@ -729,7 +729,7 @@ export function HelpSupportView({ embeddedInAccount = false }: HelpSupportViewPr
                     {contact.grievanceOfficer.designation ? `, ${contact.grievanceOfficer.designation}` : ''}
                   </p>
                   {contact.grievanceOfficer.email && (
-                    <a href={`mailto:${contact.grievanceOfficer.email}`} className="break-all text-[#007185] hover:underline">
+                    <a href={`mailto:${contact.grievanceOfficer.email}`} className="break-all text-[#6A35A8] hover:underline">
                       {contact.grievanceOfficer.email}
                     </a>
                   )}

@@ -46,7 +46,7 @@ const FormCtx = createContext<{ form: FormValues; errors: Errors }>({ form: {}, 
 
 const fieldClass = (hasError: boolean) =>
   `h-11 w-full rounded-xl bg-white px-3.5 text-sm text-[#0F1111] outline-none ring-1 placeholder:text-[#8A8F8F] focus:ring-2 ${
-    hasError ? 'ring-[#B12704] focus:ring-[#B12704]' : 'ring-[#D5D9D9] focus:ring-[#007185]'
+    hasError ? 'ring-[#B12704] focus:ring-[#B12704]' : 'ring-[#D5D9D9] focus:ring-[#6A35A8]'
   }`;
 
 /** A labelled text field of the application form; value and error come from the form context. */
@@ -252,7 +252,7 @@ export default function BecomeSellerPage() {
         </p>
         <p>
           To ask about it, write to us through{' '}
-          <Link href="/support" className="text-[#007185] underline">
+          <Link href="/support" className="text-[#6A35A8] underline">
             Help and support
           </Link>
           .
@@ -396,7 +396,7 @@ export default function BecomeSellerPage() {
                     value={form.storeDescription}
                     onChange={(e) => set('storeDescription')(e.target.value)}
                     placeholder="What you sell and what makes it yours"
-                    className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm outline-none ring-1 ring-[#D5D9D9] placeholder:text-[#8A8F8F] focus:ring-2 focus:ring-[#007185]"
+                    className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm outline-none ring-1 ring-[#D5D9D9] placeholder:text-[#8A8F8F] focus:ring-2 focus:ring-[#6A35A8]"
                   />
                 </div>
               </Card>
@@ -485,11 +485,11 @@ export default function BecomeSellerPage() {
                     type="checkbox"
                     checked={agreed}
                     onChange={(e) => setAgreed(e.target.checked)}
-                    className="mt-0.5 h-5 w-5 shrink-0 accent-[#007185]"
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-[#6A35A8]"
                   />
                   <span>
                     The PAN, GSTIN and bank details above belong to my business and are correct. I agree to the seller terms in Vyntra’s{' '}
-                    <Link href="/terms" target="_blank" className="text-[#007185] underline">
+                    <Link href="/terms" target="_blank" className="text-[#6A35A8] underline">
                       Terms of Use
                     </Link>
                     .
@@ -531,7 +531,7 @@ export default function BecomeSellerPage() {
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               Questions before you apply? Ask us through{' '}
-              <Link href="/support" className="text-[#007185] underline">
+              <Link href="/support" className="text-[#6A35A8] underline">
                 Help and support
               </Link>
               .

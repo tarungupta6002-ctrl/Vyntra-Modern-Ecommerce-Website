@@ -221,7 +221,7 @@ export function CartDrawer() {
                       type="button"
                       disabled={t.applying}
                       onClick={() => t.applyCode(FIRST_ORDER_COUPON.code)}
-                      className="shrink-0 text-sm font-semibold text-[#007185] hover:underline"
+                      className="shrink-0 text-sm font-semibold text-[#6A35A8] hover:underline"
                     >
                       Apply
                     </button>
@@ -267,7 +267,7 @@ export function CartDrawer() {
               >
                 Check out · {formatINR(t.total)}
               </button>
-              <button type="button" onClick={() => go('/cart')} className="w-full text-center text-sm font-medium text-[#007185] hover:underline">
+              <button type="button" onClick={() => go('/cart')} className="w-full text-center text-sm font-medium text-[#6A35A8] hover:underline">
                 View full cart
               </button>
             </footer>

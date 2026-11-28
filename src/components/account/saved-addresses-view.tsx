@@ -297,7 +297,7 @@ export function SavedAddressesView({ embeddedInAccount = false }: SavedAddresses
 
   const input = (err?: string) =>
     `w-full rounded-lg border bg-white px-3 py-2 text-sm text-[#0F1111] focus:outline-none focus:ring-1 ${
-      err ? 'border-rose-500 focus:ring-rose-500' : 'border-[#D5D9D9] focus:border-[#007185] focus:ring-[#007185]'
+      err ? 'border-rose-500 focus:ring-rose-500' : 'border-[#D5D9D9] focus:border-[#6A35A8] focus:ring-[#6A35A8]'
     }`;
   const fieldError = (key: string) =>
     formErrors[key] ? (
@@ -334,7 +334,7 @@ export function SavedAddressesView({ embeddedInAccount = false }: SavedAddresses
           {addresses.map((addr) => (
             <li
               key={addr.id}
-              className={`flex flex-col justify-between rounded-xl border bg-white p-5 ${addr.isDefault ? 'border-[#007185] ring-1 ring-[#007185]' : 'border-[#D5D9D9]'}`}
+              className={`flex flex-col justify-between rounded-xl border bg-white p-5 ${addr.isDefault ? 'border-[#6A35A8] ring-1 ring-[#6A35A8]' : 'border-[#D5D9D9]'}`}
             >
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
@@ -342,7 +342,7 @@ export function SavedAddressesView({ embeddedInAccount = false }: SavedAddresses
                     {addr.type === 'Home' ? <Home className="h-3.5 w-3.5" aria-hidden="true" /> : addr.type === 'Work' ? <Briefcase className="h-3.5 w-3.5" aria-hidden="true" /> : <MapPin className="h-3.5 w-3.5" aria-hidden="true" />}
                     {addr.type}
                   </span>
-                  {addr.isDefault && <span className="rounded-full bg-[#007185]/10 px-2.5 py-0.5 text-xs font-semibold text-[#005B6B]">Default</span>}
+                  {addr.isDefault && <span className="rounded-full bg-[#6A35A8]/10 px-2.5 py-0.5 text-xs font-semibold text-[#4F2585]">Default</span>}
                 </div>
                 <p className="font-semibold">{addr.name}</p>
                 <p className="text-sm leading-relaxed text-[#565959]">
@@ -364,7 +364,7 @@ export function SavedAddressesView({ embeddedInAccount = false }: SavedAddresses
                 </p>
               </div>
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#EAEDED] pt-3 text-sm">
-                <button type="button" onClick={() => handleOpenEdit(addr)} className="font-medium text-[#007185] hover:underline">
+                <button type="button" onClick={() => handleOpenEdit(addr)} className="font-medium text-[#6A35A8] hover:underline">
                   Edit
                 </button>
                 <button
@@ -372,12 +372,12 @@ export function SavedAddressesView({ embeddedInAccount = false }: SavedAddresses
                   onClick={() => setAddressToDelete(addr)}
                   disabled={addr.isDefault && addresses.length > 1}
                   title={addr.isDefault && addresses.length > 1 ? 'Make another address the default first' : undefined}
-                  className="font-medium text-[#007185] hover:underline disabled:cursor-not-allowed disabled:text-[#8A8F8F] disabled:no-underline"
+                  className="font-medium text-[#6A35A8] hover:underline disabled:cursor-not-allowed disabled:text-[#8A8F8F] disabled:no-underline"
                 >
                   Remove
                 </button>
                 {!addr.isDefault && (
-                  <button type="button" onClick={() => handleSetDefault(addr.id, addr.name)} className="font-medium text-[#007185] hover:underline">
+                  <button type="button" onClick={() => handleSetDefault(addr.id, addr.name)} className="font-medium text-[#6A35A8] hover:underline">
                     Make default
                   </button>
                 )}
@@ -495,7 +495,7 @@ export function SavedAddressesView({ embeddedInAccount = false }: SavedAddresses
                     <label
                       key={type}
                       className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm ${
-                        addressType === type ? 'border-[#007185] bg-[#007185]/5 font-semibold' : 'border-[#D5D9D9] hover:bg-[#F7F8F8]'
+                        addressType === type ? 'border-[#6A35A8] bg-[#6A35A8]/5 font-semibold' : 'border-[#D5D9D9] hover:bg-[#F7F8F8]'
                       }`}
                     >
                       <input type="radio" name="addr-type" checked={addressType === type} onChange={() => setAddressType(type)} className="sr-only" />
@@ -505,7 +505,7 @@ export function SavedAddressesView({ embeddedInAccount = false }: SavedAddresses
                 </div>
               </fieldset>
               <label className="flex cursor-pointer items-center gap-2 text-sm">
-                <input type="checkbox" checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)} className="h-4 w-4 accent-[#007185]" />
+                <input type="checkbox" checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)} className="h-4 w-4 accent-[#6A35A8]" />
                 Make this my default address
               </label>
 

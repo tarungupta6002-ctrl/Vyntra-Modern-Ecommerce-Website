@@ -319,13 +319,13 @@ function AccountDashboardContent() {
     <div className="min-h-screen w-full bg-[#F6F3F9] py-6 text-[#0F1111] sm:py-8">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <nav className="mb-5 flex items-center gap-1.5 text-sm text-[#565959]" aria-label="Breadcrumb">
-          <Link href="/" className="hover:text-[#007185] hover:underline">Home</Link>
+          <Link href="/" className="hover:text-[#6A35A8] hover:underline">Home</Link>
           <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
           {activeTab === 'overview' ? (
             <span className="text-[#0F1111]">Your account</span>
           ) : (
             <>
-              <button type="button" onClick={() => handleTabChange('overview')} className="hover:text-[#007185] hover:underline">
+              <button type="button" onClick={() => handleTabChange('overview')} className="hover:text-[#6A35A8] hover:underline">
                 Your account
               </button>
               <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -357,7 +357,7 @@ function AccountDashboardContent() {
                         onClick={() => handleTabChange(tab)}
                         aria-current={activeTab === tab ? 'page' : undefined}
                         className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm ${
-                          activeTab === tab ? 'bg-[#007185]/10 font-semibold text-[#005B6B]' : 'text-[#0F1111] hover:bg-[#F7F8F8]'
+                          activeTab === tab ? 'bg-[#6A35A8]/10 font-semibold text-[#4F2585]' : 'text-[#0F1111] hover:bg-[#F7F8F8]'
                         }`}
                       >
                         <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -416,9 +416,9 @@ function AccountDashboardContent() {
                       key={label}
                       type="button"
                       onClick={() => handleTabChange(tab)}
-                      className="flex items-start gap-3 rounded-xl border border-[#D5D9D9] bg-white p-4 text-left hover:border-[#007185]"
+                      className="flex items-start gap-3 rounded-xl border border-[#D5D9D9] bg-white p-4 text-left hover:border-[#6A35A8]"
                     >
-                      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-[#007185]" aria-hidden="true" />
+                      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-[#6A35A8]" aria-hidden="true" />
                       <span className="min-w-0">
                         <span className="block text-sm text-[#565959]">{label}</span>
                         <span suppressHydrationWarning className="block text-2xl font-semibold tabular-nums">{value}</span>
@@ -507,9 +507,9 @@ function AccountDashboardContent() {
                         key={title}
                         type="button"
                         onClick={() => handleTabChange(tab)}
-                        className="flex items-center gap-3 rounded-xl border border-[#D5D9D9] bg-white p-4 text-left hover:border-[#007185]"
+                        className="flex items-center gap-3 rounded-xl border border-[#D5D9D9] bg-white p-4 text-left hover:border-[#6A35A8]"
                       >
-                        <Icon className="h-5 w-5 shrink-0 text-[#007185]" aria-hidden="true" />
+                        <Icon className="h-5 w-5 shrink-0 text-[#6A35A8]" aria-hidden="true" />
                         <span className="min-w-0">
                           <span className="block truncate text-sm font-semibold">{title}</span>
                           <span className="block truncate text-xs text-[#565959]">{hint}</span>

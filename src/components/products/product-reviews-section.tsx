@@ -100,7 +100,7 @@ export function ProductReviewsSection({ product, isFashion }: ProductReviewsSect
               <span>
                 Showing {starFilter}-star reviews ({shown.length})
               </span>
-              <button type="button" onClick={() => setStarFilter(null)} className="font-semibold text-[#007185] hover:underline">
+              <button type="button" onClick={() => setStarFilter(null)} className="font-semibold text-[#6A35A8] hover:underline">
                 Show all
               </button>
             </div>
@@ -111,7 +111,7 @@ export function ProductReviewsSection({ product, isFashion }: ProductReviewsSect
               {shown.map((rev) => (
                 <li key={rev.id} className="space-y-2 py-5 first:pt-0">
                   <div className="flex items-center gap-3">
-                    <span className="grid h-9 w-9 place-items-center rounded-full bg-[#007185]/10 text-xs font-semibold text-[#007185]" aria-hidden="true">
+                    <span className="grid h-9 w-9 place-items-center rounded-full bg-[#6A35A8]/10 text-xs font-semibold text-[#6A35A8]" aria-hidden="true">
                       {rev.initials || rev.author.slice(0, 1).toUpperCase()}
                     </span>
                     <div className="min-w-0">
