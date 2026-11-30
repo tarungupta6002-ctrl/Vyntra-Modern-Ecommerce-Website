@@ -57,6 +57,9 @@ interface VendorSummary {
   vendorStatus: string;
   contactEmail: string;
   contactName: string;
+  bankName?: string | null;
+  bankAccountLast4?: string | null;
+  ifscCode?: string | null;
   eligibleItemCount: number;
   pendingGross: number;
   pendingCommission: number;
@@ -211,8 +214,10 @@ export default function AdminPayoutsPage() {
 
     try {
       const cleanRef = payoutReference.trim();
-      if (cleanRef.length < 4) {
-        throw new Error('Please enter a valid bank settlement UTR / Reference (at least 4 characters).');
+      const netToPay = settlementVendor.projectedNetPayout ?? settlementVendor.pendingNetPayout;
+      // Same rule as the server: a real bank transfer needs its UTR; an internal offset has none.
+      if (netToPay > 0 && (cleanRef.length < 6 || cleanRef.length > 60)) {
+        throw new Error('Enter the bank UTR or reference of the transfer (6 to 60 characters).');
       }
 
       const res = await fetch('/api/admin/payouts/process', {
@@ -614,6 +619,17 @@ export default function AdminPayoutsPage() {
                 <div className="flex justify-between items-center">
                   <span className="text-[#565959]">Vendor Store:</span>
                   <span className="font-bold text-[#0F1111]">{settlementVendor.storeName}</span>
+                </div>
+                <div className="flex justify-between items-center gap-3">
+                  <span className="text-[#565959]">Pay to:</span>
+                  {settlementVendor.bankAccountLast4 ? (
+                    <span className="text-right font-bold text-[#0F1111]">
+                      {settlementVendor.bankName || 'Bank account'} •••• {settlementVendor.bankAccountLast4}
+                      {settlementVendor.ifscCode ? <span className="ml-1 font-normal text-[#565959]">IFSC {settlementVendor.ifscCode}</span> : null}
+                    </span>
+                  ) : (
+                    <span className="text-right font-bold text-rose-600">No bank account on file</span>
+                  )}
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-[#565959]">Eligible Delivered Items:</span>

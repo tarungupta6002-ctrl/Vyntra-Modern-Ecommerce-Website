@@ -20,6 +20,7 @@ import { VendorPageHeader, VendorStats, vendorButton } from '@/components/vendor
 import { CometSpinner } from '@/components/ui/loading-spinner';
 interface VendorPayoutsData {
   storeName: string;
+  payoutAccount?: { bankName: string | null; last4: string; ifsc: string | null } | null;
   platformCommissionRate: number;
   taxPolicy: {
     status: string;
@@ -167,6 +168,22 @@ export default function VendorPayoutsPage() {
             { label: 'Total earned', value: rupees(data.metrics.totalLifetimeNetEarnings), hint: 'After commission, all time' },
           ]}
         />
+      )}
+
+      {data && (
+        <p className="text-sm text-[#565959]">
+          {data.payoutAccount ? (
+            <>
+              Payouts go to{' '}
+              <span className="font-semibold text-[#0F1111]">
+                {data.payoutAccount.bankName || 'your bank account'} ending {data.payoutAccount.last4}
+              </span>
+              {data.payoutAccount.ifsc ? ` (IFSC ${data.payoutAccount.ifsc})` : ''}. Each payout shows the bank UTR so you can match it in your statement.
+            </>
+          ) : (
+            <span className="font-semibold text-rose-600">No bank account on file for payouts. Contact Vyntra support to add one.</span>
+          )}
+        </p>
       )}
 
       {/* Tabs */}

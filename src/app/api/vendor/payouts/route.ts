@@ -10,6 +10,10 @@ export async function GET() {
   try {
     const auth = await requireVendor();
     const vendorId = auth.vendorProfileId;
+    const payoutBank = await prisma.vendorProfile.findUnique({
+      where: { id: vendorId },
+      select: { bankName: true, bankAccountLast4: true, ifscCode: true },
+    });
 
     // 1. Fetch active global commission setting for context
     const commissionSetting = await prisma.platformSetting.findUnique({
@@ -213,6 +217,9 @@ export async function GET() {
 
     return apiSuccess({
       storeName: auth.dbUser.vendorProfile?.storeName || 'My Store',
+      payoutAccount: payoutBank?.bankAccountLast4
+        ? { bankName: payoutBank.bankName || null, last4: payoutBank.bankAccountLast4, ifsc: payoutBank.ifscCode || null }
+        : null,
       platformCommissionRate,
       taxPolicy: {
         status: 'PENDING_CONFIRMATION',

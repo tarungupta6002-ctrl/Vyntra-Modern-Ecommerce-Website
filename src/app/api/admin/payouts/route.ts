@@ -30,6 +30,9 @@ export async function GET(request: Request) {
         status: true,
         isVerified: true,
         commissionRate: true,
+        bankName: true,
+        bankAccountLast4: true,
+        ifscCode: true,
         user: {
           select: {
             id: true,
@@ -220,6 +223,9 @@ export async function GET(request: Request) {
           vendorStatus: v.status,
           contactEmail: v.user?.email || 'N/A',
           contactName: v.user?.name || 'Seller',
+          bankName: v.bankName || null,
+          bankAccountLast4: v.bankAccountLast4 || null,
+          ifscCode: v.ifscCode || null,
           eligibleItemCount: eligibleItems.length,
           pendingGross: Number(pendingGross.toFixed(2)),
           pendingCommission: Number(pendingCommission.toFixed(2)),
