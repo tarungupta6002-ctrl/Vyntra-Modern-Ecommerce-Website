@@ -154,11 +154,12 @@ export function CategoryProductCard({
 
         {/* Price Section */}
         <div className="flex items-baseline gap-1.5 mb-1.5 flex-wrap">
+          {product.priceFrom && <span className="text-[12px] text-[#565959]">From</span>}
           <span className="text-[12px] text-[#0F1111] font-semibold">&#8377;</span>
           <span className="text-[21px] sm:text-[23px] font-bold text-[#0F1111] leading-none">
             {formattedPrice}
           </span>
-          {product.originalPrice && product.originalPrice > product.price && (
+          {!product.priceFrom && product.originalPrice && product.originalPrice > product.price && (
             <>
               <span className="text-[11px] sm:text-[12px] text-[#565959] ml-1">
                 M.R.P:{' '}

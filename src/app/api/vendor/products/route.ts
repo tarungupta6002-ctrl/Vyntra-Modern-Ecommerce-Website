@@ -7,6 +7,7 @@ import { apiSuccess, apiError, handleApiError } from '@/lib/api-response';
 import { invalidateProduct } from '@/lib/cache-invalidation';
 import { Prisma } from '@prisma/client';
 import { sellerPublishChange, sellerPublishMessage } from '@/lib/catalog/product-review';
+import { optionMrp } from '@/lib/catalog/option-price';
 import { checkListingCategory, validateListingAttributes } from '@/lib/catalog/category-path';
 import { sanitizeSizeChart, sizeChartKindFor } from '@/lib/catalog/size-chart';
 
@@ -400,7 +401,7 @@ export async function POST(request: Request) {
               size: v.size?.trim() || null,
               color: v.color?.trim() || null,
               price: vPrice,
-              originalPrice: originalPrice > vPrice ? originalPrice : null,
+              originalPrice: optionMrp(v, originalPrice) > vPrice ? optionMrp(v, originalPrice) : null,
               imageUrl: v.imageUrl || rawImages[0],
               attributes:
                 Object.keys(attributeCheck.variantAttributes[i] || {}).length > 0

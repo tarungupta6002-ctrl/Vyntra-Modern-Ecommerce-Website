@@ -7,6 +7,7 @@ import { apiSuccess, apiError, handleApiError } from '@/lib/api-response';
 import { invalidateProduct } from '@/lib/cache-invalidation';
 import { Prisma } from '@prisma/client';
 import { sellerPublishChange, sellerPublishMessage } from '@/lib/catalog/product-review';
+import { optionMrp } from '@/lib/catalog/option-price';
 import { checkListingCategory, getCategoryPathSlugs, validateListingAttributes } from '@/lib/catalog/category-path';
 import { sanitizeSizeChart, sizeChartKindFor, type SizeChart } from '@/lib/catalog/size-chart';
 import { readStoredAttributes, type ProductAttributes } from '@/lib/catalog/attributes';
@@ -368,7 +369,7 @@ export async function PUT(request: Request, context: RouteContext) {
                 size: v.size?.trim() || null,
                 color: v.color?.trim() || null,
                 price: vPrice,
-                originalPrice: originalPrice > vPrice ? originalPrice : null,
+                originalPrice: optionMrp(v, originalPrice) > vPrice ? optionMrp(v, originalPrice) : null,
                 imageUrl: v.imageUrl || rawImages[0] || null,
                 ...variantAttrData(i),
               },
@@ -381,7 +382,7 @@ export async function PUT(request: Request, context: RouteContext) {
                 size: v.size?.trim() || null,
                 color: v.color?.trim() || null,
                 price: vPrice,
-                originalPrice: originalPrice > vPrice ? originalPrice : null,
+                originalPrice: optionMrp(v, originalPrice) > vPrice ? optionMrp(v, originalPrice) : null,
                 imageUrl: v.imageUrl || rawImages[0] || null,
                 ...variantAttrData(i),
               },

@@ -13,6 +13,8 @@ export interface CategoryProductItem {
   price: number;
   originalPrice: number;
   discount: string;
+  /** Options cost different amounts; price is the lowest. */
+  priceFrom?: boolean;
   rating: number;
   reviews: number;
   isBestSeller?: boolean;
@@ -77,12 +79,15 @@ const CATEGORY_ALIASES: Record<string, string[]> = {
   'tablets-ipads': ['tablet', 'ipad', 'tab', 'galaxy tab'],
   'gaming-accessories': ['gaming', 'console', 'playstation', 'xbox', 'keyboard', 'mouse', 'controller', 'headset'],
   'cameras-photography': ['camera', 'dslr', 'mirrorless', 'lens', 'gopro', 'action camera'],
-  'appliances': ['appliance', 'refrigerator', 'fridge', 'washing machine', 'air conditioner', 'ac', 'microwave', 'chimney', 'dishwasher', 'water purifier', 'geyser', 'vacuum cleaner', 'oven'],
+  'appliances': ['appliance', 'tv', 'television', 'fan', 'inverter', 'stabilizer', 'heater', 'kettle', 'refrigerator', 'fridge', 'washing machine', 'air conditioner', 'ac', 'microwave', 'chimney', 'dishwasher', 'water purifier', 'geyser', 'vacuum cleaner', 'oven'],
+  'televisions': ['tv', 'television', 'smart tv', 'led tv', '4k tv', 'qled', 'oled', 'google tv', 'android tv'],
   'refrigerators': ['refrigerator', 'fridge', 'double door', 'side by side', 'single door', 'frost free'],
   'washing-machines': ['washing machine', 'front load', 'top load', 'washer', 'dryer', 'inverter motor'],
   'air-conditioners': ['air conditioner', 'ac', 'split ac', 'inverter ac', 'window ac', '1.5 ton', '1 ton', '2 ton'],
-  'kitchen-appliances': ['microwave', 'oven', 'chimney', 'air fryer', 'induction', 'cooktop', 'mixer grinder', 'dishwasher'],
-  'home-appliances': ['water purifier', 'geyser', 'vacuum cleaner', 'iron', 'air purifier'],
+  'kitchen-appliances': ['microwave', 'oven', 'chimney', 'air fryer', 'induction', 'cooktop', 'mixer grinder', 'dishwasher', 'kettle', 'toaster', 'sandwich maker', 'juicer', 'hand blender', 'rice cooker', 'coffee maker', 'wet grinder'],
+  'home-appliances': ['water purifier', 'geyser', 'vacuum cleaner', 'iron', 'air purifier', 'room heater', 'heater'],
+  'fans': ['fan', 'ceiling fan', 'table fan', 'pedestal fan', 'tower fan', 'exhaust fan', 'bldc fan'],
+  'power-backup': ['inverter', 'inverter battery', 'battery', 'ups', 'stabilizer', 'stabiliser', 'power backup'],
   'books': ['book', 'novel', 'paperback', 'hardcover', 'author', 'reading', 'isbn', 'biography', 'fiction', 'self-help', 'manga'],
   'self-help-books': ['self-help', 'habits', 'psychology', 'mindset', 'atomic habits', 'ikigai', 'motivation'],
   'business-finance-books': ['business', 'finance', 'investing', 'money', 'rich dad', 'stock market', 'wealth'],
@@ -268,6 +273,7 @@ export function useCategoryProducts(options: UseCategoryProductsOptions) {
                 subCategory: p.subCategory || '',
                 price: Number(p.price || 0),
                 originalPrice: Number(p.originalPrice || p.price || 0),
+                priceFrom: Boolean(p.priceFrom),
                 discount: p.discount || '',
                 rating: Number(p.rating) || 0,
                 reviews: Number(p.reviewCount) || 0,

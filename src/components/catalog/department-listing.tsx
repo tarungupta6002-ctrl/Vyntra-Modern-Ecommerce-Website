@@ -1127,7 +1127,7 @@ function HeroMosaic({ items }: { items: CategoryProductItem[] }) {
                   <span className="sr-only">{big ? '' : `${p.brand}: `}{p.title}</span>
                 </div>
                 <span className={`shrink-0 rounded-full bg-white font-semibold tabular-nums text-[#0F1111] shadow-sm ${big ? 'px-3 py-1 text-sm' : 'px-2 py-0.5 text-[11px]'}`}>
-                  {formatINR(p.price)}
+                  {p.priceFrom ? `From ${formatINR(p.price)}` : formatINR(p.price)}
                 </span>
               </div>
             </Link>

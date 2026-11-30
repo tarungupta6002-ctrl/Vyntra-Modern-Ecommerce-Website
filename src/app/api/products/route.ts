@@ -4,10 +4,13 @@ import { apiSuccess, apiError } from '@/lib/api-response';
 import { Prisma } from '@prisma/client';
 import { buildProductSearchWhere } from '@/lib/search';
 import { readStoredAttributes } from '@/lib/catalog/attributes';
+import { priceRange } from '@/lib/catalog/option-price';
 
 export const dynamic = 'force-dynamic';
 
 interface FormattedProductItem {
+  /** Options cost different amounts: price is the lowest, shown as "From". */
+  priceFrom?: boolean;
   id: string;
   slug: string;
   title: string;
@@ -59,6 +62,14 @@ function formatProduct(product: any): FormattedProductItem {
   if (p2 !== null && p2 > 0) {
     sellingPrice = Math.min(p1, p2);
     originalPrice = Math.max(p1, p2);
+  }
+
+  // Options at different prices (e.g. 128 GB and 256 GB): the card shows "From" the lowest one.
+  const range = priceRange((product.variants || []).map((v: any) => v.price));
+  const priceFrom = Boolean(range && range.min < range.max);
+  if (priceFrom && range) {
+    sellingPrice = range.min;
+    originalPrice = range.min;
   }
 
   const discountStr =
@@ -119,6 +130,7 @@ function formatProduct(product: any): FormattedProductItem {
     price: sellingPrice,
     originalPrice: originalPrice,
     discount: discountStr,
+    priceFrom,
     rating: product.rating,
     reviewCount: product.reviewCount,
     badge: computedBadge,

@@ -72,6 +72,8 @@ export interface ProductVariantItem {
   color: string;
   sku: string;
   price: string;
+  /** This option's MRP; blank uses the listing MRP. */
+  mrp?: string;
   stock: string;
   imageUrl?: string;
   /** Structured values of this variant (e.g. capacity, energy rating) for categories with templates. */
@@ -191,6 +193,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
           color: v.color || 'Classic',
           sku: v.sku || '',
           price: v.price ? String(v.price) : '',
+          mrp: v.originalPrice ? String(v.originalPrice) : '',
           stock: v.stock !== undefined ? String(v.stock) : '',
           imageUrl: v.imageUrl || '',
           attributes: v.attributes && Object.keys(v.attributes).length > 0 ? v.attributes : undefined,
@@ -605,6 +608,14 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
 
   // Attributes that can differ per variant (e.g. AC capacity, energy rating) and those every variant sets.
   const variantDefs = React.useMemo(() => getVariantDefs(attributeTemplate), [attributeTemplate]);
+  // Options that differ in something that usually changes the price (storage, ton, litres...) but all cost the same.
+  const samePriceWarning = React.useMemo(() => {
+    if (variantDefs.length === 0 || variants.length < 2) return false;
+    const keyOf = (v: ProductVariantItem) => JSON.stringify(variantDefs.map((d) => v.attributes?.[d.key] ?? ''));
+    if (new Set(variants.map(keyOf)).size < 2) return false;
+    const prices = new Set(variants.map((v) => (v.price || price || '').toString().trim()));
+    return prices.size === 1;
+  }, [variantDefs, variants, price]);
   const keysFromVariants = React.useMemo(
     () => (hasVariants ? keysProvidedByAllVariants(attributeTemplate, variants.map((v) => v.attributes || {})) : []),
     [hasVariants, attributeTemplate, variants]
@@ -1803,6 +1814,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
               color: v.color.trim(),
               sku: (v.sku.trim() || `${skuPrefix}-V${i + 1}`).toUpperCase(),
               price: v.price ? parseFloat(v.price) : numericPrice,
+              originalPrice: v.mrp ? parseFloat(v.mrp) : undefined,
               stock: (v.stock || '').trim() === '' ? null : Math.max(0, parseInt(v.stock, 10) || 0),
               imageUrl: v.imageUrl || images[0]?.url,
               attributes: v.attributes || {},
@@ -3005,6 +3017,11 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
               </div>
             ) : (
               <div className="space-y-4">
+                {samePriceWarning && (
+                  <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" role="status">
+                    All options have the same price. If a bigger option (for example more storage, a larger size or a higher capacity) costs more, set its own price and MRP below.
+                  </p>
+                )}
                 <div className="overflow-x-auto border border-[#E3DDEA] rounded-xl">
                   <table className="w-full text-left text-xs">
                     <thead className="bg-[#F8F6FB] border-b border-[#E3DDEA] text-[#565959] text-xs">
@@ -3031,7 +3048,8 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                         <th className="py-2.5 px-3 font-bold">Color Name</th>
                         <th className="py-2.5 px-3 font-bold">Photo</th>
                         <th className="py-2.5 px-3 font-bold">Variant SKU</th>
-                        <th className="py-2.5 px-3 font-bold">Price Override (₹)</th>
+                        <th className="py-2.5 px-3 font-bold">Price (₹)</th>
+                        <th className="py-2.5 px-3 font-bold">MRP (₹)</th>
                         <th className="py-2.5 px-3 font-bold">Stock</th>
                         <th className="py-2.5 px-3 font-bold text-right">Action</th>
                       </tr>
@@ -3178,6 +3196,20 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                           value={v.price}
                           placeholder={price || 'Default'}
                           onChange={(e) => handleUpdateVariant(idx, 'price', e.target.value)}
+                          aria-label={`Price for option ${idx + 1}`}
+                          className="w-24 px-2 py-1.5 text-xs border border-[#E3DDEA] rounded focus:outline-none focus:border-[#6A35A8] bg-white tabular-nums"
+                        />
+                      </td>
+
+                      {/* MRP */}
+                      <td className="py-2 px-3 align-top">
+                        <input
+                          type="number"
+                          min="0"
+                          value={v.mrp || ''}
+                          placeholder={originalPrice || 'Same as listing'}
+                          onChange={(e) => handleUpdateVariant(idx, 'mrp', e.target.value)}
+                          aria-label={`MRP for option ${idx + 1}`}
                           className="w-24 px-2 py-1.5 text-xs border border-[#E3DDEA] rounded focus:outline-none focus:border-[#6A35A8] bg-white tabular-nums"
                         />
                       </td>

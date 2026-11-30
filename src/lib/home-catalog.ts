@@ -32,6 +32,7 @@ const DEPARTMENTS: { key: string; name: string; href: string; match: (path: stri
   { key: 'mobiles', name: 'Mobiles', href: '/mobiles', match: (p) => p.includes('mobiles') },
   { key: 'laptops', name: 'Laptops', href: '/electronics', match: (p) => p.includes('laptops') },
   { key: 'electronics', name: 'Electronics', href: '/electronics', match: (p) => p[0] === 'electronics' },
+  { key: 'tvs', name: 'TVs', href: '/appliances?subcategory=televisions', match: (p) => p.includes('televisions') },
   { key: 'appliances', name: 'Home appliances', href: '/appliances', match: (p) => p[0] === 'appliances' },
   { key: 'sarees', name: 'Sarees and ethnic wear', href: '/category/womens-ethnic-wear', match: (p) => p.some((s) => s.includes('ethnic') || s.includes('saree')) },
   { key: 'women', name: "Women's clothing", href: '/category/western-wear', match: (p) => p.includes('womens-clothing') },

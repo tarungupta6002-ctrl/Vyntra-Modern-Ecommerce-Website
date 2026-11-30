@@ -65,6 +65,12 @@ async function main() {
         { name: 'Digital Air Fryers', slug: 'air-fryers' },
         { name: 'Dishwashers', slug: 'dishwashers' },
         { name: 'Mixer Grinders & Blenders', slug: 'mixer-grinders' },
+        { name: 'Electric Kettles', slug: 'electric-kettles' },
+        { name: 'Toasters & Sandwich Makers', slug: 'toasters-sandwich-makers' },
+        { name: 'Juicers & Hand Blenders', slug: 'juicers-hand-blenders' },
+        { name: 'Rice Cookers', slug: 'rice-cookers' },
+        { name: 'Coffee Makers', slug: 'coffee-makers' },
+        { name: 'Wet Grinders', slug: 'wet-grinders' },
       ],
     },
     {
@@ -77,6 +83,38 @@ async function main() {
         { name: 'Storage & Instant Water Geysers', slug: 'water-geysers' },
         { name: 'Garment Steamers & Irons', slug: 'steamers-irons' },
         { name: 'Air Purifiers', slug: 'air-purifiers' },
+        { name: 'Room Heaters', slug: 'room-heaters' },
+      ],
+    },
+    {
+      name: 'Fans',
+      slug: 'fans',
+      description: 'Ceiling, table, pedestal, wall, tower and exhaust fans, including BLDC models',
+      subCategories: [
+        { name: 'Ceiling Fans', slug: 'ceiling-fans' },
+        { name: 'Table & Pedestal Fans', slug: 'table-pedestal-fans' },
+        { name: 'Wall & Exhaust Fans', slug: 'wall-exhaust-fans' },
+        { name: 'Tower Fans', slug: 'tower-fans' },
+      ],
+    },
+    {
+      name: 'Inverters & Power Backup',
+      slug: 'power-backup',
+      description: 'Home inverters, inverter batteries and voltage stabilizers',
+      subCategories: [
+        { name: 'Home Inverters & UPS', slug: 'home-inverters' },
+        { name: 'Inverter Batteries', slug: 'inverter-batteries' },
+        { name: 'Voltage Stabilizers', slug: 'voltage-stabilizers' },
+      ],
+    },
+    {
+      name: 'Televisions',
+      slug: 'televisions',
+      description: 'Smart LED, 4K Ultra HD, QLED and OLED TVs',
+      subCategories: [
+        { name: 'Smart LED TVs', slug: 'smart-led-tvs' },
+        { name: '4K Ultra HD TVs', slug: '4k-ultra-hd-tvs' },
+        { name: 'QLED & OLED TVs', slug: 'qled-oled-tvs' },
       ],
     },
   ];

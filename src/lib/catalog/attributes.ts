@@ -481,6 +481,285 @@ export const ATTRIBUTE_TEMPLATES: AttributeTemplate[] = [
     ],
   },
 
+  /* ------------------------------- Fans -------------------------------- */
+  {
+    id: 'fan',
+    // One model usually comes in more than one sweep, and as a BLDC (power-saving) version.
+    variantKeys: ['sweep_mm', 'motor'],
+    name: 'Fan',
+    categorySlugs: ['fans'],
+    attributes: [
+      {
+        key: 'fan_type',
+        label: 'Type',
+        type: 'enum',
+        options: ['Ceiling', 'Table', 'Pedestal', 'Wall', 'Tower', 'Exhaust'],
+        required: true,
+      },
+      {
+        key: 'sweep_mm',
+        label: 'Sweep / blade size',
+        type: 'number',
+        unit: 'mm',
+        min: 100,
+        max: 1800,
+        step: 1,
+        required: true,
+        buckets: [
+          { label: 'Up to 400 mm', min: 0, max: 400.01 },
+          { label: '401 – 1050 mm', min: 400.01, max: 1050.01 },
+          { label: '1200 mm', min: 1050.01, max: 1200.01 },
+          { label: 'Above 1200 mm', min: 1200.01, max: Infinity },
+        ],
+      },
+      { key: 'motor', label: 'Motor', type: 'enum', options: ['BLDC (power saving)', 'Standard'] },
+      powerWatts([
+        { label: 'Up to 35 W', min: 0, max: 35.01 },
+        { label: '36 – 60 W', min: 35.01, max: 60.01 },
+        { label: 'Above 60 W', min: 60.01, max: Infinity },
+      ]),
+      energyRating(),
+      { key: 'remote', label: 'Remote', type: 'enum', options: ['With remote', 'No remote'] },
+    ],
+  },
+
+  /* ---------------------------- Power backup --------------------------- */
+  {
+    id: 'home-inverter',
+    variantKeys: ['va_rating'],
+    name: 'Home inverter / UPS',
+    categorySlugs: ['home-inverters'],
+    attributes: [
+      {
+        key: 'va_rating',
+        label: 'Capacity',
+        type: 'number',
+        unit: 'VA',
+        min: 300,
+        max: 10000,
+        step: 50,
+        required: true,
+        buckets: [
+          { label: 'Up to 900 VA', min: 0, max: 900.01 },
+          { label: '901 – 1500 VA', min: 900.01, max: 1500.01 },
+          { label: 'Above 1500 VA', min: 1500.01, max: Infinity },
+        ],
+      },
+      { key: 'waveform', label: 'Output', type: 'enum', options: ['Pure sine wave', 'Square wave'], required: true },
+      { key: 'batteries_supported', label: 'Batteries supported', type: 'enum', options: ['1 battery', '2 batteries', 'More than 2'] },
+    ],
+  },
+  {
+    id: 'inverter-battery',
+    variantKeys: ['capacity_ah'],
+    name: 'Inverter battery',
+    categorySlugs: ['inverter-batteries'],
+    attributes: [
+      {
+        key: 'capacity_ah',
+        label: 'Capacity',
+        type: 'number',
+        unit: 'Ah',
+        min: 20,
+        max: 300,
+        step: 5,
+        required: true,
+        buckets: [
+          { label: 'Up to 120 Ah', min: 0, max: 120.01 },
+          { label: '121 – 160 Ah', min: 120.01, max: 160.01 },
+          { label: 'Above 160 Ah', min: 160.01, max: Infinity },
+        ],
+      },
+      {
+        key: 'battery_type',
+        label: 'Battery type',
+        type: 'enum',
+        options: ['Tall tubular', 'Short tubular', 'Flat plate', 'Lithium-ion'],
+        required: true,
+      },
+      {
+        key: 'warranty_months',
+        label: 'Warranty',
+        type: 'number',
+        unit: 'months',
+        min: 0,
+        max: 120,
+        step: 1,
+        buckets: [
+          { label: 'Up to 36 months', min: 0, max: 36.01 },
+          { label: '37 – 60 months', min: 36.01, max: 60.01 },
+          { label: 'Above 60 months', min: 60.01, max: Infinity },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'voltage-stabilizer',
+    variantKeys: ['kva'],
+    name: 'Voltage stabilizer',
+    categorySlugs: ['voltage-stabilizers'],
+    attributes: [
+      {
+        key: 'kva',
+        label: 'Capacity',
+        type: 'number',
+        unit: 'kVA',
+        min: 0.5,
+        max: 20,
+        step: 0.5,
+        required: true,
+        buckets: [
+          { label: 'Up to 2 kVA', min: 0, max: 2.01 },
+          { label: '2.1 – 5 kVA', min: 2.01, max: 5.01 },
+          { label: 'Above 5 kVA', min: 5.01, max: Infinity },
+        ],
+      },
+      {
+        key: 'made_for',
+        label: 'Made for',
+        type: 'enum',
+        options: ['Air conditioner', 'Refrigerator', 'TV', 'Washing machine', 'Whole house'],
+        required: true,
+      },
+    ],
+  },
+
+  /* ---------------------------- Room heaters --------------------------- */
+  {
+    id: 'room-heater',
+    variantKeys: ['power_watts'],
+    name: 'Room heater',
+    categorySlugs: ['room-heaters'],
+    attributes: [
+      {
+        key: 'heater_type',
+        label: 'Type',
+        type: 'enum',
+        options: ['Fan heater', 'Oil-filled radiator', 'Halogen', 'Quartz', 'Carbon'],
+        required: true,
+      },
+      powerWatts(
+        [
+          { label: 'Up to 1000 W', min: 0, max: 1000.01 },
+          { label: '1001 – 2000 W', min: 1000.01, max: 2000.01 },
+          { label: 'Above 2000 W', min: 2000.01, max: Infinity },
+        ],
+        true
+      ),
+      {
+        key: 'fins',
+        label: 'Fins (oil heaters)',
+        type: 'number',
+        unit: 'fins',
+        min: 5,
+        max: 15,
+        step: 1,
+        buckets: [
+          { label: 'Up to 9 fins', min: 0, max: 9.01 },
+          { label: '10 fins & above', min: 9.01, max: Infinity },
+        ],
+      },
+    ],
+  },
+
+  /* ------------------------ Small kitchen appliances ----------------------- */
+  {
+    id: 'electric-kettle',
+    variantKeys: ['capacity_litres'],
+    name: 'Electric kettle',
+    categorySlugs: ['electric-kettles'],
+    attributes: [
+      capacityLitres(
+        [
+          { label: 'Up to 1 L', min: 0, max: 1.01 },
+          { label: '1.1 – 1.5 L', min: 1.01, max: 1.51 },
+          { label: 'Above 1.5 L', min: 1.51, max: Infinity },
+        ],
+        5
+      ),
+      { key: 'body', label: 'Body', type: 'enum', options: ['Stainless steel', 'Plastic', 'Glass'] },
+    ],
+  },
+  {
+    id: 'toaster-sandwich-maker',
+    name: 'Toaster / sandwich maker',
+    categorySlugs: ['toasters-sandwich-makers'],
+    attributes: [
+      { key: 'maker_type', label: 'Type', type: 'enum', options: ['Pop-up toaster', 'Sandwich maker', 'Grill', '3-in-1'], required: true },
+      powerWatts([
+        { label: 'Up to 750 W', min: 0, max: 750.01 },
+        { label: 'Above 750 W', min: 750.01, max: Infinity },
+      ]),
+    ],
+  },
+  {
+    id: 'juicer-blender',
+    variantKeys: ['power_watts'],
+    name: 'Juicer / hand blender',
+    categorySlugs: ['juicers-hand-blenders'],
+    attributes: [
+      {
+        key: 'juicer_type',
+        label: 'Type',
+        type: 'enum',
+        options: ['Juicer mixer grinder', 'Cold press juicer', 'Centrifugal juicer', 'Hand blender', 'Citrus juicer'],
+        required: true,
+      },
+      powerWatts([
+        { label: 'Up to 400 W', min: 0, max: 400.01 },
+        { label: '401 – 750 W', min: 400.01, max: 750.01 },
+        { label: 'Above 750 W', min: 750.01, max: Infinity },
+      ]),
+    ],
+  },
+  {
+    id: 'rice-cooker',
+    variantKeys: ['capacity_litres'],
+    name: 'Rice cooker',
+    categorySlugs: ['rice-cookers'],
+    attributes: [
+      capacityLitres(
+        [
+          { label: 'Up to 1 L', min: 0, max: 1.01 },
+          { label: '1.1 – 1.8 L', min: 1.01, max: 1.81 },
+          { label: 'Above 1.8 L', min: 1.81, max: Infinity },
+        ],
+        10
+      ),
+      { key: 'cooker_type', label: 'Type', type: 'enum', options: ['Electric rice cooker', 'Multi cooker'] },
+    ],
+  },
+  {
+    id: 'coffee-maker',
+    name: 'Coffee maker',
+    categorySlugs: ['coffee-makers'],
+    attributes: [
+      {
+        key: 'coffee_type',
+        label: 'Type',
+        type: 'enum',
+        options: ['Drip', 'Espresso', 'Capsule', 'South Indian filter', 'Cold brew'],
+        required: true,
+      },
+    ],
+  },
+  {
+    id: 'wet-grinder',
+    variantKeys: ['capacity_litres'],
+    name: 'Wet grinder',
+    categorySlugs: ['wet-grinders'],
+    attributes: [
+      capacityLitres(
+        [
+          { label: 'Up to 2 L', min: 0, max: 2.01 },
+          { label: 'Above 2 L', min: 2.01, max: Infinity },
+        ],
+        10
+      ),
+      { key: 'grinder_type', label: 'Type', type: 'enum', options: ['Tabletop', 'Tilting', 'Conventional'], required: true },
+    ],
+  },
+
   /* ---------------------------- Electronics ---------------------------- */
   {
     id: 'laptop',
@@ -577,6 +856,8 @@ export const ATTRIBUTE_TEMPLATES: AttributeTemplate[] = [
   },
   {
     id: 'smartwatch',
+    // The same watch is often sold in two case sizes and as GPS or GPS + Cellular, at different prices.
+    variantKeys: ['dial_mm', 'connectivity'],
     name: 'Smartwatch',
     categorySlugs: ['smartwatches-wearables'],
     attributes: [
@@ -596,6 +877,7 @@ export const ATTRIBUTE_TEMPLATES: AttributeTemplate[] = [
         ],
       },
       { key: 'calling', label: 'Calling', type: 'enum', options: ['Bluetooth calling', 'No calling'], required: true },
+      { key: 'connectivity', label: 'Connectivity', type: 'enum', options: ['Bluetooth', 'GPS', 'GPS + Cellular'] },
       { key: 'compatibility', label: 'Works with', type: 'enum', options: ['Android & iOS', 'iOS only', 'Android only'] },
     ],
   },
@@ -636,6 +918,8 @@ export const ATTRIBUTE_TEMPLATES: AttributeTemplate[] = [
   },
   {
     id: 'camera',
+    // Cameras are sold body-only or with one or two lenses, at different prices.
+    variantKeys: ['kit'],
     name: 'Camera',
     categorySlugs: ['cameras-photography'],
     attributes: [
@@ -658,6 +942,41 @@ export const ATTRIBUTE_TEMPLATES: AttributeTemplate[] = [
           { label: 'Up to 20 MP', min: 0, max: 20.01 },
           { label: '20.1 – 30 MP', min: 20.01, max: 30.01 },
           { label: 'Above 30 MP', min: 30.01, max: Infinity },
+        ],
+      },
+      { key: 'kit', label: 'In the box', type: 'enum', options: ['Body only', 'With kit lens', 'With 2 lenses'] },
+    ],
+  },
+
+  /* ---------------------------- Televisions ---------------------------- */
+  {
+    id: 'television',
+    // One TV model is sold in several screen sizes, each at its own price.
+    variantKeys: ['screen_inch'],
+    name: 'Television',
+    categorySlugs: ['televisions'],
+    attributes: [
+      screenInch([
+        { label: 'Up to 32 inch', min: 0, max: 32.01 },
+        { label: '40 – 43 inch', min: 32.01, max: 43.01 },
+        { label: '50 – 55 inch', min: 43.01, max: 55.01 },
+        { label: '65 inch & above', min: 55.01, max: Infinity },
+      ]),
+      { key: 'resolution', label: 'Resolution', type: 'enum', options: ['HD Ready', 'Full HD', '4K Ultra HD', '8K'], required: true },
+      { key: 'display_tech', label: 'Display', type: 'enum', options: ['LED', 'QLED', 'OLED', 'Mini LED'], required: true },
+      { key: 'smart_os', label: 'Smart TV', type: 'enum', options: ['Google TV / Android TV', 'webOS', 'Tizen', 'Fire TV', 'Other smart OS', 'Not a smart TV'], required: true },
+      {
+        key: 'refresh_hz',
+        label: 'Refresh rate',
+        type: 'number',
+        unit: 'Hz',
+        min: 50,
+        max: 240,
+        step: 1,
+        buckets: [
+          { label: '60 Hz', min: 0, max: 60.01 },
+          { label: '100 – 120 Hz', min: 60.01, max: 120.01 },
+          { label: 'Above 120 Hz', min: 120.01, max: Infinity },
         ],
       },
     ],
