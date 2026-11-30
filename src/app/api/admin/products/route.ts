@@ -21,7 +21,7 @@ export async function GET(request: Request) {
     }
 
     const { searchParams } = new URL(request.url);
-    const status = searchParams.get('status')?.toLowerCase(); // 'all', 'published', 'draft'
+    const status = searchParams.get('status')?.toLowerCase(); // 'all', 'pending', 'published', 'draft'
     const vendorId = searchParams.get('vendorId')?.trim();
     const categoryId = searchParams.get('categoryId')?.trim();
     const search = searchParams.get('search')?.trim();
@@ -31,10 +31,12 @@ export async function GET(request: Request) {
 
     const conditions: any[] = [];
 
-    if (status === 'published') {
+    if (status === 'pending') {
+      conditions.push({ reviewStatus: 'PENDING' });
+    } else if (status === 'published') {
       conditions.push({ isPublished: true });
     } else if (status === 'draft') {
-      conditions.push({ isPublished: false });
+      conditions.push({ isPublished: false, reviewStatus: { not: 'PENDING' } });
     }
 
     if (vendorId && vendorId !== 'all') {
@@ -64,7 +66,7 @@ export async function GET(request: Request) {
 
     const whereClause: any = conditions.length > 0 ? { AND: conditions } : {};
 
-    const [totalCount, products, categories, vendors] = await Promise.all([
+    const [totalCount, products, categories, vendors, pendingReviewCount] = await Promise.all([
       prisma.product.count({ where: whereClause }),
       prisma.product.findMany({
         where: whereClause,
@@ -93,7 +95,8 @@ export async function GET(request: Request) {
             },
           },
         },
-        orderBy: { createdAt: 'desc' },
+        // The review queue is worked oldest first.
+        orderBy: status === 'pending' ? { reviewSubmittedAt: 'asc' } : { createdAt: 'desc' },
         skip,
         take: limit,
       }),
@@ -105,6 +108,7 @@ export async function GET(request: Request) {
         select: { id: true, storeName: true, status: true },
         orderBy: { storeName: 'asc' },
       }),
+      prisma.product.count({ where: { reviewStatus: 'PENDING' } }),
     ]);
 
     const formatted = products.map((prod) => {
@@ -155,6 +159,9 @@ export async function GET(request: Request) {
         discountPrice: prod.discountPrice ? Number(prod.discountPrice) : null,
         isPublished: prod.isPublished,
         status: prod.isPublished ? 'PUBLISHED' : 'DRAFT',
+        reviewStatus: prod.reviewStatus,
+        reviewNote: prod.reviewNote,
+        reviewSubmittedAt: prod.reviewSubmittedAt,
         rating: prod.rating,
         reviewCount: prod.reviewCount,
         category: prod.category,
@@ -174,6 +181,7 @@ export async function GET(request: Request) {
       meta: {
         categories,
         vendors,
+        pendingReviewCount,
       },
       pagination: {
         page,

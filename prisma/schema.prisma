@@ -82,6 +82,13 @@ enum AddressType {
 }
 
 
+enum ProductReviewStatus {
+  NOT_SUBMITTED
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 enum BankAccountRequestStatus {
   PENDING
   APPROVED
@@ -443,6 +450,12 @@ model Product {
   discountPrice Decimal? @db.Decimal(10, 2)
   hasVariants   Boolean  @default(true)
   isPublished   Boolean  @default(false) // Safe default: must be explicitly published
+  // Seller listings are checked by an admin before they go live (isPublished is the live switch).
+  reviewStatus      ProductReviewStatus @default(NOT_SUBMITTED)
+  reviewNote        String?
+  reviewSubmittedAt DateTime?
+  reviewedAt        DateTime?
+  reviewedById      String?
   isCustomized  Boolean  @default(false) // NORMAL/READY-MADE vs CUSTOMIZED/MADE-TO-ORDER
   rating        Float    @default(0)
   reviewCount   Int      @default(0)
@@ -476,6 +489,7 @@ model Product {
   @@index([categoryId])
   @@index([vendorId])
   @@index([isPublished])
+  @@index([reviewStatus])
 }
 
 model ProductVariant {

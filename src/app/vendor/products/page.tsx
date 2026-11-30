@@ -39,6 +39,8 @@ interface VendorProduct {
   originalPrice: number;
   isPublished: boolean;
   status: 'PUBLISHED' | 'DRAFT';
+  reviewStatus?: 'NOT_SUBMITTED' | 'PENDING' | 'APPROVED' | 'REJECTED';
+  reviewNote?: string | null;
   category: { id: string; name: string; slug: string };
   image: string;
   images: Array<{ id: string; url: string; isPrimary: boolean }>;
@@ -93,7 +95,7 @@ function VendorProductsContent() {
   const [sessionLoading, setSessionLoading] = useState(true);
   const [isCheckingStatus, setIsCheckingStatus] = useState(false);
   const [products, setProducts] = useState<VendorProduct[]>([]);
-  const [summary, setSummary] = useState<{ listings: number; live: number; drafts: number; unitsInStock: number } | null>(null);
+  const [summary, setSummary] = useState<{ listings: number; live: number; drafts: number; inReview?: number; unitsInStock: number } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft'>('all');
@@ -188,11 +190,7 @@ function VendorProductsContent() {
       });
       const json = await res.json();
       if (res.ok && json.success) {
-        showToast(
-          prod.isPublished
-            ? `"${prod.title}" changed to DRAFT.`
-            : `"${prod.title}" is now LIVE on customer storefront!`
-        );
+        showToast(json.data?.message || (prod.isPublished ? `"${prod.title}" is now a draft.` : `"${prod.title}" is live.`));
         fetchProducts();
       } else {
         showToast(json.error?.message || 'Action failed', 'error');
@@ -560,6 +558,7 @@ function VendorProductsContent() {
         items={[
           { label: 'Listings', value: totalListings },
           { label: 'Live', value: publishedCount, tone: 'good' },
+          { label: 'In review', value: summary?.inReview ?? products.filter((p) => p.reviewStatus === 'PENDING').length },
           { label: 'Drafts', value: draftCount, tone: draftCount > 0 ? 'warn' : 'neutral' },
           { label: 'Units in stock', value: totalStockUnits },
         ]}
@@ -747,20 +746,49 @@ function VendorProductsContent() {
                       <button
                         type="button"
                         onClick={() => handleTogglePublish(prod)}
-                        title="Click to toggle publish status"
+                        title={
+                          prod.isPublished
+                            ? 'Take it offline (save as draft)'
+                            : prod.reviewStatus === 'PENDING'
+                            ? 'Withdraw from review'
+                            : prod.reviewStatus === 'APPROVED'
+                            ? 'Publish'
+                            : 'Send for review'
+                        }
                         className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer transition-all ${
                           prod.isPublished
                             ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                            : prod.reviewStatus === 'PENDING'
+                            ? 'bg-amber-100 text-amber-800 hover:bg-amber-200'
+                            : prod.reviewStatus === 'REJECTED'
+                            ? 'bg-rose-100 text-rose-800 hover:bg-rose-200'
                             : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                         }`}
                       >
                         <span
                           className={`w-1.5 h-1.5 rounded-full ${
-                            prod.isPublished ? 'bg-emerald-600' : 'bg-slate-400'
+                            prod.isPublished
+                              ? 'bg-emerald-600'
+                              : prod.reviewStatus === 'PENDING'
+                              ? 'bg-amber-500'
+                              : prod.reviewStatus === 'REJECTED'
+                              ? 'bg-rose-500'
+                              : 'bg-slate-400'
                           }`}
                         />
-                        <span>{prod.isPublished ? 'Live' : 'Draft'}</span>
+                        <span>
+                          {prod.isPublished
+                            ? 'Live'
+                            : prod.reviewStatus === 'PENDING'
+                            ? 'In review'
+                            : prod.reviewStatus === 'REJECTED'
+                            ? 'Not approved'
+                            : 'Draft'}
+                        </span>
                       </button>
+                      {prod.reviewStatus === 'REJECTED' && prod.reviewNote && (
+                        <p className="mt-1 max-w-[220px] text-[11px] text-[#B12704]">{prod.reviewNote}</p>
+                      )}
                     </td>
 
                     {/* Actions Column */}

@@ -6,6 +6,7 @@ import { findDefaultPickupAddress, PICKUP_ADDRESS_REQUIRED, warehouseLabel } fro
 import { apiSuccess, apiError, handleApiError } from '@/lib/api-response';
 import { invalidateProduct } from '@/lib/cache-invalidation';
 import { Prisma } from '@prisma/client';
+import { sellerPublishChange, sellerPublishMessage } from '@/lib/catalog/product-review';
 import { checkListingCategory, getCategoryPathSlugs, validateListingAttributes } from '@/lib/catalog/category-path';
 import { sanitizeSizeChart, sizeChartKindFor, type SizeChart } from '@/lib/catalog/size-chart';
 import { readStoredAttributes, type ProductAttributes } from '@/lib/catalog/attributes';
@@ -128,6 +129,8 @@ export async function GET(request: Request, context: RouteContext) {
       price: Number(product.basePrice),
       originalPrice: product.discountPrice ? Number(product.discountPrice) : Number(product.basePrice),
       isPublished: product.isPublished,
+      reviewStatus: product.reviewStatus,
+      reviewNote: product.reviewNote,
       isCustomized: Boolean((product as any).isCustomized),
       categoryId: product.categoryId,
       category: product.category,
@@ -171,7 +174,7 @@ export async function PUT(request: Request, context: RouteContext) {
     // vendors cannot directly alter master catalog fields (title, brand, category).
     const existingProduct = await prisma.product.findUnique({
       where: { id },
-      select: { id: true, isPublished: true, title: true, brand: true, categoryId: true, slug: true },
+      select: { id: true, isPublished: true, reviewStatus: true, title: true, brand: true, categoryId: true, slug: true },
     });
 
     const isAdmin = auth.role === 'ADMIN' || auth.role === 'SUPER_ADMIN';
@@ -217,6 +220,21 @@ export async function PUT(request: Request, context: RouteContext) {
 
     const originalPrice = body.originalPrice ? Number(body.originalPrice) : price;
     const isPublished = typeof body.isPublished === 'boolean' ? body.isPublished : undefined;
+
+    // Review: a changed title, brand or category on an approved but offline listing needs a fresh check.
+    const masterChanged =
+      !!existingProduct &&
+      (existingProduct.title !== title || existingProduct.brand !== brand || existingProduct.categoryId !== categoryId);
+    const baseReview =
+      existingProduct?.reviewStatus === 'APPROVED' && masterChanged && !isAdmin ? ('NOT_SUBMITTED' as const) : existingProduct?.reviewStatus ?? 'NOT_SUBMITTED';
+    const reviewState =
+      isPublished === undefined
+        ? baseReview !== existingProduct?.reviewStatus
+          ? { reviewStatus: baseReview }
+          : {}
+        : isAdmin && isPublished
+        ? { isPublished: true, reviewStatus: 'APPROVED' as const, reviewedAt: new Date(), reviewedById: auth.userId }
+        : sellerPublishChange({ reviewStatus: baseReview }, isPublished);
     if (isPublished === true && !(await findDefaultPickupAddress(auth.vendorProfileId))) {
       return apiError(PICKUP_ADDRESS_REQUIRED, 400, null, 'PICKUP_ADDRESS_REQUIRED');
     }
@@ -296,7 +314,7 @@ export async function PUT(request: Request, context: RouteContext) {
           basePrice: price,
           discountPrice: originalPrice > price ? originalPrice : null,
           categoryId,
-          ...(isPublished !== undefined ? { isPublished } : {}),
+          ...reviewState,
           ...(isCustomized !== undefined ? { isCustomized } : {}),
           ...(variantsInput ? { hasVariants: variantsInput.length > 1 } : {}),
           ...(attributesUpdate !== undefined ? { attributes: attributesUpdate } : {}),
@@ -449,9 +467,10 @@ export async function PUT(request: Request, context: RouteContext) {
     invalidateProduct(updated.slug, updated.id, existingProduct?.slug);
 
     return apiSuccess({
-      message: 'Product updated successfully.',
+      message: isPublished === undefined ? 'Product updated.' : sellerPublishMessage(isPublished, updated),
       productId: updated.id,
       isPublished: updated.isPublished,
+      reviewStatus: updated.reviewStatus,
     });
   } catch (err: any) {
     if (err.name === 'AuthError') {

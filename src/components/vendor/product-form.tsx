@@ -261,6 +261,9 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+  // Listings go live only after Vyntra approves them; an approved one can be published straight away.
+  const reviewStatus: string = initialData?.reviewStatus || 'NOT_SUBMITTED';
+  const publishLabel = reviewStatus === 'APPROVED' ? (mode === 'create' ? 'Publish' : 'Save and publish') : 'Send for review';
 
   // Dynamic Miller Columns Path for Amazon-style Pathfinder
   const [selectedPath, setSelectedPath] = useState<string[]>([]);
@@ -1822,15 +1825,11 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
         try {
           localStorage.removeItem(DRAFT_STORAGE_KEY);
         } catch {}
-        setSuccessMessage(
-          publishIntent
-            ? 'Product published.'
-            : 'Draft saved.'
-        );
+        setSuccessMessage(json.data?.message || (publishIntent ? 'Product published.' : 'Draft saved.'));
         setTimeout(() => {
           router.push('/vendor/products');
           router.refresh();
-        }, 1200);
+        }, json.data?.reviewStatus === 'PENDING' ? 2500 : 1200);
       } else {
         setErrorMessage(json.error?.message || 'Failed to save product. Please review the form.');
       }
@@ -1856,9 +1855,19 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
           </h1>
           <p className="mt-1 text-sm text-[#565959]">
             {mode === 'create'
-              ? 'Fill in the details shoppers need. You can save a draft and finish later.'
+              ? 'Fill in the details shoppers need. You can save a draft and finish later. New products are checked by Vyntra before they go live.'
               : title || 'Untitled product'}
           </p>
+          {reviewStatus === 'PENDING' && (
+            <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              In review. It goes live once Vyntra approves it. Saving a draft withdraws it from review.
+            </p>
+          )}
+          {reviewStatus === 'REJECTED' && (
+            <p className="mt-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-900">
+              Not approved{initialData?.reviewNote ? `: ${initialData.reviewNote}` : '.'} Fix it and send it for review again.
+            </p>
+          )}
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <Link
@@ -1883,7 +1892,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
             className={vendorButton.primary}
           >
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-            {mode === 'create' ? 'Publish' : 'Save and publish'}
+            {publishLabel}
           </button>
         </div>
       </div>
@@ -3697,7 +3706,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
               className={vendorButton.primary}
             >
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              <span>{isSubmitting ? 'Saving…' : mode === 'create' ? 'Publish' : 'Save and publish'}</span>
+              <span>{isSubmitting ? 'Saving…' : publishLabel}</span>
             </button>
           </div>
         </div>

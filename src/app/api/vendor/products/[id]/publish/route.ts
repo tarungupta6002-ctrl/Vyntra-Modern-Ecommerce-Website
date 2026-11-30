@@ -5,6 +5,7 @@ import { findDefaultPickupAddress, PICKUP_ADDRESS_REQUIRED, warehouseLabel } fro
 import { apiSuccess, apiError, handleApiError } from '@/lib/api-response';
 import { invalidateProduct } from '@/lib/cache-invalidation';
 import { validateListingAttributes } from '@/lib/catalog/category-path';
+import { sellerPublishChange, sellerPublishMessage } from '@/lib/catalog/product-review';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,10 +28,8 @@ export async function PATCH(request: Request, context: RouteContext) {
     const body = await request.json().catch(() => ({}));
 
     // If explicit isPublished provided, use it; otherwise toggle current value
-    const nextPublished =
-      typeof body.isPublished === 'boolean'
-        ? body.isPublished
-        : !(await prisma.product.findUnique({ where: { id }, select: { isPublished: true } }))?.isPublished;
+    const currentState = await prisma.product.findUnique({ where: { id }, select: { isPublished: true, reviewStatus: true } });
+    const nextPublished = typeof body.isPublished === 'boolean' ? body.isPublished : !currentState?.isPublished;
 
     // A listing can't go live without a pickup address (couriers collect from it; invoices print it).
     if (nextPublished && !(await findDefaultPickupAddress(auth.vendorProfileId))) {
@@ -63,16 +62,18 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     const updated = await prisma.product.update({
       where: { id },
-      data: { isPublished: nextPublished },
-      select: { id: true, title: true, isPublished: true, slug: true },
+      data: sellerPublishChange(currentState, nextPublished),
+      select: { id: true, title: true, isPublished: true, reviewStatus: true, slug: true },
     });
 
     invalidateProduct(updated.slug, updated.id);
 
     return apiSuccess({
       message: updated.isPublished
-        ? `"${updated.title}" is now PUBLISHED and live on Vyntra marketplace.`
-        : `"${updated.title}" is now unpublished and saved as DRAFT.`,
+        ? `"${updated.title}" is live.`
+        : nextPublished
+        ? `"${updated.title}" was sent for review. It goes live once Vyntra approves it.`
+        : `"${updated.title}" is now a draft and hidden from shoppers.`,
       product: updated,
     });
   } catch (err: any) {

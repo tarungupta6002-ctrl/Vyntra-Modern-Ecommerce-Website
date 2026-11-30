@@ -95,6 +95,10 @@ export async function PATCH(request: Request, context: RouteContext) {
       beforeState.isPublished = currentProduct.isPublished;
       afterState.isPublished = body.isPublished;
       updateData.isPublished = body.isPublished;
+      updateData.reviewStatus = body.isPublished ? 'APPROVED' : 'REJECTED';
+      updateData.reviewedAt = new Date();
+      updateData.reviewedById = admin.userId;
+      if (!body.isPublished) updateData.reviewNote = String(body.reason || 'Taken down by Vyntra.').slice(0, 500);
     }
 
     // 2. Master Catalog Attribute Modifications

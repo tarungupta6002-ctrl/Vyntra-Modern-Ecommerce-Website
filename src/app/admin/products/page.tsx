@@ -52,6 +52,9 @@ interface AdminProduct {
   discountPrice: number | null;
   isPublished: boolean;
   status: 'PUBLISHED' | 'DRAFT';
+  reviewStatus: 'NOT_SUBMITTED' | 'PENDING' | 'APPROVED' | 'REJECTED';
+  reviewNote: string | null;
+  reviewSubmittedAt: string | null;
   rating: number;
   reviewCount: number;
   category: { id: string; name: string; slug: string };
@@ -75,7 +78,10 @@ export default function AdminProductModerationPage() {
   const [totalPages, setTotalPages] = useState(1);
 
   // Filters
-  const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'published' | 'draft'>(
+    searchParams?.get('status') === 'pending' ? 'pending' : 'all'
+  );
+  const [pendingReviewCount, setPendingReviewCount] = useState(0);
   const [vendorFilter, setVendorFilter] = useState(initialVendor);
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -108,6 +114,7 @@ export default function AdminProductModerationPage() {
         setProducts(json.data.products);
         setCategories(json.data.meta?.categories || []);
         setVendors(json.data.meta?.vendors || []);
+        setPendingReviewCount(json.data.meta?.pendingReviewCount || 0);
         setTotalCount(json.data.pagination.totalCount);
         setTotalPages(json.data.pagination.totalPages);
       } else {
@@ -191,6 +198,7 @@ export default function AdminProductModerationPage() {
           {/* Status Tabs */}
           <div className="flex items-center gap-2">
             {[
+              { id: 'pending', label: `Waiting for review${pendingReviewCount ? ` (${pendingReviewCount})` : ''}` },
               { id: 'all', label: 'All' },
               { id: 'published', label: 'Live' },
               { id: 'draft', label: 'Unpublished' },
@@ -422,10 +430,20 @@ export default function AdminProductModerationPage() {
                         ) : (
                           <>
                             <EyeOff className="h-2.5 w-2.5" />
-                            <span>Unpublished / Draft</span>
+                            <span>{prod.reviewStatus === 'PENDING' ? 'In review' : prod.reviewStatus === 'REJECTED' ? 'Not approved' : 'Draft'}</span>
                           </>
                         )}
                       </span>
+                      {prod.reviewStatus === 'PENDING' && prod.reviewSubmittedAt && (
+                        <p className="mt-1 text-[10px] text-[#565959]">
+                          Sent {new Date(prod.reviewSubmittedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                        </p>
+                      )}
+                      {prod.reviewStatus === 'REJECTED' && prod.reviewNote && (
+                        <p className="mt-1 max-w-[200px] text-[10px] text-[#B12704]" title={prod.reviewNote}>
+                          {prod.reviewNote}
+                        </p>
+                      )}
                     </td>
 
                     <td className="py-3 px-4 text-right">
@@ -442,18 +460,34 @@ export default function AdminProductModerationPage() {
                             className="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-300 text-rose-700 hover:bg-rose-100 text-xs font-bold transition-all shadow-sm flex items-center gap-1 whitespace-nowrap"
                           >
                             <ShieldAlert className="h-3 w-3" />
-                            <span>Unpublish</span>
+                            <span>Take down</span>
                           </button>
                         ) : (
-                          <button
-                            type="button"
-                            onClick={() => handleToggleStatus(prod, true)}
-                            disabled={isSubmitting}
-                            className="px-3 py-1.5 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1 whitespace-nowrap"
-                          >
-                            <CheckCircle2 className="h-3 w-3" />
-                            <span>Publish / Reinstate</span>
-                          </button>
+                          <>
+                            {prod.reviewStatus === 'PENDING' && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedProduct(prod);
+                                  setModerationReason('');
+                                  setModalOpen(true);
+                                }}
+                                disabled={isSubmitting}
+                                className="px-3 py-1.5 rounded-full border border-[#D9D2E3] bg-white text-[#B12704] hover:bg-rose-50 text-xs font-bold transition-all shadow-sm whitespace-nowrap"
+                              >
+                                Reject
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => handleToggleStatus(prod, true)}
+                              disabled={isSubmitting}
+                              className="px-3 py-1.5 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1 whitespace-nowrap"
+                            >
+                              <CheckCircle2 className="h-3 w-3" />
+                              <span>{prod.reviewStatus === 'PENDING' ? 'Approve' : 'Publish'}</span>
+                            </button>
+                          </>
                         )}
                       </div>
                     </td>
@@ -498,7 +532,7 @@ export default function AdminProductModerationPage() {
               <div className="flex items-center gap-2 text-rose-700">
                 <ShieldAlert className="h-5 w-5" />
                 <h3 className="font-headline font-bold text-base text-[#0F1111]">
-                  Unpublish product
+                  {selectedProduct.isPublished ? 'Take down product' : 'Reject listing'}
                 </h3>
               </div>
               <button
@@ -510,7 +544,7 @@ export default function AdminProductModerationPage() {
             </div>
 
             <p className="text-xs text-[#565959]">
-              You are unpublishing <strong className="text-[#0F1111]">&quot;{selectedProduct.title}&quot;</strong> from {selectedProduct.vendor.storeName}. It will immediately become invisible to customers on the marketplace storefront.
+              {selectedProduct.isPublished ? 'Taking down' : 'Rejecting'} <strong className="text-[#0F1111]">&quot;{selectedProduct.title}&quot;</strong> from {selectedProduct.vendor.storeName}. Shoppers won&apos;t see it, and the seller gets your note by email. They can fix the listing and send it for review again.
             </p>
 
             <form
@@ -522,13 +556,16 @@ export default function AdminProductModerationPage() {
             >
               <div>
                 <label className="text-[11px] font-bold text-[#565959] block mb-1">
-                  Moderation Reason (Optional)
+                  What should the seller fix? (required)
                 </label>
                 <textarea
                   rows={3}
+                  required
+                  minLength={5}
+                  maxLength={500}
                   value={moderationReason}
                   onChange={(e) => setModerationReason(e.target.value)}
-                  placeholder="e.g. Inappropriate imagery / Intellectual property claim / Out of compliance..."
+                  placeholder="e.g. Photos show another brand's logo. Upload your own product photos."
                   className="w-full text-xs p-3 rounded-xl border border-[#E3DDEA] focus:outline-none focus:border-rose-600"
                 />
               </div>
@@ -546,7 +583,7 @@ export default function AdminProductModerationPage() {
                   disabled={isSubmitting}
                   className="px-4 py-2 rounded-full bg-[#B12704] hover:bg-[#8F1F03] disabled:opacity-50 text-white text-xs font-bold shadow-sm whitespace-nowrap"
                 >
-                  {isSubmitting ? 'Unpublishing...' : 'Unpublish'}
+                  {isSubmitting ? 'Saving…' : selectedProduct.isPublished ? 'Take down' : 'Reject'}
                 </button>
               </div>
             </form>

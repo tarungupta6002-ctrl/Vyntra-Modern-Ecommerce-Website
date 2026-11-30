@@ -6,6 +6,7 @@ import { findDefaultPickupAddress, PICKUP_ADDRESS_REQUIRED, warehouseLabel } fro
 import { apiSuccess, apiError, handleApiError } from '@/lib/api-response';
 import { invalidateProduct } from '@/lib/cache-invalidation';
 import { Prisma } from '@prisma/client';
+import { sellerPublishChange, sellerPublishMessage } from '@/lib/catalog/product-review';
 import { checkListingCategory, validateListingAttributes } from '@/lib/catalog/category-path';
 import { sanitizeSizeChart, sizeChartKindFor } from '@/lib/catalog/size-chart';
 
@@ -163,6 +164,9 @@ export async function GET(request: Request) {
         isPublished: prod.isPublished,
         isCustomized: Boolean((prod as any).isCustomized),
         status: prod.isPublished ? 'PUBLISHED' : 'DRAFT',
+        // Only the listing's owner sees its review state; offers on others' products are always approved ones.
+        reviewStatus: prod.vendorId === auth.vendorProfileId ? prod.reviewStatus : 'APPROVED',
+        reviewNote: prod.vendorId === auth.vendorProfileId ? prod.reviewNote : null,
         category: prod.category,
         image: primaryImage,
         images: prod.images,
@@ -192,6 +196,7 @@ export async function GET(request: Request) {
               select: {
                 vendorId: true,
                 isPublished: true,
+                reviewStatus: true,
                 inventories: { where: { vendorId: auth.vendorProfileId }, select: { quantity: true, reservedQuantity: true } },
                 sellerOffers: {
                   where: { vendorId: auth.vendorProfileId },
@@ -206,13 +211,15 @@ export async function GET(request: Request) {
               : (p.sellerOffers[0]?.offerVariants || []).flatMap((ov) => ov.inventories);
             return {
               isPublished: p.isPublished,
+              reviewStatus: own ? p.reviewStatus : 'APPROVED',
               totalStock: invs.reduce((sum, inv) => sum + Math.max(0, inv.quantity - inv.reservedQuantity), 0),
             };
           });
     const summary = {
       listings: summarySource.length,
       live: summarySource.filter((p) => p.isPublished).length,
-      drafts: summarySource.filter((p) => !p.isPublished).length,
+      drafts: summarySource.filter((p) => !p.isPublished && p.reviewStatus !== 'PENDING').length,
+      inReview: summarySource.filter((p) => !p.isPublished && p.reviewStatus === 'PENDING').length,
       unitsInStock: summarySource.reduce((sum, p) => sum + p.totalStock, 0),
     };
 
@@ -259,10 +266,14 @@ export async function POST(request: Request) {
     }
 
     const originalPrice = body.originalPrice ? Number(body.originalPrice) : price;
-    // Approved sellers publish their own listings, as they can already from the edit page and the
-    // publish toggle (sellers are reviewed when they join). Publishing still needs a pickup address.
+    // "Publish" sends a seller's new listing for admin review; it goes live once approved.
+    // The checks below (pickup address, photo, stock, details) still apply when it is sent.
     const wantsPublish = Boolean(body.isPublished);
     const isPublished = wantsPublish;
+    const isAdminUser = auth.role === 'ADMIN' || auth.role === 'SUPER_ADMIN';
+    const reviewState = isAdminUser && wantsPublish
+      ? { isPublished: true, reviewStatus: 'APPROVED' as const, reviewedAt: new Date(), reviewedById: auth.userId }
+      : sellerPublishChange(null, wantsPublish);
     const isCustomized = Boolean(body.isCustomized);
     const description = body.description?.trim() || null;
     const subtitle = body.subtitle?.trim() || null;
@@ -348,7 +359,7 @@ export async function POST(request: Request) {
           basePrice: price,
           discountPrice: originalPrice > price ? originalPrice : null,
           hasVariants: Boolean(variantsInput && variantsInput.length > 1),
-          isPublished,
+          ...reviewState,
           isCustomized,
           categoryId,
           vendorId: auth.vendorProfileId,
@@ -446,10 +457,11 @@ export async function POST(request: Request) {
     invalidateProduct(created.slug, created.id);
 
     return apiSuccess({
-      message: isPublished ? 'Product published.' : 'Draft saved.',
+      message: sellerPublishMessage(wantsPublish, created),
       productId: created.id,
       slug: created.slug,
       isPublished: created.isPublished,
+      reviewStatus: created.reviewStatus,
     }, undefined, 201);
   } catch (err: any) {
     if (err.name === 'AuthError') {

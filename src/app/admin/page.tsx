@@ -30,6 +30,7 @@ import { PageHeader, StatRow, consoleButton } from '@/components/console/console
 import { CometSpinner } from '@/components/ui/loading-spinner';
 import { useEscapeKey } from '@/hooks/use-escape-key';
 import { PendingBankAccounts } from '@/components/admin/pending-bank-accounts';
+import { PendingListings } from '@/components/admin/pending-listings';
 
 interface AdminKPIs {
   totalCustomers: number;
@@ -125,6 +126,8 @@ export default function AdminOverviewPage() {
           </>
         }
       />
+
+      <PendingListings />
 
       <PendingBankAccounts />
 
