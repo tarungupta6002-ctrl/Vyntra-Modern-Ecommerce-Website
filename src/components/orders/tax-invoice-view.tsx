@@ -6,6 +6,7 @@ import { Printer, ArrowLeft, AlertCircle } from 'lucide-react';
 import { formatINR } from '@/lib/utils';
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
+import { BrandLogo } from '@/components/layout/brand-logo';
 interface InvoiceData {
   orderNumber: string;
   orderDate: string;
@@ -128,10 +129,10 @@ export function TaxInvoiceView({ orderId }: { orderId?: string; embedded?: boole
       </div>
 
       <article className="max-w-3xl mx-auto bg-white border border-stone-200 rounded-2xl p-6 sm:p-10 text-[#0F1111] print:border-0 print:rounded-none print:p-0">
-        <header className="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-stone-200">
+        <div className="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-stone-200">
           <div>
-            <p className="text-xl font-extrabold tracking-tight">VYNTRA</p>
-            <h1 className="mt-1 text-2xl font-bold">Order invoice</h1>
+            <BrandLogo variant="dark" asLink={false} className="h-9 w-auto" />
+            <h1 className="mt-3 text-2xl font-bold">Order invoice</h1>
           </div>
           <dl className="text-sm grid grid-cols-[auto_auto] gap-x-4 gap-y-1">
             <dt className="text-stone-500">Order</dt>
@@ -144,7 +145,7 @@ export function TaxInvoiceView({ orderId }: { orderId?: string; embedded?: boole
               {data.paymentStatus === 'PAID' ? ' (paid)' : data.paymentMethod === 'COD' ? ' (pay on delivery)' : ''}
             </dd>
           </dl>
-        </header>
+        </div>
 
         <section className="grid gap-6 sm:grid-cols-2 py-6 border-b border-stone-200 text-sm">
           <div>
@@ -229,10 +230,10 @@ export function TaxInvoiceView({ orderId }: { orderId?: string; embedded?: boole
           </dl>
         </section>
 
-        <footer className="mt-8 pt-4 border-t border-stone-200 text-xs text-stone-500 leading-relaxed">
+        <div className="mt-8 pt-4 border-t border-stone-200 text-xs text-stone-500 leading-relaxed">
           Item prices include applicable GST. This is an order invoice from Vyntra, not a GST tax invoice: it does not
           list HSN codes or the tax breakup.
-        </footer>
+        </div>
       </article>
     </div>
   );

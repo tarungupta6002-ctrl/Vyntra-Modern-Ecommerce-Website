@@ -29,6 +29,8 @@ const APLUS_PLACEHOLDER_TEXTS = new Set(
     'PREMIUM QUALITY',
     'Product Description',
     'New Section Heading',
+    // Quote the old builder pre-filled into every brand story
+    'Committed to delivering authentic quality, enduring style, and unmatched everyday comfort.',
   ].map((t) => t.toLowerCase())
 );
 
@@ -68,6 +70,10 @@ export interface APlusModule {
   badgeText?: string;
   quote?: string;
   author?: string;
+  /** Brand story: year or period the brand started, as the seller writes it (e.g. 2015). */
+  since?: string;
+  /** Brand story: where the brand is based (e.g. Jaipur). */
+  location?: string;
   cards?: APlusFeatureCard[];
   stats?: APlusStat[];
   highlights?: string[];

@@ -689,3 +689,25 @@ html.dark .bg-\[\#F1EAF9\],
 html.dark .bg-\[\#F4EEFA\] {
   background-color: #2A1F3A;
 }
+/* Brand story section in dark mode */
+html.dark .bg-\[\#F6F1FB\] {
+  background-color: #241B33;
+}
+html.dark .bg-\[\#EDE5F6\] {
+  background-color: #2A1F3A;
+}
+
+/* A full-screen overlay must cover the whole viewport. Inside a space-y-* stack Tailwind would give
+   it a top margin (pushing it down and leaving a strip uncovered), so overlays never take margins. */
+.fixed.inset-0 {
+  margin: 0 !important;
+}
+/* Plum wordmark on light pages turns light in dark mode */
+html.dark svg [data-logo-word="dark"] {
+  fill: #ECE8F2;
+}
+
+/* Printed pages are white paper: keep the plum wordmark even in dark mode. */
+@media print {
+  html.dark svg [data-logo-word="dark"] { fill: #3B1F5C; }
+}

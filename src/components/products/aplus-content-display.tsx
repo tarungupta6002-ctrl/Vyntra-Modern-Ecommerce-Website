@@ -480,55 +480,7 @@ function renderModule(mod: APlusModule, brandName: string) {
     /* MODULE 5: MATERIAL & CRAFTSMANSHIP DEEP DIVE                            */
     /* ----------------------------------------------------------------------- */
     case 'craftsmanship_story':
-      return (
-        <div className="bg-[#FFFBE6] rounded-2xl p-6 sm:p-8 border border-[#FFD814] shadow-sm space-y-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#F7CA00]/40">
-            <div className="space-y-1">
-              {mod.badgeText && (
-                <span className="bg-[#800020] text-white text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded">
-                  {mod.badgeText}
-                </span>
-              )}
-              <h3 className="text-xl sm:text-2xl font-headline font-bold text-[#0F1111]">
-                {mod.title || 'Material & Craftsmanship Standard'}
-              </h3>
-            </div>
-            <span className="text-xs font-bold text-[#800020] flex items-center gap-1">
-              <ShieldCheck className="h-4 w-4" />
-              <span>Certified Handloom Integrity</span>
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-            <div className="md:col-span-7 space-y-3">
-              <p className="text-xs sm:text-sm text-[#0F1111] leading-relaxed">
-                {mod.description ||
-                  'Produced in certified artisan weaver collectives. Our zero-compromise fiber standard uses natural dyes, non-toxic processing, and ethical remuneration for master craftsmen.'}
-              </p>
-
-              {mod.stats && mod.stats.length > 0 && (
-                <div className="grid grid-cols-3 gap-3 pt-3">
-                  {mod.stats.map((s, idx) => (
-                    <div key={idx} className="bg-white p-3 rounded-xl border border-[#FFD814] text-center shadow-xs">
-                      <span className="text-[10px] text-[#565959] uppercase font-bold">{s.label}</span>
-                      <p className="text-base sm:text-lg font-headline font-black text-[#800020] mt-0.5">
-                        {s.value}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {mod.imageUrl && (
-              <div className="md:col-span-5 relative aspect-[4/3] rounded-xl overflow-hidden bg-white border border-[#FFD814]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={mod.imageUrl} alt="Craftsmanship" loading="lazy" decoding="async" className="w-full h-full object-cover" />
-              </div>
-            )}
-          </div>
-        </div>
-      );
+      return <CraftsmanshipStory mod={mod} />;
 
     /* ----------------------------------------------------------------------- */
     /* MODULE 6: PRODUCT HIGHLIGHTS GRID                                       */
@@ -632,24 +584,7 @@ function renderModule(mod: APlusModule, brandName: string) {
     /* MODULE 8: BRAND STORY & ATELIER PHILOSOPHY                              */
     /* ----------------------------------------------------------------------- */
     case 'brand_story':
-      return (
-        <div className="bg-gradient-to-br from-[#131921] to-[#232F3E] text-white rounded-2xl p-6 sm:p-10 shadow-lg border border-white/10 space-y-6">
-          <div className="max-w-3xl space-y-4">
-            <span className="bg-[#FFD814] text-[#0F1111] text-[9px] font-black uppercase tracking-wider px-2.5 py-1 rounded">
-              ATELIER PHILOSOPHY
-            </span>
-            <div className="flex items-start gap-3">
-              <Quote className="h-8 w-8 text-[#FFD814] shrink-0 opacity-80" />
-              <blockquote className="text-base sm:text-xl font-headline italic font-medium leading-relaxed text-slate-100">
-                &ldquo;{mod.quote || 'We believe heritage textiles carry the soul of the craftsperson. Every warp and weft tells a story of patience, dignity, and cultural continuity.'}&rdquo;
-              </blockquote>
-            </div>
-            {mod.author && (
-              <p className="text-xs sm:text-sm font-bold text-[#FFD814] pl-11">— {mod.author}</p>
-            )}
-          </div>
-        </div>
-      );
+      return <BrandStory mod={mod} brandName={brandName} />;
 
     /* ----------------------------------------------------------------------- */
     /* MODULE 9: FULL-WIDTH PROMOTIONAL BANNER                                 */
@@ -688,4 +623,131 @@ function renderModule(mod: APlusModule, brandName: string) {
     default:
       return null;
   }
+}
+
+
+/**
+ * Brand story: only what the seller wrote (heading, story, photo, since, based in, quote).
+ * Renders nothing when the seller left it all empty.
+ */
+function BrandStory({ mod, brandName }: { mod: APlusModule; brandName: string }) {
+  const heading = cleanAplusText(mod.title);
+  const story = cleanAplusText(mod.description);
+  // The old builder pre-filled a stock quote credited to "<Brand> Official": hide both unless changed.
+  const quote = cleanAplusText(mod.quote);
+  const author = quote ? (mod.author || '').trim() : '';
+  const since = (mod.since || '').trim();
+  const location = (mod.location || '').trim();
+  const photo = (mod.imageUrl || '').trim();
+  if (!heading && !story && !quote && !photo) return null;
+
+  const facts = [since && `Since ${since}`, location && `Based in ${location}`].filter(Boolean) as string[];
+  const initial = (brandName || heading || 'V').trim().charAt(0).toUpperCase();
+  const paragraphs = story.split(/\n{2,}|\r\n\r\n/).map((p) => p.trim()).filter(Boolean);
+
+  return (
+    <section className="overflow-hidden rounded-3xl bg-[#F6F1FB] text-[#2E2440]" aria-label={`About ${brandName || 'the brand'}`}>
+      <div className={`grid grid-cols-1 ${photo ? 'md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' : ''}`}>
+        {photo ? (
+          <div className="relative min-h-[260px] bg-[#EDE5F6] md:min-h-full">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={photo}
+              alt={mod.altText || `${brandName} at work`}
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          </div>
+        ) : null}
+
+        <div className="flex flex-col justify-center gap-5 p-7 sm:p-10">
+          <div className="flex items-center gap-3">
+            {!photo && (
+              <span
+                aria-hidden="true"
+                className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#3B1F5C] text-xl font-semibold text-white"
+              >
+                {initial}
+              </span>
+            )}
+            <p className="text-sm font-semibold text-[#6A35A8]">About {brandName}</p>
+          </div>
+
+          {heading && <h3 className="text-2xl font-semibold leading-tight tracking-tight text-[#3B1F5C] sm:text-3xl">{heading}</h3>}
+
+          {paragraphs.length > 0 && (
+            <div className="space-y-3 text-[15px] leading-7 text-[#4A3A63]">
+              {paragraphs.map((p, i) => (
+                <p key={i} className="whitespace-pre-line">
+                  {p}
+                </p>
+              ))}
+            </div>
+          )}
+
+          {facts.length > 0 && (
+            <ul className="flex flex-wrap gap-2">
+              {facts.map((f) => (
+                <li key={f} className="rounded-full bg-white px-3.5 py-1.5 text-sm font-medium text-[#3B1F5C] ring-1 ring-[#E3DDEA]">
+                  {f}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {quote && (
+            <figure className="border-l-4 border-[#6A35A8] pl-5">
+              <blockquote className="text-lg italic leading-relaxed text-[#3B1F5C]">&ldquo;{quote}&rdquo;</blockquote>
+              {author && <figcaption className="mt-2 text-sm font-medium text-[#4A3A63]">{author}</figcaption>}
+            </figure>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+
+// Facts the old builder pre-filled into every craftsmanship section; never shown as the seller's.
+const PREFILLED_FACTS = new Set(['quality tested|100%', 'durability|high grade', 'purity standard|certified']);
+
+/** How it's made: the seller's heading, text, photo and up to three facts. Nothing invented. */
+function CraftsmanshipStory({ mod }: { mod: APlusModule }) {
+  const heading = cleanAplusText(mod.title);
+  const text = cleanAplusText(mod.description);
+  const photo = (mod.imageUrl || '').trim();
+  const facts = (mod.stats || [])
+    .map((f) => ({ label: (f.label || '').trim(), value: (f.value || '').trim() }))
+    .filter((f) => f.label && f.value && !PREFILLED_FACTS.has(`${f.label}|${f.value}`.toLowerCase()))
+    .slice(0, 3);
+  if (!heading && !text && !photo && facts.length === 0) return null;
+
+  return (
+    <section className="overflow-hidden rounded-3xl bg-[#F6F1FB] text-[#2E2440]" aria-label={heading || 'How it is made'}>
+      <div className={`grid grid-cols-1 ${photo ? 'md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]' : ''}`}>
+        <div className="flex flex-col justify-center gap-5 p-7 sm:p-10">
+          {cleanAplusText(mod.badgeText) && <p className="text-sm font-semibold text-[#6A35A8]">{cleanAplusText(mod.badgeText)}</p>}
+          {heading && <h3 className="text-2xl font-semibold leading-tight tracking-tight text-[#3B1F5C] sm:text-3xl">{heading}</h3>}
+          {text && <p className="whitespace-pre-line text-[15px] leading-7 text-[#4A3A63]">{text}</p>}
+          {facts.length > 0 && (
+            <dl className={`grid gap-3 ${facts.length === 1 ? 'grid-cols-1' : facts.length === 2 ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-3'}`}>
+              {facts.map((f) => (
+                <div key={f.label} className="rounded-2xl bg-white p-4 ring-1 ring-[#E3DDEA]">
+                  <dt className="text-sm text-[#4A3A63]">{f.label}</dt>
+                  <dd className="mt-1 text-xl font-semibold text-[#3B1F5C]">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+        {photo ? (
+          <div className="relative min-h-[240px] bg-[#EDE5F6]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={photo} alt={mod.altText || heading || 'How it is made'} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
 }

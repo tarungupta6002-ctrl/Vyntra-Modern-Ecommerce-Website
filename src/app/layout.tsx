@@ -17,9 +17,6 @@ export const metadata: Metadata = {
   title: 'Vyntra: fashion, phones, appliances and books from sellers across India',
   description:
     'Shop fashion, mobiles, laptops, home appliances and books from sellers across India. Free delivery with a ₹49 packaging fee, 7-day returns on eligible items.',
-  icons: {
-    icon: '/favicon.ico',
-  },
 };
 
 export default function RootLayout({

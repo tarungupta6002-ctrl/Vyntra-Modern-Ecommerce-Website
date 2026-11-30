@@ -87,7 +87,7 @@ const MODULE_DEFINITIONS: Array<{
   {
     type: 'brand_story',
     title: 'Brand story',
-    desc: 'Who makes it, with an optional quote.',
+    desc: 'Who you are, where you work and since when, with a photo and an optional quote.',
     icon: BookOpen,
   },
   {
@@ -153,14 +153,11 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
       newMod.secondaryImageUrl = '';
       newMod.tertiaryImageUrl = '';
     } else if (type === 'craftsmanship_story') {
-      newMod.stats = [
-        { label: 'Quality Tested', value: '100%' },
-        { label: 'Durability', value: 'High Grade' },
-        { label: 'Purity Standard', value: 'Certified' },
-      ];
+      // Facts start empty: only numbers the seller can stand behind are shown.
+      newMod.stats = [];
     } else if (type === 'brand_story') {
-      newMod.quote = 'Committed to delivering authentic quality, enduring style, and unmatched everyday comfort.';
-      newMod.author = `${brandName} Official`;
+      // Starts empty: shoppers should only ever read what the seller wrote.
+      newMod.title = '';
     }
 
     onChange({
@@ -485,10 +482,13 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
                   {(mod.type === 'image_text_split' ||
                     mod.type === 'craftsmanship_story' ||
                     mod.type === 'feature_cards_3' ||
-                    mod.type === 'feature_cards_4') && (
+                    mod.type === 'feature_cards_4' ||
+                    mod.type === 'brand_story') && (
                     <div className="md:col-span-2 space-y-1">
                       <label className="block text-xs font-bold text-[#565959]">
-                        Description{mod.type === 'feature_cards_3' || mod.type === 'feature_cards_4' ? ' (optional, shown under the heading)' : ''}
+                        {mod.type === 'brand_story'
+                          ? 'Your story (who you are, what you make and how)'
+                          : `Description${mod.type === 'feature_cards_3' || mod.type === 'feature_cards_4' ? ' (optional, shown under the heading)' : ''}`}
                       </label>
                       <textarea
                         rows={3}
@@ -500,17 +500,94 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
                     </div>
                   )}
 
-                  {/* Brand Story Quote */}
-                  {mod.type === 'brand_story' && (
-                    <div className="md:col-span-2 space-y-1">
-                      <label className="block text-xs font-bold text-[#565959]">Quote</label>
-                      <textarea
-                        rows={2}
-                        value={mod.quote || ''}
-                        onChange={(e) => handleUpdateModule(idx, { quote: e.target.value })}
-                        className="w-full px-2.5 py-1.5 border border-[#D5D9D9] rounded-lg bg-white italic"
-                      />
+                  {/* Craftsmanship: up to three key facts the seller enters */}
+                  {mod.type === 'craftsmanship_story' && (
+                    <div className="md:col-span-2 space-y-2">
+                      <label className="block text-xs font-bold text-[#565959]">
+                        Key facts (optional, up to 3), e.g. Weaving time: 4 days, Fabric: Pure silk
+                      </label>
+                      {[0, 1, 2].map((i) => {
+                        const stat = (mod.stats || [])[i] || { label: '', value: '' };
+                        const setStat = (patch: Partial<{ label: string; value: string }>) => {
+                          const next = [0, 1, 2].map((j) => (mod.stats || [])[j] || { label: '', value: '' });
+                          next[i] = { ...next[i], ...patch };
+                          // Keep all three slots so typing in one never shifts the others; empty facts aren't shown to shoppers.
+                          handleUpdateModule(idx, { stats: next });
+                        };
+                        return (
+                          <div key={i} className="grid grid-cols-2 gap-2">
+                            <input
+                              type="text"
+                              maxLength={30}
+                              value={stat.label}
+                              onChange={(e) => setStat({ label: e.target.value })}
+                              placeholder="Label, e.g. Weaving time"
+                              aria-label={`Fact ${i + 1} label`}
+                              className="w-full px-2.5 py-1.5 border border-[#D5D9D9] rounded-lg bg-white"
+                            />
+                            <input
+                              type="text"
+                              maxLength={30}
+                              value={stat.value}
+                              onChange={(e) => setStat({ value: e.target.value })}
+                              placeholder="Value, e.g. 4 days"
+                              aria-label={`Fact ${i + 1} value`}
+                              className="w-full px-2.5 py-1.5 border border-[#D5D9D9] rounded-lg bg-white"
+                            />
+                          </div>
+                        );
+                      })}
                     </div>
+                  )}
+
+                  {/* Brand story facts and an optional quote */}
+                  {mod.type === 'brand_story' && (
+                    <>
+                      <div className="space-y-1">
+                        <label className="block text-xs font-bold text-[#565959]">Since (optional)</label>
+                        <input
+                          type="text"
+                          maxLength={20}
+                          value={mod.since || ''}
+                          onChange={(e) => handleUpdateModule(idx, { since: e.target.value })}
+                          placeholder="e.g. 2015"
+                          className="w-full px-2.5 py-1.5 border border-[#D5D9D9] rounded-lg bg-white"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="block text-xs font-bold text-[#565959]">Based in (optional)</label>
+                        <input
+                          type="text"
+                          maxLength={60}
+                          value={mod.location || ''}
+                          onChange={(e) => handleUpdateModule(idx, { location: e.target.value })}
+                          placeholder="e.g. Jaipur, Rajasthan"
+                          className="w-full px-2.5 py-1.5 border border-[#D5D9D9] rounded-lg bg-white"
+                        />
+                      </div>
+                      <div className="md:col-span-2 space-y-1">
+                        <label className="block text-xs font-bold text-[#565959]">Quote (optional)</label>
+                        <textarea
+                          rows={2}
+                          maxLength={300}
+                          value={mod.quote || ''}
+                          onChange={(e) => handleUpdateModule(idx, { quote: e.target.value })}
+                          placeholder="Something you or your founder actually says about the work"
+                          className="w-full px-2.5 py-1.5 border border-[#D5D9D9] rounded-lg bg-white italic"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="block text-xs font-bold text-[#565959]">Who said it</label>
+                        <input
+                          type="text"
+                          maxLength={80}
+                          value={mod.author || ''}
+                          onChange={(e) => handleUpdateModule(idx, { author: e.target.value })}
+                          placeholder="e.g. Meera Singh, founder"
+                          className="w-full px-2.5 py-1.5 border border-[#D5D9D9] rounded-lg bg-white"
+                        />
+                      </div>
+                    </>
                   )}
                 </div>
               </div>
