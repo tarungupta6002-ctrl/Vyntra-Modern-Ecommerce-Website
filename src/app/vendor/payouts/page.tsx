@@ -136,15 +136,15 @@ export default function VendorPayoutsPage() {
       />
 
       <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
-        <div className="rounded-xl border border-[#D5D9D9] bg-white px-4 py-3">
+        <div className="rounded-xl border border-[#E3DDEA] bg-white px-4 py-3">
           <p className="text-xs text-[#565959]">Commission</p>
           <p className="mt-0.5 font-semibold">{data ? `${data.platformCommissionRate}% of each sale` : '—'}</p>
         </div>
-        <div className="rounded-xl border border-[#D5D9D9] bg-white px-4 py-3">
+        <div className="rounded-xl border border-[#E3DDEA] bg-white px-4 py-3">
           <p className="text-xs text-[#565959]">Tax on commission</p>
           <p className="mt-0.5 font-semibold text-[#B7791F]">Pending CA confirmation</p>
         </div>
-        <div className="rounded-xl border border-[#D5D9D9] bg-white px-4 py-3">
+        <div className="rounded-xl border border-[#E3DDEA] bg-white px-4 py-3">
           <p className="text-xs text-[#565959]">When you get paid</p>
           <p className="mt-0.5 font-semibold">After delivery and confirmed payment</p>
           <p className="mt-0.5 text-xs text-[#565959]">For Cash on Delivery, once the courier hands the cash to Vyntra</p>
@@ -179,14 +179,14 @@ export default function VendorPayoutsPage() {
                 {data.payoutAccount.bankName || 'your bank account'} ending {data.payoutAccount.last4}
               </span>
               {data.payoutAccount.ifsc ? ` (IFSC ${data.payoutAccount.ifsc})` : ''}. Each payout shows the bank UTR so you can match it in your statement.{' '}
-              <Link href="/vendor/bank-account" className="font-semibold text-[#007185] hover:underline">
+              <Link href="/vendor/bank-account" className="font-semibold text-[#6A35A8] hover:underline">
                 Change account
               </Link>
             </>
           ) : (
             <span className="font-semibold text-rose-600">
               No approved bank account, so payouts can&apos;t be sent yet.{' '}
-              <Link href="/vendor/bank-account" className="text-[#007185] underline">
+              <Link href="/vendor/bank-account" className="text-[#6A35A8] underline">
                 Add your bank account
               </Link>
             </span>
@@ -195,7 +195,7 @@ export default function VendorPayoutsPage() {
       )}
 
       {/* Tabs */}
-      <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-[#D5D9D9]">
+      <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-[#E3DDEA]">
         {(
           [
             ['items', 'Earnings by item', data?.items.length || 0],
@@ -209,7 +209,7 @@ export default function VendorPayoutsPage() {
             aria-selected={activeTab === key}
             onClick={() => setActiveTab(key)}
             className={`-mb-px shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-semibold transition-colors ${
-              activeTab === key ? 'border-[#F2B705] text-[#0F1111]' : 'border-transparent text-[#565959] hover:text-[#0F1111]'
+              activeTab === key ? 'border-[#6A35A8] text-[#0F1111]' : 'border-transparent text-[#565959] hover:text-[#0F1111]'
             }`}
           >
             {label} <span className="ml-1 text-xs font-normal text-[#6F7373]">{count}</span>
@@ -219,10 +219,10 @@ export default function VendorPayoutsPage() {
 
       {/* Tab 1: Product-wise Items Table */}
       {activeTab === 'items' && (
-        <div className="bg-white rounded-2xl shadow-sm border border-[#D5D9D9] overflow-hidden">
+        <div className="bg-white rounded-2xl shadow-sm border border-[#E3DDEA] overflow-hidden">
           {isLoading ? (
             <div className="p-12 text-center text-xs text-[#565959]">
-              <CometSpinner className="h-12 w-12 mx-auto mb-2 block text-[#007185]" />
+              <CometSpinner className="h-12 w-12 mx-auto mb-2 block text-[#6A35A8]" />
               Loading product financial entries...
             </div>
           ) : error ? (
@@ -240,7 +240,7 @@ export default function VendorPayoutsPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-[#F7F8F8] border-b border-[#D5D9D9] text-[#565959] font-bold uppercase tracking-wider text-[11px]">
+                  <tr className="bg-[#F8F6FB] border-b border-[#E3DDEA] text-[#565959] font-bold uppercase tracking-wider text-[11px]">
                     <th className="py-3 px-4">Order &amp; Date</th>
                     <th className="py-3 px-4">Product / SKU</th>
                     <th className="py-3 px-4">Delivery / Payment</th>
@@ -250,9 +250,9 @@ export default function VendorPayoutsPage() {
                     <th className="py-3 px-4 text-center">Payout Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EAEDED]">
+                <tbody className="divide-y divide-[#E3DDEA]">
                   {data.items.map((it) => (
-                    <tr key={it.id} className="hover:bg-[#F9FAFA] transition-colors">
+                    <tr key={it.id} className="hover:bg-[#F8F6FB] transition-colors">
                       <td className="py-3.5 px-4 font-mono">
                         <span className="font-bold text-[#0F1111] block">#{it.orderNumber}</span>
                         <span className="text-[11px] text-[#565959]">
@@ -337,7 +337,7 @@ export default function VendorPayoutsPage() {
                           </span>
                         ) : it.voidReason ? (
                           <span
-                            className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F0F2F2] text-[#565959] border border-[#D5D9D9]"
+                            className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F1EDF6] text-[#565959] border border-[#E3DDEA]"
                             title="No commission is charged and nothing is paid for this item."
                           >
                             {it.voidReason === 'CANCELLED' ? 'Cancelled · no earnings' : 'Returned · no earnings'}
@@ -384,7 +384,7 @@ export default function VendorPayoutsPage() {
 
       {/* Tab 2: Payout Batches Table */}
       {activeTab === 'batches' && (
-        <div className="bg-white rounded-2xl shadow-sm border border-[#D5D9D9] overflow-hidden">
+        <div className="bg-white rounded-2xl shadow-sm border border-[#E3DDEA] overflow-hidden">
           {!data || data.payouts.length === 0 ? (
             <div className="p-12 text-center text-xs text-[#565959] space-y-2">
               <Building2 className="h-8 w-8 mx-auto text-neutral-300" />
@@ -395,19 +395,19 @@ export default function VendorPayoutsPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-[#F7F8F8] border-b border-[#D5D9D9] text-[#565959] font-bold uppercase tracking-wider text-[11px]">
+                  <tr className="bg-[#F8F6FB] border-b border-[#E3DDEA] text-[#565959] font-bold uppercase tracking-wider text-[11px]">
                     <th className="py-3 px-4">Settlement Batch ID</th>
-                    <th className="py-3 px-4">Remittance Date</th>
+                    <th className="py-3 px-4">Paid on</th>
                     <th className="py-3 px-4">Payment Method</th>
                     <th className="py-3 px-4">Bank UTR / Reference</th>
                     <th className="py-3 px-4 text-center">Items Settled</th>
-                    <th className="py-3 px-4 text-right">Amount Remitted</th>
+                    <th className="py-3 px-4 text-right">Amount paid</th>
                     <th className="py-3 px-4 text-center">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EAEDED]">
+                <tbody className="divide-y divide-[#E3DDEA]">
                   {data.payouts.map((p) => (
-                    <tr key={p.id} className="hover:bg-[#F9FAFA] transition-colors">
+                    <tr key={p.id} className="hover:bg-[#F8F6FB] transition-colors">
                       <td className="py-3.5 px-4 font-mono font-bold text-[#0F1111]">
                         {p.id.slice(-8).toUpperCase()}
                       </td>
@@ -425,11 +425,11 @@ export default function VendorPayoutsPage() {
                       <td className="py-3.5 px-4 font-semibold text-[#0F1111]">
                         {p.payoutMethod.replace(/_/g, ' ')}
                       </td>
-                      <td className="py-3.5 px-4 font-mono font-bold text-[#007185]">
+                      <td className="py-3.5 px-4 font-mono font-bold text-[#6A35A8]">
                         {p.payoutReference || '—'}
                       </td>
                       <td className="py-3.5 px-4 text-center">
-                        <span className="bg-[#E2E7FF] text-[#007185] font-bold px-2 py-0.5 rounded text-[11px]">
+                        <span className="bg-[#E2E7FF] text-[#6A35A8] font-bold px-2 py-0.5 rounded text-[11px]">
                           {p.itemCount} items
                         </span>
                       </td>
@@ -452,7 +452,7 @@ export default function VendorPayoutsPage() {
 
       {/* Tab 3: Debit Adjustments & Deductions */}
       {activeTab === 'adjustments' && (
-        <div className="bg-white rounded-2xl shadow-sm border border-[#D5D9D9] overflow-hidden">
+        <div className="bg-white rounded-2xl shadow-sm border border-[#E3DDEA] overflow-hidden">
           {!data || !data.adjustments || data.adjustments.length === 0 ? (
             <div className="p-12 text-center text-xs text-[#565959] space-y-2">
               <CheckCircle2 className="h-8 w-8 mx-auto text-emerald-500" />
@@ -463,7 +463,7 @@ export default function VendorPayoutsPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-[#F7F8F8] border-b border-[#D5D9D9] text-[#565959] font-bold uppercase tracking-wider text-[11px]">
+                  <tr className="bg-[#F8F6FB] border-b border-[#E3DDEA] text-[#565959] font-bold uppercase tracking-wider text-[11px]">
                     <th className="py-3 px-4">Adjustment ID</th>
                     <th className="py-3 px-4">Type</th>
                     <th className="py-3 px-4">Description</th>
@@ -474,9 +474,9 @@ export default function VendorPayoutsPage() {
                     <th className="py-3 px-4 text-center">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EAEDED]">
+                <tbody className="divide-y divide-[#E3DDEA]">
                   {data.adjustments.map((adj) => (
-                    <tr key={adj.id} className="hover:bg-[#F9FAFA] transition-colors">
+                    <tr key={adj.id} className="hover:bg-[#F8F6FB] transition-colors">
                       <td className="py-3.5 px-4 font-mono font-bold text-[#0F1111]">
                         {adj.id.slice(-8).toUpperCase()}
                       </td>
@@ -498,7 +498,7 @@ export default function VendorPayoutsPage() {
                       <td className="py-3.5 px-4 text-right font-mono font-bold text-rose-600">
                         ₹{adj.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </td>
-                      <td className="py-3.5 px-4 text-right font-mono text-[#007185] font-semibold">
+                      <td className="py-3.5 px-4 text-right font-mono text-[#6A35A8] font-semibold">
                         ₹{adj.totalAllocated.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </td>
                       <td className="py-3.5 px-4 text-right font-mono font-bold text-sm text-[#0F1111]">

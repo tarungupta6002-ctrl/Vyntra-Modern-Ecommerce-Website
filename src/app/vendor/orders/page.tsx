@@ -262,7 +262,7 @@ function VendorOrdersContent() {
     const storeName =
       session?.vendorApplication?.storeName ||
       session?.vendorProfile?.storeName ||
-      'Your Atelier';
+      'Your store';
 
     return (
       <div className="max-w-xl mx-auto my-12 bg-white rounded-xl border border-amber-200/80 p-8 text-center space-y-4 shadow-sm">
@@ -281,14 +281,14 @@ function VendorOrdersContent() {
         <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link
             href="/vendor/products"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#FFD814] hover:bg-[#F7CA00] text-[#0F1111] text-xs font-bold shadow-sm"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white text-xs font-bold shadow-sm"
           >
             <span>View Application Status</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
           <Link
             href="/"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#F7F8F8] border border-[#D5D9D9] hover:bg-[#EAEDED] text-[#0F1111] text-xs font-semibold"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#F8F6FB] border border-[#E3DDEA] hover:bg-[#F1EDF6] text-[#0F1111] text-xs font-semibold"
           >
             <span>Return to Storefront</span>
           </Link>
@@ -318,12 +318,12 @@ function VendorOrdersContent() {
         <div
           className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2.5 animate-in fade-in slide-in-from-bottom-2 duration-200 ${
             toast.type === 'success'
-              ? 'bg-[#007185] text-white'
+              ? 'bg-[#6A35A8] text-white'
               : 'bg-rose-600 text-white'
           }`}
         >
           {toast.type === 'success' ? (
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#FFD814]" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#6A35A8]" />
           ) : (
             <AlertCircle className="h-4 w-4 shrink-0" />
           )}
@@ -353,7 +353,7 @@ function VendorOrdersContent() {
       />
 
       {/* Filter Tabs & Search Bar */}
-      <div className="bg-white p-4 rounded-xl border border-[#D5D9D9] shadow-sm space-y-4">
+      <div className="bg-white p-4 rounded-xl border border-[#E3DDEA] shadow-sm space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           {/* Status Tabs */}
           <div className="flex flex-wrap items-center gap-1.5">
@@ -376,8 +376,8 @@ function VendorOrdersContent() {
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
                     isActive
-                      ? 'bg-[#131921] text-white shadow-sm'
-                      : 'bg-[#F7F8F8] text-[#565959] hover:bg-[#EAEDED] hover:text-[#0F1111]'
+                      ? 'bg-[#3B1F5C] text-white shadow-sm'
+                      : 'bg-[#F8F6FB] text-[#565959] hover:bg-[#F1EDF6] hover:text-[#0F1111]'
                   }`}
                 >
                   <span>{tab.label}</span>
@@ -385,7 +385,7 @@ function VendorOrdersContent() {
                     <span
                       className={`text-[10px] px-1.5 py-0.2 rounded-full ${
                         isActive
-                          ? 'bg-[#FFD814] text-[#0F1111]'
+                          ? 'bg-[#3B1F5C] text-white'
                           : 'bg-[#D5D9D9] text-[#565959]'
                       }`}
                     >
@@ -405,13 +405,13 @@ function VendorOrdersContent() {
                 placeholder="Search Order #, Customer, or Product..."
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-[#D5D9D9] focus:outline-none focus:border-[#007185] bg-white text-[#0F1111]"
+                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-[#E3DDEA] focus:outline-none focus:border-[#6A35A8] bg-white text-[#0F1111]"
               />
               <Search className="h-3.5 w-3.5 text-[#565959] absolute left-2.5 top-1/2 -translate-y-1/2" />
             </div>
             <button
               type="submit"
-              className="px-3 py-1.5 bg-[#FFD814] hover:bg-[#F7CA00] text-[#0F1111] text-xs font-bold rounded-lg shadow-xs transition-colors shrink-0"
+              className="px-3 py-1.5 bg-[#3B1F5C] hover:bg-[#2C1745] text-white text-xs font-bold rounded-full shadow-xs transition-colors shrink-0"
             >
               Filter
             </button>
@@ -419,7 +419,7 @@ function VendorOrdersContent() {
               <button
                 type="button"
                 onClick={handleClearFilters}
-                className="text-xs text-[#007185] hover:underline font-semibold shrink-0"
+                className="text-xs text-[#6A35A8] hover:underline font-semibold shrink-0"
               >
                 Reset
               </button>
@@ -430,7 +430,7 @@ function VendorOrdersContent() {
 
       {/* Orders List Content */}
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-[#D5D9D9] bg-white py-16" aria-live="polite">
+        <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-[#E3DDEA] bg-white py-16" aria-live="polite">
           <CometSpinner className="h-12 w-12" decorative />
           <p className="text-sm text-[#565959]">Loading orders…</p>
         </div>
@@ -441,14 +441,14 @@ function VendorOrdersContent() {
           <button
             type="button"
             onClick={() => fetchOrders(page, statusFilter, searchQuery)}
-            className="text-xs font-bold text-[#007185] underline"
+            className="text-xs font-bold text-[#6A35A8] underline"
           >
             Retry Loading
           </button>
         </div>
       ) : orders.length === 0 ? (
-        <div className="bg-white rounded-xl border border-[#D5D9D9] p-12 text-center space-y-3">
-          <div className="w-12 h-12 rounded-full bg-[#EAEDED] text-[#565959] flex items-center justify-center mx-auto">
+        <div className="bg-white rounded-xl border border-[#E3DDEA] p-12 text-center space-y-3">
+          <div className="w-12 h-12 rounded-full bg-[#F1EDF6] text-[#565959] flex items-center justify-center mx-auto">
             <Package className="h-6 w-6" />
           </div>
           <h3 className="text-base font-bold text-[#0F1111]">No Orders Found</h3>
@@ -463,7 +463,7 @@ function VendorOrdersContent() {
             <button
               type="button"
               onClick={handleClearFilters}
-              className="px-4 py-2 bg-[#FFD814] hover:bg-[#F7CA00] text-[#0F1111] text-xs font-bold rounded-lg shadow-sm"
+              className="px-4 py-2 bg-[#3B1F5C] hover:bg-[#2C1745] text-white text-xs font-bold rounded-full shadow-sm"
             >
               Show All Orders
             </button>
@@ -474,10 +474,10 @@ function VendorOrdersContent() {
           {orders.map((order) => (
             <div
               key={order.id}
-              className="bg-white rounded-xl border border-[#D5D9D9] shadow-sm overflow-hidden"
+              className="bg-white rounded-xl border border-[#E3DDEA] shadow-sm overflow-hidden"
             >
               {/* Order Card Header */}
-              <div className="bg-[#F7F8F8] text-[#0F1111] px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#D5D9D9]">
+              <div className="bg-[#F8F6FB] text-[#0F1111] px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#E3DDEA]">
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="flex items-center gap-1.5">
                     <span className="text-xs text-[#565959]">Order</span>
@@ -506,11 +506,11 @@ function VendorOrdersContent() {
                 <div className="flex items-center gap-2.5">
                   <Link
                     href={`/vendor/orders/${order.orderNumber}`}
-                    className="text-xs font-semibold text-[#007185] hover:underline"
+                    className="text-xs font-semibold text-[#6A35A8] hover:underline"
                   >
                     View details
                   </Link>
-                  <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${order.paymentMethod === 'COD' ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-[#D5D9D9] bg-white text-[#565959]'}`}>
+                  <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${order.paymentMethod === 'COD' ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-[#E3DDEA] bg-white text-[#565959]'}`}>
                     {order.paymentMethod === 'COD' ? 'Cash on Delivery' : 'Paid online'}
                   </span>
                   <span className="text-sm font-bold text-[#0F1111]">{formatINR(order.vendorSubtotal)}</span>
@@ -520,7 +520,7 @@ function VendorOrdersContent() {
               {/* Order Content Grid: Shipping Details + Vendor's Items */}
               <div className="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Left 4 Cols: Fulfillment Shipping Address */}
-                <div className="lg:col-span-4 bg-[#F7F8F8] rounded-xl p-4 border border-[#D5D9D9] flex flex-col justify-between gap-4">
+                <div className="lg:col-span-4 bg-[#F8F6FB] rounded-xl p-4 border border-[#E3DDEA] flex flex-col justify-between gap-4">
                   <div className="space-y-2">
                     <div className="flex items-center gap-1.5 text-xs font-semibold text-[#565959]">
                       <MapPin className="h-4 w-4" />
@@ -551,7 +551,7 @@ function VendorOrdersContent() {
                     )}
                   </div>
 
-                  <div className="pt-2 border-t border-[#D5D9D9] flex items-center justify-between text-[11px] text-[#565959]">
+                  <div className="pt-2 border-t border-[#E3DDEA] flex items-center justify-between text-[11px] text-[#565959]">
                     <span>Status</span>
                     <span className="font-bold text-[#0F1111]">
                       {order.items.every((i) => i.status === 'SHIPPED')
@@ -567,7 +567,7 @@ function VendorOrdersContent() {
 
                 {/* Right 8 Cols: Vendor's Own Items in this Order */}
                 <div className="lg:col-span-8 space-y-4">
-                  <div className="flex items-center justify-between text-xs pb-1 border-b border-[#EAEDED]">
+                  <div className="flex items-center justify-between text-xs pb-1 border-b border-[#E3DDEA]">
                     <span className="font-semibold text-[#565959]">
                       Your items ({order.items.length})
                     </span>
@@ -583,10 +583,10 @@ function VendorOrdersContent() {
                       return (
                         <div
                           key={item.id}
-                          className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-3.5 rounded-xl border border-[#D5D9D9] hover:border-[#007185]/40 transition-all bg-white"
+                          className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-3.5 rounded-xl border border-[#E3DDEA] hover:border-[#6A35A8]/40 transition-all bg-white"
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-16 h-20 rounded-lg overflow-hidden bg-[#F7F8F8] shrink-0 relative border border-[#EAEDED]">
+                            <div className="w-16 h-20 rounded-lg overflow-hidden bg-[#F8F6FB] shrink-0 relative border border-[#E3DDEA]">
                               {item.image ? (
                               <Image
                                 src={item.image}
@@ -598,7 +598,7 @@ function VendorOrdersContent() {
                             </div>
 
                             <div className="space-y-0.5 min-w-0">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#007185] bg-[#E7F4F5] px-1.5 py-0.2 rounded">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#6A35A8] bg-[#F4EEFA] px-1.5 py-0.2 rounded">
                                 {item.brand}
                               </span>
                               <h4 className="text-xs font-bold text-[#0F1111] truncate max-w-sm leading-snug">
@@ -615,13 +615,13 @@ function VendorOrdersContent() {
                               </div>
                               <div className="text-xs font-bold text-[#0F1111] pt-1">
                                 Qty {item.quantity} × {formatINR(item.unitPrice)} ={' '}
-                                <span className="text-[#007185] font-mono">{formatINR(item.totalPrice)}</span>
+                                <span className="text-[#6A35A8] font-mono">{formatINR(item.totalPrice)}</span>
                               </div>
                             </div>
                           </div>
 
                           {/* Fulfillment Actions & Status Pill */}
-                          <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#EAEDED]">
+                          <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#E3DDEA]">
                             {/* Status Pill */}
                             <div>
                               {item.status === 'PENDING' && (
@@ -663,7 +663,7 @@ function VendorOrdersContent() {
                                   type="button"
                                   disabled={isUpdating}
                                   onClick={() => handleUpdateStatus(order.id, item.id, 'PROCESSING')}
-                                  className="px-3.5 py-1.5 rounded-lg bg-[#FFD814] hover:bg-[#F7CA00] text-[#0F1111] text-xs font-bold shadow-xs transition-all disabled:opacity-50 flex items-center gap-1.5"
+                                  className="px-3.5 py-1.5 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white text-xs font-bold shadow-xs transition-all disabled:opacity-50 flex items-center gap-1.5"
                                 >
                                   {isUpdating ? (
                                     <CometSpinner className="h-4 w-4 text-[#0F1111]" decorative />
@@ -679,7 +679,7 @@ function VendorOrdersContent() {
                                   type="button"
                                   disabled={isUpdating}
                                   onClick={() => handleUpdateStatus(order.id, item.id, 'SHIPPED')}
-                                  className="px-3.5 py-1.5 rounded-lg bg-[#007185] hover:bg-[#004B57] text-white text-xs font-bold shadow-xs transition-all disabled:opacity-50 flex items-center gap-1.5"
+                                  className="px-3.5 py-1.5 rounded-lg bg-[#6A35A8] hover:bg-[#4F2585] text-white text-xs font-bold shadow-xs transition-all disabled:opacity-50 flex items-center gap-1.5"
                                 >
                                   {isUpdating ? (
                                     <CometSpinner className="h-4 w-4 text-white" decorative />
@@ -714,7 +714,7 @@ function VendorOrdersContent() {
 
           {/* Pagination Controls */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between p-4 bg-white rounded-xl border border-[#D5D9D9] shadow-sm text-xs">
+            <div className="flex items-center justify-between p-4 bg-white rounded-xl border border-[#E3DDEA] shadow-sm text-xs">
               <span className="text-[#565959]">
                 Showing page <strong className="text-[#0F1111]">{page}</strong> of{' '}
                 <strong className="text-[#0F1111]">{totalPages}</strong> ({totalCount} total items)
@@ -725,7 +725,7 @@ function VendorOrdersContent() {
                   type="button"
                   disabled={page <= 1 || isLoading}
                   onClick={() => fetchOrders(page - 1, statusFilter, searchQuery)}
-                  className="px-3 py-1.5 rounded-lg border border-[#D5D9D9] text-[#0F1111] font-semibold hover:bg-[#F7FAFA] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
+                  className="px-3 py-1.5 rounded-lg border border-[#E3DDEA] text-[#0F1111] font-semibold hover:bg-[#F8F6FB] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                   <span>Previous</span>
@@ -734,7 +734,7 @@ function VendorOrdersContent() {
                   type="button"
                   disabled={page >= totalPages || isLoading}
                   onClick={() => fetchOrders(page + 1, statusFilter, searchQuery)}
-                  className="px-3 py-1.5 rounded-lg border border-[#D5D9D9] text-[#0F1111] font-semibold hover:bg-[#F7FAFA] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
+                  className="px-3 py-1.5 rounded-lg border border-[#E3DDEA] text-[#0F1111] font-semibold hover:bg-[#F8F6FB] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
                 >
                   <span>Next</span>
                   <ChevronRight className="h-3.5 w-3.5" />

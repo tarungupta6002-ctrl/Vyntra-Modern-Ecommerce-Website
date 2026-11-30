@@ -137,7 +137,7 @@ export default function AdminOffersPage() {
       />
 
       {/* Filter & Search Bar */}
-      <div className="bg-white border border-[#D5D9D9] rounded-xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white border border-[#E3DDEA] rounded-xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-1.5 overflow-x-auto">
           {['ALL', 'ACTIVE', 'SUSPENDED', 'INACTIVE'].map((status) => (
             <button
@@ -145,8 +145,8 @@ export default function AdminOffersPage() {
               onClick={() => setStatusFilter(status)}
               className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-colors whitespace-nowrap ${
                 statusFilter === status
-                  ? 'bg-[#007185] text-white'
-                  : 'bg-[#F7F8F8] text-[#565959] hover:bg-[#E3E6E6] hover:text-[#0F1111]'
+                  ? 'bg-[#6A35A8] text-white'
+                  : 'bg-[#F8F6FB] text-[#565959] hover:bg-[#E3E6E6] hover:text-[#0F1111]'
               }`}
             >
               {status}
@@ -161,16 +161,16 @@ export default function AdminOffersPage() {
             placeholder="Search by product, vendor or offer ID..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 text-xs border border-[#D5D9D9] rounded-lg bg-white focus:outline-none focus:border-[#007185]"
+            className="w-full pl-8 pr-3 py-1.5 text-xs border border-[#E3DDEA] rounded-lg bg-white focus:outline-none focus:border-[#6A35A8]"
           />
         </div>
       </div>
 
       {/* Offers Table */}
-      <div className="bg-white border border-[#D5D9D9] rounded-xl shadow-sm overflow-hidden">
+      <div className="bg-white border border-[#E3DDEA] rounded-xl shadow-sm overflow-hidden">
         {loading ? (
           <div className="py-24 text-center space-y-2">
-            <CometSpinner className="h-12 w-12 mx-auto block text-[#007185]" />
+            <CometSpinner className="h-12 w-12 mx-auto block text-[#6A35A8]" />
             <p className="text-xs text-[#565959]">Loading marketplace offers...</p>
           </div>
         ) : filteredOffers.length === 0 ? (
@@ -182,7 +182,7 @@ export default function AdminOffersPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-[#F7F8F8] text-[#565959] border-b border-[#D5D9D9] font-bold">
+              <thead className="bg-[#F8F6FB] text-[#565959] border-b border-[#E3DDEA] font-bold">
                 <tr>
                   <th className="py-3 px-4">Master Product</th>
                   <th className="py-3 px-4">Seller / Store</th>
@@ -193,17 +193,17 @@ export default function AdminOffersPage() {
                   <th className="py-3 px-4 text-right">Moderation Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D5D9D9]">
+              <tbody className="divide-y divide-[#E3DDEA]">
                 {filteredOffers.map((off) => {
                   const isUpdating = updatingId === off.id;
                   return (
-                    <tr key={off.id} className="hover:bg-[#F7F8F8]/80 transition-colors">
+                    <tr key={off.id} className="hover:bg-[#F8F6FB]/80 transition-colors">
                       {/* Product */}
                       <td className="py-3 px-4">
                         <Link
                           href={`/products/${off.productSlug || off.productId}`}
                           target="_blank"
-                          className="font-bold text-[#0F1111] hover:text-[#007185] flex items-center gap-1 group"
+                          className="font-bold text-[#0F1111] hover:text-[#6A35A8] flex items-center gap-1 group"
                         >
                           <span className="truncate max-w-[220px]" title={off.productTitle}>
                             {off.productTitle}
@@ -219,7 +219,7 @@ export default function AdminOffersPage() {
                           <span className="font-semibold text-[#0F1111]">{off.vendorStoreName}</span>
                           {off.isVendorVerified && (
                             <span title="Verified seller">
-                              <ShieldCheck className="w-3.5 h-3.5 text-[#007185]" />
+                              <ShieldCheck className="w-3.5 h-3.5 text-[#6A35A8]" />
                             </span>
                           )}
                         </div>
@@ -266,7 +266,7 @@ export default function AdminOffersPage() {
                               ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                               : off.status === 'SUSPENDED'
                               ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                              : 'bg-[#F0F2F2] text-[#333333] border border-[#D5D9D9]'
+                              : 'bg-[#F1EDF6] text-[#333333] border border-[#E3DDEA]'
                           }`}
                         >
                           {off.status}

@@ -62,10 +62,10 @@ interface VendorOrderDetails {
 const STATUS: Record<string, { label: string; tone: string }> = {
   PENDING: { label: 'To pack', tone: 'bg-amber-50 text-amber-800' },
   PROCESSING: { label: 'Packed', tone: 'bg-sky-50 text-sky-800' },
-  SHIPPED: { label: 'Shipped', tone: 'bg-[#E7F4F5] text-[#005B6B]' },
+  SHIPPED: { label: 'Shipped', tone: 'bg-[#F4EEFA] text-[#4F2585]' },
   DELIVERED: { label: 'Delivered', tone: 'bg-emerald-50 text-emerald-800' },
   CANCELLED: { label: 'Cancelled', tone: 'bg-rose-50 text-rose-800' },
-  RETURNED: { label: 'Returned', tone: 'bg-[#F0F2F2] text-[#0F1111]' },
+  RETURNED: { label: 'Returned', tone: 'bg-[#F1EDF6] text-[#0F1111]' },
 };
 
 export default function VendorOrderDetailPage({ params }: { params: { id: string } }) {
@@ -192,7 +192,7 @@ export default function VendorOrderDetailPage({ params }: { params: { id: string
   if (isLoading) {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3" role="status">
-        <CometSpinner className="h-12 w-12 text-[#007185]" />
+        <CometSpinner className="h-12 w-12 text-[#6A35A8]" />
         <span className="text-sm text-[#565959]">Loading order…</span>
       </div>
     );
@@ -201,7 +201,7 @@ export default function VendorOrderDetailPage({ params }: { params: { id: string
   // 2. Not this seller's order, or not found
   if (errorStatus === 403 || errorStatus === 404 || !order) {
     return (
-      <div className="mx-auto my-12 max-w-md space-y-3 rounded-xl border border-[#D5D9D9] bg-white p-8 text-center">
+      <div className="mx-auto my-12 max-w-md space-y-3 rounded-xl border border-[#E3DDEA] bg-white p-8 text-center">
         <Package className="mx-auto h-8 w-8 text-[#565959]" aria-hidden="true" />
         <h1 className="text-lg font-semibold text-[#0F1111]">
           {errorStatus === 403 ? 'This order has no items from your store' : 'Order not found'}
@@ -225,7 +225,7 @@ export default function VendorOrderDetailPage({ params }: { params: { id: string
   // 3. The order: what to ship, where to, and the next step for each item
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <Link href="/vendor/orders" className="inline-flex items-center gap-1 text-sm text-[#565959] hover:text-[#007185]">
+      <Link href="/vendor/orders" className="inline-flex items-center gap-1 text-sm text-[#565959] hover:text-[#6A35A8]">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Orders
       </Link>
@@ -265,11 +265,11 @@ export default function VendorOrderDetailPage({ params }: { params: { id: string
 
           {order.items.map((item) => {
             const isUpdating = updatingItemId === item.id;
-            const status = STATUS[item.status] || { label: humanize(item.status), tone: 'bg-[#F0F2F2] text-[#0F1111]' };
+            const status = STATUS[item.status] || { label: humanize(item.status), tone: 'bg-[#F1EDF6] text-[#0F1111]' };
             return (
-              <article key={item.id} className="rounded-xl border border-[#D5D9D9] bg-white p-4">
+              <article key={item.id} className="rounded-xl border border-[#E3DDEA] bg-white p-4">
                 <div className="flex items-start gap-4">
-                  <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-lg border border-[#EAEDED] bg-[#F7F8F8]">
+                  <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-lg border border-[#E3DDEA] bg-[#F8F6FB]">
                     {item.image ? (
                       <Image src={item.image} alt="" fill className="object-cover" />
                     ) : (
@@ -279,7 +279,7 @@ export default function VendorOrderDetailPage({ params }: { params: { id: string
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <h3 className="text-sm font-semibold leading-snug text-[#0F1111]">
-                        <Link href={`/products/${item.slug}`} target="_blank" className="hover:text-[#007185] hover:underline">
+                        <Link href={`/products/${item.slug}`} target="_blank" className="hover:text-[#6A35A8] hover:underline">
                           {item.title}
                         </Link>
                       </h3>
@@ -302,7 +302,7 @@ export default function VendorOrderDetailPage({ params }: { params: { id: string
                 </div>
 
                 {(item.status === 'PENDING' || item.status === 'PROCESSING' || (item.status === 'SHIPPED' && order.trackingNumber)) && (
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#EAEDED] pt-3">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E3DDEA] pt-3">
                     {item.status === 'PENDING' && (
                       <>
                         <p className="text-sm text-[#565959]">Pack the item, then mark it packed.</p>
@@ -341,7 +341,7 @@ export default function VendorOrderDetailPage({ params }: { params: { id: string
                         {trackingUrl && (
                           <>
                             {' '}
-                            <a href={trackingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-medium text-[#007185] hover:underline">
+                            <a href={trackingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-medium text-[#6A35A8] hover:underline">
                               Track
                               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                             </a>
@@ -359,7 +359,7 @@ export default function VendorOrderDetailPage({ params }: { params: { id: string
         {/* Where it goes */}
         <aside className="space-y-3 lg:col-span-4" aria-labelledby="ship-to-heading">
           <h2 id="ship-to-heading" className="text-base font-semibold text-[#0F1111]">Ship to</h2>
-          <div className="space-y-2 rounded-xl border border-[#D5D9D9] bg-white p-4 text-sm text-[#0F1111]">
+          <div className="space-y-2 rounded-xl border border-[#E3DDEA] bg-white p-4 text-sm text-[#0F1111]">
             {order.shippingAddress ? (
               <>
                 <p className="font-semibold">{order.shippingAddress.fullName}</p>
@@ -372,7 +372,7 @@ export default function VendorOrderDetailPage({ params }: { params: { id: string
                 </p>
                 <p className="flex items-center gap-1.5 pt-1">
                   <Phone className="h-4 w-4 text-[#565959]" aria-hidden="true" />
-                  <a href={`tel:${order.shippingAddress.phone}`} className="tabular-nums hover:text-[#007185]">
+                  <a href={`tel:${order.shippingAddress.phone}`} className="tabular-nums hover:text-[#6A35A8]">
                     {order.shippingAddress.phone}
                   </a>
                 </p>
@@ -392,13 +392,13 @@ export default function VendorOrderDetailPage({ params }: { params: { id: string
       {/* Add tracking and ship */}
       {dispatchModalItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div role="dialog" aria-modal="true" aria-labelledby="dispatch-title" className="max-h-[90vh] w-full max-w-md space-y-4 overflow-y-auto rounded-xl border border-[#D5D9D9] bg-white p-6 shadow-xl">
+          <div role="dialog" aria-modal="true" aria-labelledby="dispatch-title" className="max-h-[90vh] w-full max-w-md space-y-4 overflow-y-auto rounded-xl border border-[#E3DDEA] bg-white p-6 shadow-xl">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 id="dispatch-title" className="text-lg font-semibold text-[#0F1111]">Add tracking and ship</h3>
                 <p className="mt-1 text-sm text-[#565959]">{dispatchModalItem.title}</p>
               </div>
-              <button type="button" onClick={() => setDispatchModalItem(null)} className="rounded-lg p-1 text-[#565959] hover:bg-[#F7F8F8]" aria-label="Close">
+              <button type="button" onClick={() => setDispatchModalItem(null)} className="rounded-lg p-1 text-[#565959] hover:bg-[#F8F6FB]" aria-label="Close">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -410,7 +410,7 @@ export default function VendorOrderDetailPage({ params }: { params: { id: string
                   id="courier"
                   value={courierPartnerInput}
                   onChange={(e) => setCourierPartnerInput(e.target.value)}
-                  className="w-full rounded-lg border border-[#D5D9D9] bg-white px-3 py-2 text-sm focus:border-[#007185] focus:outline-none focus:ring-1 focus:ring-[#007185]"
+                  className="w-full rounded-lg border border-[#E3DDEA] bg-white px-3 py-2 text-sm focus:border-[#6A35A8] focus:outline-none focus:ring-1 focus:ring-[#6A35A8]"
                 >
                   <option value="Delhivery">Delhivery</option>
                   <option value="Blue Dart">Blue Dart</option>
@@ -433,7 +433,7 @@ export default function VendorOrderDetailPage({ params }: { params: { id: string
                   autoComplete="off"
                   value={trackingNumberInput}
                   onChange={(e) => setTrackingNumberInput(e.target.value)}
-                  className="w-full rounded-lg border border-[#D5D9D9] px-3 py-2 text-sm tabular-nums focus:border-[#007185] focus:outline-none focus:ring-1 focus:ring-[#007185]"
+                  className="w-full rounded-lg border border-[#E3DDEA] px-3 py-2 text-sm tabular-nums focus:border-[#6A35A8] focus:outline-none focus:ring-1 focus:ring-[#6A35A8]"
                 />
                 <p className="mt-1 text-xs text-[#565959]">From the courier&apos;s receipt. The customer sees it on their order.</p>
               </div>
@@ -442,7 +442,7 @@ export default function VendorOrderDetailPage({ params }: { params: { id: string
                 <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{dispatchError}</p>
               )}
 
-              <div className="flex items-center justify-end gap-2 border-t border-[#EAEDED] pt-4">
+              <div className="flex items-center justify-end gap-2 border-t border-[#E3DDEA] pt-4">
                 <button type="button" onClick={() => setDispatchModalItem(null)} className={vendorButton.secondary}>
                   Cancel
                 </button>

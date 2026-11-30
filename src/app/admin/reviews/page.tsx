@@ -208,7 +208,7 @@ export default function AdminReviewsPage() {
               ? 'bg-emerald-950 text-emerald-100 border-emerald-800'
               : toast.type === 'error'
               ? 'bg-rose-950 text-rose-100 border-rose-800'
-              : 'bg-[#232F3E] text-white border-white/20'
+              : 'bg-[#2C1745] text-white border-white/20'
           }`}
         >
           <span>{toast.message}</span>
@@ -231,7 +231,7 @@ export default function AdminReviewsPage() {
       />
 
       {/* Controls: Search & Status Filters */}
-      <div className="bg-white p-4 rounded-xl border border-[#D5D9D9] shadow-sm space-y-3">
+      <div className="bg-white p-4 rounded-xl border border-[#E3DDEA] shadow-sm space-y-3">
         <div className="flex flex-col md:flex-row items-center justify-between gap-3">
           {/* Status Pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-1 md:pb-0">
@@ -248,8 +248,8 @@ export default function AdminReviewsPage() {
                 onClick={() => setSelectedStatus(tab.value)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                   selectedStatus === tab.value
-                    ? 'bg-[#0F1111] text-white shadow-sm'
-                    : 'bg-[#F7F8F8] text-[#565959] hover:bg-[#EAEDED] hover:text-[#0F1111]'
+                    ? 'bg-[#3B1F5C] text-white shadow-sm'
+                    : 'bg-[#F8F6FB] text-[#565959] hover:bg-[#F1EDF6] hover:text-[#0F1111]'
                 }`}
               >
                 <span>{tab.label}</span>
@@ -273,12 +273,12 @@ export default function AdminReviewsPage() {
                 placeholder="Search product, customer or text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-xs bg-[#F7F8F8] border border-[#D5D9D9] rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#007185]"
+                className="w-full pl-9 pr-3 py-2 text-xs bg-[#F8F6FB] border border-[#E3DDEA] rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#6A35A8]"
               />
             </div>
             <button
               type="submit"
-              className="px-3.5 py-2 bg-[#FFD814] hover:bg-[#F7CA00] text-[#0F1111] text-xs font-bold rounded-lg border border-[#FCD200] transition-colors"
+              className="px-3.5 py-2 bg-[#3B1F5C] hover:bg-[#2C1745] text-white text-xs font-bold rounded-full border border-[#3B1F5C] transition-colors"
             >
               Filter
             </button>
@@ -287,7 +287,7 @@ export default function AdminReviewsPage() {
       </div>
 
       {/* Reviews Table / List */}
-      <div className="bg-white rounded-xl border border-[#D5D9D9] shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-[#E3DDEA] shadow-sm overflow-hidden">
         {isLoading && (
           <div className="p-12 text-center space-y-3">
             <CometSpinner className="h-12 w-12 mx-auto block" />
@@ -308,13 +308,13 @@ export default function AdminReviewsPage() {
         )}
 
         {!isLoading && reviews.length > 0 && (
-          <div className="divide-y divide-[#D5D9D9]">
+          <div className="divide-y divide-[#E3DDEA]">
             {reviews.map((rev) => (
-              <div key={rev.id} className="p-5 hover:bg-[#F7FAFA] transition-colors space-y-4">
+              <div key={rev.id} className="p-5 hover:bg-[#F8F6FB] transition-colors space-y-4">
                 <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
                   {/* Left: Product & Customer Info */}
                   <div className="flex items-start gap-4 flex-1">
-                    <div className="w-14 h-16 rounded-lg overflow-hidden relative shrink-0 bg-[#EAEDED] border border-[#D5D9D9]">
+                    <div className="w-14 h-16 rounded-lg overflow-hidden relative shrink-0 bg-[#F1EDF6] border border-[#E3DDEA]">
                       {rev.product?.images?.[0]?.url ? (
                         <Image
                           src={rev.product.images[0].url}
@@ -334,7 +334,7 @@ export default function AdminReviewsPage() {
                         <Link
                           href={`/products/${rev.product?.slug || ''}`}
                           target="_blank"
-                          className="font-headline font-bold text-sm text-[#007185] hover:underline flex items-center gap-1"
+                          className="font-headline font-bold text-sm text-[#6A35A8] hover:underline flex items-center gap-1"
                         >
                           <span>{rev.product?.title}</span>
                           <ExternalLink className="h-3 w-3" />
@@ -382,7 +382,7 @@ export default function AdminReviewsPage() {
                         type="button"
                         disabled={updatingId === rev.id}
                         onClick={() => openActionModal(rev, 'APPROVED')}
-                        className="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors flex items-center gap-1 disabled:opacity-50"
+                        className="px-3 py-1.5 rounded-full text-xs font-bold bg-[#3B1F5C] hover:bg-[#2C1745] text-white transition-colors flex items-center gap-1 disabled:opacity-50"
                       >
                         <CheckCircle className="h-3.5 w-3.5" />
                         <span>Approve</span>
@@ -406,7 +406,7 @@ export default function AdminReviewsPage() {
                         type="button"
                         disabled={updatingId === rev.id}
                         onClick={() => openActionModal(rev, 'FLAGGED')}
-                        className="px-3 py-1.5 rounded-lg text-xs font-bold border border-[#D5D9D9] bg-white text-[#0F1111] hover:bg-[#F7F8F8] transition-colors flex items-center gap-1 disabled:opacity-50"
+                        className="px-3 py-1.5 rounded-lg text-xs font-bold border border-[#E3DDEA] bg-white text-[#0F1111] hover:bg-[#F8F6FB] transition-colors flex items-center gap-1 disabled:opacity-50"
                       >
                         <AlertTriangle className="h-3.5 w-3.5" />
                         <span>Flag</span>
@@ -416,14 +416,14 @@ export default function AdminReviewsPage() {
                 </div>
 
                 {/* Review Text Box */}
-                <div className="bg-[#F7F8F8] p-3.5 rounded-lg border border-[#D5D9D9] space-y-1.5">
+                <div className="bg-[#F8F6FB] p-3.5 rounded-lg border border-[#E3DDEA] space-y-1.5">
                   <div className="flex items-center gap-2">
                     <div className="flex items-center gap-0.5">
                       {[1, 2, 3, 4, 5].map((s) => (
                         <Star
                           key={s}
                           className={`h-3.5 w-3.5 ${
-                            s <= rev.rating ? 'fill-[#FF9900] text-[#FF9900]' : 'text-[#D5D9D9]'
+                            s <= rev.rating ? 'fill-[#FFA41C] text-[#FFA41C]' : 'text-[#D5D9D9]'
                           }`}
                         />
                       ))}
@@ -455,8 +455,8 @@ export default function AdminReviewsPage() {
       {/* Moderation Decision Modal */}
       {activeModalReview && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 animate-in fade-in">
-          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl border border-[#D5D9D9] space-y-5 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-[#D5D9D9]">
+          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl border border-[#E3DDEA] space-y-5 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E3DDEA]">
               <div>
                 <span className="text-[10px] font-bold text-[#565959]">
                   Review Action Confirmation
@@ -468,14 +468,14 @@ export default function AdminReviewsPage() {
               <button
                 type="button"
                 onClick={() => setActiveModalReview(null)}
-                className="p-1 rounded-lg hover:bg-[#F7F8F8] text-[#565959]"
+                className="p-1 rounded-lg hover:bg-[#F8F6FB] text-[#565959]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             <div className="space-y-3">
-              <div className="p-3 bg-[#F7F8F8] rounded-xl border border-[#D5D9D9] text-xs space-y-1">
+              <div className="p-3 bg-[#F8F6FB] rounded-xl border border-[#E3DDEA] text-xs space-y-1">
                 <p className="font-bold text-[#0F1111]">{activeModalReview.product.title}</p>
                 <p className="text-[#565959]">
                   Reviewer: {activeModalReview.user.name} ({activeModalReview.rating}★)
@@ -492,7 +492,7 @@ export default function AdminReviewsPage() {
                   value={modalNote}
                   onChange={(e) => setModalNote(e.target.value)}
                   placeholder="e.g. Approved verified purchase / Rejected due to inappropriate language..."
-                  className="w-full bg-[#F7F8F8] rounded-xl p-3 text-xs text-[#0F1111] border border-[#D5D9D9] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#007185]"
+                  className="w-full bg-[#F8F6FB] rounded-xl p-3 text-xs text-[#0F1111] border border-[#E3DDEA] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#6A35A8]"
                 />
               </div>
 
@@ -507,7 +507,7 @@ export default function AdminReviewsPage() {
               <button
                 type="button"
                 onClick={() => setActiveModalReview(null)}
-                className="w-1/2 py-2.5 rounded-xl bg-[#F7F8F8] border border-[#D5D9D9] text-[#0F1111] text-xs font-bold hover:bg-[#EAEDED] transition-all"
+                className="w-1/2 py-2.5 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA] text-[#0F1111] text-xs font-bold hover:bg-[#F1EDF6] transition-all"
               >
                 Cancel
               </button>

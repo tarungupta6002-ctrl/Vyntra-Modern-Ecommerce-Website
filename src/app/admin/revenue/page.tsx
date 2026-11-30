@@ -124,7 +124,7 @@ export default function AdminRevenuePage() {
         actions={
         <div className="flex items-center gap-2 self-stretch sm:self-auto">
           {/* Time Range Pills */}
-          <div className="inline-flex rounded-xl bg-[#F7F8F8] p-1 border border-[#D5D9D9]">
+          <div className="inline-flex rounded-xl bg-[#F8F6FB] p-1 border border-[#E3DDEA]">
             {(
               [
                 { id: 'today', label: 'Today' },
@@ -139,7 +139,7 @@ export default function AdminRevenuePage() {
                 onClick={() => setRange(t.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   range === t.id
-                    ? 'bg-[#131921] text-white shadow-sm'
+                    ? 'bg-[#3B1F5C] text-white shadow-sm'
                     : 'text-[#565959] hover:text-[#0F1111] hover:bg-white'
                 }`}
               >
@@ -152,7 +152,7 @@ export default function AdminRevenuePage() {
             type="button"
             onClick={() => fetchRevenueData(range)}
             disabled={loading}
-            className="p-2.5 rounded-xl border border-[#D5D9D9] bg-white hover:bg-[#F7F8F8] text-[#0F1111] transition-all disabled:opacity-50"
+            className="p-2.5 rounded-xl border border-[#E3DDEA] bg-white hover:bg-[#F8F6FB] text-[#0F1111] transition-all disabled:opacity-50"
             title="Refresh Data"
           >
             {loading ? <CometSpinner className="h-4 w-4 text-current" decorative /> : <RefreshCw className="h-4 w-4" />}
@@ -191,7 +191,7 @@ export default function AdminRevenuePage() {
         </div>
 
         {/* Card 2: Total Gross Platform Revenue */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-[#D5D9D9] flex flex-col justify-between min-h-[160px]">
+        <div className="bg-white rounded-xl p-6 shadow-sm border border-[#E3DDEA] flex flex-col justify-between min-h-[160px]">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[#565959]">
               Total Platform Revenue
@@ -211,7 +211,7 @@ export default function AdminRevenuePage() {
         </div>
 
         {/* Card 3: Marketplace GMV */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-[#D5D9D9] flex flex-col justify-between min-h-[160px]">
+        <div className="bg-white rounded-xl p-6 shadow-sm border border-[#E3DDEA] flex flex-col justify-between min-h-[160px]">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[#565959]">
               Gross Merchandise Value (GMV)
@@ -231,7 +231,7 @@ export default function AdminRevenuePage() {
         </div>
 
         {/* Card 4: Vendor Payouts Obligation */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-[#D5D9D9] flex flex-col justify-between min-h-[160px]">
+        <div className="bg-white rounded-xl p-6 shadow-sm border border-[#E3DDEA] flex flex-col justify-between min-h-[160px]">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[#565959]">
               Total Vendor Share
@@ -254,8 +254,8 @@ export default function AdminRevenuePage() {
       {/* 2-Column Section: Revenue Streams Breakdown & Payment Channels */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: Revenue Stream Breakdown (7 cols) */}
-        <div className="lg:col-span-7 bg-white rounded-xl p-6 shadow-sm border border-[#D5D9D9]">
-          <div className="flex items-center justify-between pb-4 border-b border-[#D5D9D9]">
+        <div className="lg:col-span-7 bg-white rounded-xl p-6 shadow-sm border border-[#E3DDEA]">
+          <div className="flex items-center justify-between pb-4 border-b border-[#E3DDEA]">
             <div>
               <h2 className="font-headline font-bold text-base text-[#0F1111]">
                 Where Vyntra's revenue comes from
@@ -282,7 +282,7 @@ export default function AdminRevenuePage() {
                   <span className="text-xs text-[#565959] ml-1.5">({commissionPercent}%)</span>
                 </div>
               </div>
-              <div className="w-full h-2.5 bg-[#F7F8F8] rounded-full overflow-hidden border border-[#E7E7E7]">
+              <div className="w-full h-2.5 bg-[#F8F6FB] rounded-full overflow-hidden border border-[#E3DDEA]">
                 <div
                   className="h-full bg-primary rounded-full transition-all duration-500"
                   style={{ width: `${commissionPercent}%` }}
@@ -302,7 +302,7 @@ export default function AdminRevenuePage() {
                   <span className="text-xs text-[#565959] ml-1.5">({packagingPercent}%)</span>
                 </div>
               </div>
-              <div className="w-full h-2.5 bg-[#F7F8F8] rounded-full overflow-hidden border border-[#E7E7E7]">
+              <div className="w-full h-2.5 bg-[#F8F6FB] rounded-full overflow-hidden border border-[#E3DDEA]">
                 <div
                   className="h-full bg-emerald-600 rounded-full transition-all duration-500"
                   style={{ width: `${packagingPercent}%` }}
@@ -322,7 +322,7 @@ export default function AdminRevenuePage() {
                   <span className="text-xs text-[#565959] ml-1.5">({codPercent}%)</span>
                 </div>
               </div>
-              <div className="w-full h-2.5 bg-[#F7F8F8] rounded-full overflow-hidden border border-[#E7E7E7]">
+              <div className="w-full h-2.5 bg-[#F8F6FB] rounded-full overflow-hidden border border-[#E3DDEA]">
                 <div
                   className="h-full bg-amber-500 rounded-full transition-all duration-500"
                   style={{ width: `${codPercent}%` }}
@@ -332,7 +332,7 @@ export default function AdminRevenuePage() {
           </div>
 
           {/* Gateway Deductions Footnote */}
-          <div className="mt-6 p-4 rounded-xl bg-[#F7F8F8] border border-[#D5D9D9] flex items-start justify-between gap-3 text-xs">
+          <div className="mt-6 p-4 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA] flex items-start justify-between gap-3 text-xs">
             <div>
               <span className="font-bold text-[#0F1111] block">Razorpay fees (estimate)</span>
               <p className="text-[11px] text-[#565959] mt-0.5">
@@ -359,8 +359,8 @@ export default function AdminRevenuePage() {
         </div>
 
         {/* Right: Payment Channels & Conversion (5 cols) */}
-        <div className="lg:col-span-5 bg-white rounded-xl p-6 shadow-sm border border-[#D5D9D9]">
-          <h2 className="font-headline font-bold text-base text-[#0F1111] pb-4 border-b border-[#D5D9D9]">
+        <div className="lg:col-span-5 bg-white rounded-xl p-6 shadow-sm border border-[#E3DDEA]">
+          <h2 className="font-headline font-bold text-base text-[#0F1111] pb-4 border-b border-[#E3DDEA]">
             How customers paid
           </h2>
 
@@ -404,7 +404,7 @@ export default function AdminRevenuePage() {
             </div>
           </div>
 
-          <div className="mt-5 pt-4 border-t border-[#D5D9D9] flex items-center justify-between text-xs text-[#565959]">
+          <div className="mt-5 pt-4 border-t border-[#E3DDEA] flex items-center justify-between text-xs text-[#565959]">
             <span>Commission rate:</span>
             <span className="tabular-nums font-bold text-[#0F1111]">{metrics?.platformCommissionRate || 10.0}% Global</span>
           </div>
@@ -412,8 +412,8 @@ export default function AdminRevenuePage() {
       </div>
 
       {/* Vendor Revenue Contribution Leaderboard */}
-      <div className="bg-white rounded-xl shadow-sm border border-[#D5D9D9] overflow-hidden">
-        <div className="p-6 border-b border-[#D5D9D9] flex items-center justify-between">
+      <div className="bg-white rounded-xl shadow-sm border border-[#E3DDEA] overflow-hidden">
+        <div className="p-6 border-b border-[#E3DDEA] flex items-center justify-between">
           <div>
             <h2 className="font-headline font-bold text-base text-[#0F1111]">
               Sales by seller
@@ -433,7 +433,7 @@ export default function AdminRevenuePage() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F7F8F8] text-[#565959] font-bold border-b border-[#D5D9D9]">
+            <thead className="bg-[#F8F6FB] text-[#565959] font-bold border-b border-[#E3DDEA]">
               <tr>
                 <th className="py-3 px-6">Merchant Store</th>
                 <th className="py-3 px-4">Units Sold</th>
@@ -443,13 +443,13 @@ export default function AdminRevenuePage() {
                 <th className="py-3 px-6 text-right">Net Seller Share</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#D5D9D9]">
+            <tbody className="divide-y divide-[#E3DDEA]">
               {vendors.length > 0 ? (
                 vendors.map((v, idx) => (
-                  <tr key={v.vendorId} className="hover:bg-[#F7F8F8]/60 transition-colors">
+                  <tr key={v.vendorId} className="hover:bg-[#F8F6FB]/60 transition-colors">
                     <td className="py-3.5 px-6">
                       <div className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-[#131921] text-white text-[10px] font-bold flex items-center justify-center">
+                        <span className="w-5 h-5 rounded-full bg-[#3B1F5C] text-white text-[10px] font-bold flex items-center justify-center">
                           {idx + 1}
                         </span>
                         <div>
@@ -482,11 +482,11 @@ export default function AdminRevenuePage() {
       </div>
 
       {/* Order-by-Order Revenue Ledger */}
-      <div className="bg-white rounded-xl shadow-sm border border-[#D5D9D9] overflow-hidden">
-        <div className="p-6 border-b border-[#D5D9D9] flex items-center justify-between">
+      <div className="bg-white rounded-xl shadow-sm border border-[#E3DDEA] overflow-hidden">
+        <div className="p-6 border-b border-[#E3DDEA] flex items-center justify-between">
           <div>
             <h2 className="font-headline font-bold text-base text-[#0F1111]">
-              Recent Order Revenue Ledger
+              Recent orders
             </h2>
             <p className="text-xs text-[#565959] mt-0.5">
               Exact revenue attribution, packaging fee, and Vyntra net cut per order
@@ -494,7 +494,7 @@ export default function AdminRevenuePage() {
           </div>
           <Link
             href="/admin/orders"
-            className="text-xs font-bold text-[#007185] hover:underline flex items-center gap-1"
+            className="text-xs font-bold text-[#6A35A8] hover:underline flex items-center gap-1"
           >
             <span>All Orders</span>
             <ExternalLink className="h-3.5 w-3.5" />
@@ -503,7 +503,7 @@ export default function AdminRevenuePage() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F7F8F8] text-[#565959] font-bold border-b border-[#D5D9D9]">
+            <thead className="bg-[#F8F6FB] text-[#565959] font-bold border-b border-[#E3DDEA]">
               <tr>
                 <th className="py-3 px-6">Order Number</th>
                 <th className="py-3 px-4">Date</th>
@@ -514,10 +514,10 @@ export default function AdminRevenuePage() {
                 <th className="py-3 px-6 text-right">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#D5D9D9]">
+            <tbody className="divide-y divide-[#E3DDEA]">
               {orders.length > 0 ? (
                 orders.map((o) => (
-                  <tr key={o.orderId} className="hover:bg-[#F7F8F8]/60 transition-colors">
+                  <tr key={o.orderId} className="hover:bg-[#F8F6FB]/60 transition-colors">
                     <td className="py-3.5 px-6">
                       <Link
                         href={`/admin/orders/${o.orderId}`}

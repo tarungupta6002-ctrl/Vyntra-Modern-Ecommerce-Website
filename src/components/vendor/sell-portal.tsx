@@ -241,8 +241,8 @@ export function SellPortal() {
 
   return (
     <div className="space-y-8 max-w-6xl mx-auto pb-24 animate-in fade-in duration-200">
-      <div className="border-b border-[#D5D9D9] pb-5">
-        <Link href="/vendor/products" className="inline-flex items-center gap-1 text-sm text-[#565959] hover:text-[#007185]">
+      <div className="border-b border-[#E3DDEA] pb-5">
+        <Link href="/vendor/products" className="inline-flex items-center gap-1 text-sm text-[#565959] hover:text-[#6A35A8]">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Products
         </Link>
@@ -267,14 +267,14 @@ export function SellPortal() {
           }}
           className={`p-5 rounded-xl border text-left transition-all relative overflow-hidden flex flex-col justify-between ${
             activeTab === 'sell-existing'
-              ? 'bg-[#007185]/5 border-[#007185] ring-1 ring-[#007185]'
-              : 'bg-white border-[#D5D9D9] hover:border-[#007185]/60 hover:bg-[#F7F8F8]'
+              ? 'bg-[#6A35A8]/5 border-[#6A35A8] ring-1 ring-[#6A35A8]'
+              : 'bg-white border-[#E3DDEA] hover:border-[#6A35A8]/60 hover:bg-[#F8F6FB]'
           }`}
         >
           <div>
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                <div className={`p-2 rounded-xl ${activeTab === 'sell-existing' ? 'bg-[#007185] text-white' : 'bg-[#F7F8F8] text-[#565959]'}`}>
+                <div className={`p-2 rounded-xl ${activeTab === 'sell-existing' ? 'bg-[#6A35A8] text-white' : 'bg-[#F8F6FB] text-[#565959]'}`}>
                   <Search className="h-5 w-5" />
                 </div>
                 <h2 className="text-base font-semibold text-[#0F1111]">It&apos;s already on Vyntra</h2>
@@ -297,14 +297,14 @@ export function SellPortal() {
           }}
           className={`p-5 rounded-xl border text-left transition-all relative overflow-hidden flex flex-col justify-between ${
             activeTab === 'request-new'
-              ? 'bg-[#007185]/5 border-[#007185] ring-1 ring-[#007185]'
-              : 'bg-white border-[#D5D9D9] hover:border-[#007185]/60 hover:bg-[#F7F8F8]'
+              ? 'bg-[#6A35A8]/5 border-[#6A35A8] ring-1 ring-[#6A35A8]'
+              : 'bg-white border-[#E3DDEA] hover:border-[#6A35A8]/60 hover:bg-[#F8F6FB]'
           }`}
         >
           <div>
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                <div className={`p-2 rounded-xl ${activeTab === 'request-new' ? 'bg-[#007185] text-white' : 'bg-[#F7F8F8] text-[#565959]'}`}>
+                <div className={`p-2 rounded-xl ${activeTab === 'request-new' ? 'bg-[#6A35A8] text-white' : 'bg-[#F8F6FB] text-[#565959]'}`}>
                   <Plus className="h-5 w-5" />
                 </div>
                 <h2 className="text-base font-semibold text-[#0F1111]">It&apos;s a new product</h2>
@@ -332,15 +332,15 @@ export function SellPortal() {
                   setSelectedProduct(null);
                   setOfferSuccess(null);
                 }}
-                className="text-xs font-bold text-[#007185] hover:underline flex items-center gap-1.5"
+                className="text-xs font-bold text-[#6A35A8] hover:underline flex items-center gap-1.5"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>Back to results</span>
               </button>
 
               {/* Master Product Header Card */}
-              <div className="bg-white rounded-xl border border-[#D5D9D9] p-6 shadow-sm flex flex-col md:flex-row items-start gap-6">
-                <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-xl border border-[#D5D9D9] overflow-hidden shrink-0 bg-[#F7F8F8] relative">
+              <div className="bg-white rounded-xl border border-[#E3DDEA] p-6 shadow-sm flex flex-col md:flex-row items-start gap-6">
+                <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-xl border border-[#E3DDEA] overflow-hidden shrink-0 bg-[#F8F6FB] relative">
                   <img
                     src={selectedProduct.image || undefined}
                     alt={selectedProduct.title}
@@ -350,7 +350,7 @@ export function SellPortal() {
 
                 <div className="flex-1 space-y-2">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-[#007185]/10 text-[#007185]">
+                    <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-[#6A35A8]/10 text-[#6A35A8]">
                       {selectedProduct.category.name}
                     </span>
 
@@ -388,7 +388,7 @@ export function SellPortal() {
                     <Link
                       href={`/products/${offerSuccess.productSlug}`}
                       target="_blank"
-                      className="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-all inline-flex items-center gap-1.5 shadow-sm"
+                      className="px-4 py-2 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white text-xs font-bold transition-all inline-flex items-center gap-1.5 shadow-sm"
                     >
                       <span>View product page</span>
                       <ExternalLink className="h-3.5 w-3.5" />
@@ -410,10 +410,10 @@ export function SellPortal() {
 
               {/* Offer Configuration Form */}
               {!offerSuccess && (
-                <form onSubmit={handleSubmitOffer} className="bg-white rounded-xl border border-[#D5D9D9] p-6 shadow-sm space-y-6">
-                  <div className="border-b border-[#D5D9D9] pb-4">
+                <form onSubmit={handleSubmitOffer} className="bg-white rounded-xl border border-[#E3DDEA] p-6 shadow-sm space-y-6">
+                  <div className="border-b border-[#E3DDEA] pb-4">
                     <h3 className="text-lg font-headline font-bold text-[#0F1111] flex items-center gap-2">
-                      <Tag className="h-5 w-5 text-[#007185]" />
+                      <Tag className="h-5 w-5 text-[#6A35A8]" />
                       <span>Your price and stock</span>
                     </h3>
                     <p className="text-xs text-[#565959] mt-0.5">
@@ -437,7 +437,7 @@ export function SellPortal() {
                       <select
                         value={condition}
                         onChange={(e) => setCondition(e.target.value as any)}
-                        className="w-full h-10 px-3 bg-white border border-[#D5D9D9] rounded-lg text-xs font-medium focus:border-[#007185] focus:outline-none"
+                        className="w-full h-10 px-3 bg-white border border-[#E3DDEA] rounded-lg text-xs font-medium focus:border-[#6A35A8] focus:outline-none"
                       >
                         <option value="NEW">New</option>
                         <option value="REFURBISHED">Refurbished</option>
@@ -451,7 +451,7 @@ export function SellPortal() {
                       <select
                         value={fulfillmentType}
                         onChange={(e) => setFulfillmentType(e.target.value as any)}
-                        className="w-full h-10 px-3 bg-white border border-[#D5D9D9] rounded-lg text-xs font-medium focus:border-[#007185] focus:outline-none"
+                        className="w-full h-10 px-3 bg-white border border-[#E3DDEA] rounded-lg text-xs font-medium focus:border-[#6A35A8] focus:outline-none"
                       >
                         <option value="SELLER_FULFILLED">I ship it from my pickup address</option>
                       </select>
@@ -464,7 +464,7 @@ export function SellPortal() {
                       <select
                         value={handlingDays}
                         onChange={(e) => setHandlingDays(e.target.value)}
-                        className="w-full h-10 px-3 bg-white border border-[#D5D9D9] rounded-lg text-xs font-medium focus:border-[#007185] focus:outline-none"
+                        className="w-full h-10 px-3 bg-white border border-[#E3DDEA] rounded-lg text-xs font-medium focus:border-[#6A35A8] focus:outline-none"
                       >
                         <option value="1">1 working day</option>
                         <option value="2">2 working days</option>
@@ -480,10 +480,10 @@ export function SellPortal() {
                       Variants ({selectedProduct.variants.length})
                     </h4>
 
-                    <div className="border border-[#D5D9D9] rounded-xl overflow-hidden overflow-x-auto">
+                    <div className="border border-[#E3DDEA] rounded-xl overflow-hidden overflow-x-auto">
                       <table className="w-full text-left text-xs">
                         <thead>
-                          <tr className="bg-[#F7F8F8] border-b border-[#D5D9D9] text-[#565959] text-xs">
+                          <tr className="bg-[#F8F6FB] border-b border-[#E3DDEA] text-[#565959] text-xs">
                             <th className="p-3 font-semibold">Variant</th>
                             <th className="p-3 font-semibold">Listed price</th>
                             <th className="p-3 font-semibold min-w-[150px]">Your SKU *</th>
@@ -492,7 +492,7 @@ export function SellPortal() {
                             <th className="p-3 font-semibold min-w-[100px]">Stock *</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#D5D9D9]">
+                        <tbody className="divide-y divide-[#E3DDEA]">
                           {selectedProduct.variants.map((variant) => {
                             const currentInput = variantInputs[variant.id] || {
                               productVariantId: variant.id,
@@ -513,7 +513,7 @@ export function SellPortal() {
                             };
 
                             return (
-                              <tr key={variant.id} className="hover:bg-[#F7F8F8]/50">
+                              <tr key={variant.id} className="hover:bg-[#F8F6FB]/50">
                                 <td className="p-3">
                                   <div className="font-bold text-[#0F1111]">
                                     {variant.name || [variant.size, variant.color].filter(Boolean).join(' / ') || 'Standard'}
@@ -535,7 +535,7 @@ export function SellPortal() {
                                     value={currentInput.sellerSku}
                                     onChange={(e) => updateField('sellerSku', e.target.value)}
                                     placeholder="Your own code"
-                                    className="w-full h-9 px-2.5 bg-white border border-[#D5D9D9] rounded-lg text-xs tabular-nums focus:border-[#007185] focus:outline-none"
+                                    className="w-full h-9 px-2.5 bg-white border border-[#E3DDEA] rounded-lg text-xs tabular-nums focus:border-[#6A35A8] focus:outline-none"
                                   />
                                 </td>
 
@@ -549,7 +549,7 @@ export function SellPortal() {
                                       step="1"
                                       value={currentInput.sellingPrice}
                                       onChange={(e) => updateField('sellingPrice', e.target.value)}
-                                      className="w-full h-9 pl-6 pr-2.5 bg-white border border-[#D5D9D9] rounded-lg text-xs font-bold text-[#0F1111] focus:border-[#007185] focus:outline-none"
+                                      className="w-full h-9 pl-6 pr-2.5 bg-white border border-[#E3DDEA] rounded-lg text-xs font-bold text-[#0F1111] focus:border-[#6A35A8] focus:outline-none"
                                     />
                                   </div>
                                 </td>
@@ -564,7 +564,7 @@ export function SellPortal() {
                                       value={currentInput.mrpPrice}
                                       onChange={(e) => updateField('mrpPrice', e.target.value)}
                                       placeholder="Optional"
-                                      className="w-full h-9 pl-6 pr-2.5 bg-white border border-[#D5D9D9] rounded-lg text-xs text-[#565959] focus:border-[#007185] focus:outline-none"
+                                      className="w-full h-9 pl-6 pr-2.5 bg-white border border-[#E3DDEA] rounded-lg text-xs text-[#565959] focus:border-[#6A35A8] focus:outline-none"
                                     />
                                   </div>
                                 </td>
@@ -577,7 +577,7 @@ export function SellPortal() {
                                     step="1"
                                     value={currentInput.stock}
                                     onChange={(e) => updateField('stock', e.target.value)}
-                                    className="w-full h-9 px-2.5 bg-white border border-[#D5D9D9] rounded-lg text-xs font-bold text-[#0F1111] focus:border-[#007185] focus:outline-none"
+                                    className="w-full h-9 px-2.5 bg-white border border-[#E3DDEA] rounded-lg text-xs font-bold text-[#0F1111] focus:border-[#6A35A8] focus:outline-none"
                                   />
                                 </td>
                               </tr>
@@ -589,11 +589,11 @@ export function SellPortal() {
                   </div>
 
                   {/* Submission Actions */}
-                  <div className="pt-4 border-t border-[#D5D9D9] flex items-center justify-between">
+                  <div className="pt-4 border-t border-[#E3DDEA] flex items-center justify-between">
                     <button
                       type="button"
                       onClick={() => setSelectedProduct(null)}
-                      className="px-4 py-2 rounded-lg border border-[#D5D9D9] hover:bg-[#F7F8F8] text-xs font-bold text-[#0F1111]"
+                      className="px-4 py-2 rounded-lg border border-[#E3DDEA] hover:bg-[#F8F6FB] text-xs font-bold text-[#0F1111]"
                     >
                       Cancel
                     </button>
@@ -601,7 +601,7 @@ export function SellPortal() {
                     <button
                       type="submit"
                       disabled={isSubmittingOffer}
-                      className="px-6 py-2.5 rounded-lg bg-[#FFD814] hover:bg-[#F7CA00] text-[#0F1111] text-xs font-extrabold shadow-sm transition-all flex items-center gap-2 border border-[#FCD200]"
+                      className="px-6 py-2.5 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white text-xs font-extrabold shadow-sm transition-all flex items-center gap-2 border border-[#3B1F5C]"
                     >
                       {isSubmittingOffer ? (
                         <>
@@ -623,7 +623,7 @@ export function SellPortal() {
             /* B. Master Catalog Search Bar & Results */
             <div className="space-y-6">
               {/* Search Bar Input */}
-              <form onSubmit={handleSearch} className="bg-white rounded-xl border border-[#D5D9D9] p-6 shadow-sm space-y-3">
+              <form onSubmit={handleSearch} className="bg-white rounded-xl border border-[#E3DDEA] p-6 shadow-sm space-y-3">
                 <div className="flex flex-col sm:flex-row items-center gap-3">
                   <div className="relative flex-1 w-full">
                     <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-[#565959]" />
@@ -633,14 +633,14 @@ export function SellPortal() {
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search by product name, brand, category or barcode"
                       aria-label="Search products on Vyntra"
-                      className="w-full h-11 pl-10 pr-4 bg-white border border-[#D5D9D9] rounded-xl text-xs sm:text-sm font-medium focus:border-[#007185] focus:ring-2 focus:ring-[#007185]/20 focus:outline-none"
+                      className="w-full h-11 pl-10 pr-4 bg-white border border-[#E3DDEA] rounded-xl text-xs sm:text-sm font-medium focus:border-[#6A35A8] focus:ring-2 focus:ring-[#6A35A8]/20 focus:outline-none"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={isSearching}
-                    className="w-full sm:w-auto h-11 px-6 rounded-xl bg-[#007185] hover:bg-[#005a6a] text-white text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-2 shrink-0"
+                    className="w-full sm:w-auto h-11 px-6 rounded-xl bg-[#6A35A8] hover:bg-[#4F2585] text-white text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-2 shrink-0"
                   >
                     {isSearching ? (
                       <CometSpinner className="h-4 w-4 text-current" decorative />
@@ -652,7 +652,7 @@ export function SellPortal() {
                 </div>
 
                 <div className="flex items-center gap-2 text-xs text-[#565959] pt-1">
-                  <Info className="h-3.5 w-3.5 text-[#007185] shrink-0" />
+                  <Info className="h-3.5 w-3.5 text-[#6A35A8] shrink-0" />
                   <span>Searching by SKU or barcode finds the exact product.</span>
                 </div>
               </form>
@@ -681,7 +681,7 @@ export function SellPortal() {
                     <p className="text-sm text-[#565959]">Loading…</p>
                   </div>
                 ) : searchResults.length === 0 ? (
-                  <div className="bg-white rounded-xl border border-dashed border-[#D5D9D9] p-12 text-center space-y-3">
+                  <div className="bg-white rounded-xl border border-dashed border-[#E3DDEA] p-12 text-center space-y-3">
                     <Package className="h-10 w-10 text-[#565959]/40 mx-auto" />
                     <h4 className="font-headline font-bold text-base text-[#0F1111]">
                       Nothing found
@@ -694,7 +694,7 @@ export function SellPortal() {
                     <button
                       type="button"
                       onClick={() => setActiveTab('request-new')}
-                      className="px-5 py-2.5 rounded-xl bg-[#FFD814] text-[#0F1111] text-xs font-bold hover:bg-[#F7CA00] shadow-sm transition-all inline-flex items-center gap-2"
+                      className="px-5 py-2.5 rounded-full bg-[#3B1F5C] text-white text-xs font-bold hover:bg-[#2C1745] shadow-sm transition-all inline-flex items-center gap-2"
                     >
                       <Plus className="h-4 w-4" />
                       <span>Create a new listing</span>
@@ -705,9 +705,9 @@ export function SellPortal() {
                     {searchResults.map((prod) => (
                       <div
                         key={prod.id}
-                        className="bg-white rounded-xl border border-[#D5D9D9] hover:border-[#007185] p-4 shadow-sm transition-all flex items-start gap-4"
+                        className="bg-white rounded-xl border border-[#E3DDEA] hover:border-[#6A35A8] p-4 shadow-sm transition-all flex items-start gap-4"
                       >
-                        <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl border border-[#D5D9D9] overflow-hidden shrink-0 bg-[#F7F8F8] relative">
+                        <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl border border-[#E3DDEA] overflow-hidden shrink-0 bg-[#F8F6FB] relative">
                           <img
                             src={prod.image || undefined}
                             alt={prod.title}
@@ -717,7 +717,7 @@ export function SellPortal() {
 
                         <div className="flex-1 min-w-0 space-y-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[9px] font-bold px-2 py-0.5 rounded bg-[#007185]/10 text-[#007185]">
+                            <span className="text-[9px] font-bold px-2 py-0.5 rounded bg-[#6A35A8]/10 text-[#6A35A8]">
                               {prod.category.name}
                             </span>
                             <span className="text-xs text-[#565959] font-medium">
@@ -760,7 +760,7 @@ export function SellPortal() {
                               <button
                                 type="button"
                                 onClick={() => handleSelectProductForOffer(prod)}
-                                className="px-3.5 py-1.5 rounded-lg bg-[#FFD814] hover:bg-[#F7CA00] text-[#0F1111] text-xs font-bold transition-all shadow-sm border border-[#FCD200] flex items-center gap-1"
+                                className="px-3.5 py-1.5 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white text-xs font-bold transition-all shadow-sm border border-[#3B1F5C] flex items-center gap-1"
                               >
                                 <Tag className="h-3 w-3" />
                                 <span>Sell this</span>
@@ -770,7 +770,7 @@ export function SellPortal() {
                             <Link
                               href={`/products/${prod.slug}`}
                               target="_blank"
-                              className="p-1.5 text-[#565959] hover:text-[#007185] transition-colors"
+                              className="p-1.5 text-[#565959] hover:text-[#6A35A8] transition-colors"
                               title="Open the product page"
                               aria-label={`Open ${prod.title}`}
                             >

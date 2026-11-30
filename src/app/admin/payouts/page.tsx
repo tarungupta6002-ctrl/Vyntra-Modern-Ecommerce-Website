@@ -71,6 +71,7 @@ interface VendorSummary {
   projectedNetPayout?: number;
   totalPaidOut: number;
   lastPayoutDate: string | null;
+  suspendedAt?: string | null;
   eligibleItems: Array<{
     id: string;
     orderNumber: string;
@@ -141,6 +142,8 @@ export default function AdminPayoutsPage() {
   useEscapeKey(Boolean(settlementVendor), () => setSettlementVendor(null));
   const [payoutReference, setPayoutReference] = useState('');
   const [payoutMethod, setPayoutMethod] = useState('BANK_TRANSFER');
+  const [releaseHold, setReleaseHold] = useState(false);
+  const [holdReleaseReason, setHoldReleaseReason] = useState('');
   const [isProcessingSettlement, setIsProcessingSettlement] = useState(false);
   const [settlementError, setSettlementError] = useState<string | null>(null);
 
@@ -222,6 +225,13 @@ export default function AdminPayoutsPage() {
       if (netToPay > 0 && (cleanRef.length < 6 || cleanRef.length > 60)) {
         throw new Error('Enter the bank UTR or reference of the transfer (6 to 60 characters).');
       }
+      const suspended = settlementVendor.vendorStatus === 'SUSPENDED';
+      if (suspended && !releaseHold) {
+        throw new Error('This seller is suspended, so their payouts are on hold. Tick "Pay anyway" to release it.');
+      }
+      if (suspended && holdReleaseReason.trim().length < 5) {
+        throw new Error('Give a reason for paying a suspended seller.');
+      }
 
       const res = await fetch('/api/admin/payouts/process', {
         method: 'POST',
@@ -230,6 +240,8 @@ export default function AdminPayoutsPage() {
           vendorId: settlementVendor.vendorId,
           payoutReference: cleanRef,
           payoutMethod,
+          releaseHold: settlementVendor.vendorStatus === 'SUSPENDED' ? releaseHold : undefined,
+          holdReleaseReason: settlementVendor.vendorStatus === 'SUSPENDED' ? holdReleaseReason.trim() : undefined,
         }),
       });
 
@@ -298,19 +310,19 @@ export default function AdminPayoutsPage() {
       )}
 
       {/* Vendors Payout Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-[#D5D9D9] overflow-hidden">
-        <div className="p-4 border-b border-[#D5D9D9] flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white rounded-xl shadow-sm border border-[#E3DDEA] overflow-hidden">
+        <div className="p-4 border-b border-[#E3DDEA] flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-sm font-bold text-[#0F1111] flex items-center gap-2">
-            <Building2 className="h-4 w-4 text-[#007185]" />
+            <Building2 className="h-4 w-4 text-[#6A35A8]" />
             Sellers
           </h2>
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => setAllVendorsLedgerOpen(true)}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#F7F8F8] hover:bg-[#EAEDED] text-[#0F1111] border border-[#D5D9D9] transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
+              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#F8F6FB] hover:bg-[#F1EDF6] text-[#0F1111] border border-[#E3DDEA] transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
             >
-              <FileText className="h-3.5 w-3.5 text-[#007185]" />
+              <FileText className="h-3.5 w-3.5 text-[#6A35A8]" />
               <span>All paid items</span>
             </button>
             <span className="text-xs text-[#565959]">
@@ -321,7 +333,7 @@ export default function AdminPayoutsPage() {
 
         {isLoading ? (
           <div className="p-12 text-center text-xs text-[#565959]">
-            <CometSpinner className="h-12 w-12 mx-auto mb-2 block text-[#007185]" />
+            <CometSpinner className="h-12 w-12 mx-auto mb-2 block text-[#6A35A8]" />
             Loading vendor payout balances...
           </div>
         ) : error ? (
@@ -337,7 +349,7 @@ export default function AdminPayoutsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-[#F7F8F8] border-b border-[#D5D9D9] text-[#565959] font-bold text-[11px]">
+                <tr className="bg-[#F8F6FB] border-b border-[#E3DDEA] text-[#565959] font-bold text-[11px]">
                   <th className="py-3 px-4">Seller</th>
                   <th className="py-3 px-4 text-center">Items ready</th>
                   <th className="py-3 px-4 text-right">Sales</th>
@@ -347,14 +359,14 @@ export default function AdminPayoutsPage() {
                   <th className="py-3 px-4 text-center">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EAEDED]">
+              <tbody className="divide-y divide-[#E3DDEA]">
                 {data.vendors.map((v) => {
                   const isExpanded = expandedVendorId === v.vendorId;
                   const canSettle = v.pendingNetPayout > 0 && v.eligibleItemCount > 0;
 
                   return (
                     <React.Fragment key={v.vendorId}>
-                      <tr className="hover:bg-[#F9FAFA] transition-colors">
+                      <tr className="hover:bg-[#F8F6FB] transition-colors">
                         <td className="py-3.5 px-4">
                           <span className="font-bold text-[#0F1111] block">{v.storeName}</span>
                           <span className="text-[11px] text-[#565959] block">{v.contactEmail}</span>
@@ -376,7 +388,7 @@ export default function AdminPayoutsPage() {
                             <button
                               type="button"
                               onClick={() => setExpandedVendorId(isExpanded ? null : v.vendorId)}
-                              className="text-[10px] font-bold text-[#007185] hover:underline flex items-center gap-0.5 cursor-pointer"
+                              className="text-[10px] font-bold text-[#6A35A8] hover:underline flex items-center gap-0.5 cursor-pointer"
                             >
                               {isExpanded ? (
                                 <>
@@ -435,7 +447,7 @@ export default function AdminPayoutsPage() {
                           ₹{v.pendingNetPayout.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                         </td>
 
-                        <td className="py-3.5 px-4 text-right tabular-nums text-[#007185] font-semibold">
+                        <td className="py-3.5 px-4 text-right tabular-nums text-[#6A35A8] font-semibold">
                           ₹{v.totalPaidOut.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                         </td>
 
@@ -445,9 +457,11 @@ export default function AdminPayoutsPage() {
                               onClick={() => {
                                 setSettlementVendor(v);
                                 setPayoutReference('');
+                                setReleaseHold(false);
+                                setHoldReleaseReason('');
                                 setSettlementError(null);
                               }}
-                              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#131921] hover:bg-[#232F3E] text-[#FFD814] shadow-sm transition-all"
+                              className="px-3 py-1.5 rounded-full text-xs font-bold bg-[#3B1F5C] hover:bg-[#2C1745] text-white shadow-sm transition-all"
                             >
                               Process Settlement
                             </button>
@@ -461,11 +475,11 @@ export default function AdminPayoutsPage() {
 
                       {/* Expanded Items Drawer */}
                       {isExpanded && (
-                        <tr className="bg-[#F7F8F8]">
+                        <tr className="bg-[#F8F6FB]">
                           <td colSpan={7} className="p-4">
-                            <div className="bg-white rounded-xl border border-[#D5D9D9] p-4 space-y-3">
+                            <div className="bg-white rounded-xl border border-[#E3DDEA] p-4 space-y-3">
                               <h4 className="text-xs font-bold text-[#0F1111] flex items-center gap-1.5">
-                                <FileText className="h-3.5 w-3.5 text-[#007185]" />
+                                <FileText className="h-3.5 w-3.5 text-[#6A35A8]" />
                                 Delivered &amp; Paid Items Ready for Settlement ({v.eligibleItems.length})
                               </h4>
 
@@ -477,7 +491,7 @@ export default function AdminPayoutsPage() {
                                 <div className="overflow-x-auto">
                                   <table className="w-full text-left border-collapse text-[11px]">
                                     <thead>
-                                      <tr className="border-b border-[#EAEDED] text-[#565959] font-bold">
+                                      <tr className="border-b border-[#E3DDEA] text-[#565959] font-bold">
                                         <th className="py-2 px-3">Order #</th>
                                         <th className="py-2 px-3">Product</th>
                                         <th className="py-2 px-3">Payment</th>
@@ -486,9 +500,9 @@ export default function AdminPayoutsPage() {
                                         <th className="py-2 px-3 text-right">Net Payout</th>
                                       </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-[#EAEDED]">
+                                    <tbody className="divide-y divide-[#E3DDEA]">
                                       {v.eligibleItems.map((item) => (
-                                        <tr key={item.id} className="hover:bg-[#F9FAFA]">
+                                        <tr key={item.id} className="hover:bg-[#F8F6FB]">
                                           <td className="py-2 px-3 tabular-nums font-bold text-[#0F1111]">
                                             #{item.orderNumber}
                                           </td>
@@ -529,10 +543,10 @@ export default function AdminPayoutsPage() {
       {/* Modal 1: Configure Global Commission */}
       {isCommissionModalOpen && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 animate-fade-in">
-          <div className="bg-white rounded-xl shadow-2xl border border-[#D5D9D9] max-w-md w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-[#EAEDED]">
+          <div className="bg-white rounded-xl shadow-2xl border border-[#E3DDEA] max-w-md w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E3DDEA]">
               <h3 className="text-base font-bold text-[#0F1111] flex items-center gap-2">
-                <Settings className="h-5 w-5 text-[#007185]" />
+                <Settings className="h-5 w-5 text-[#6A35A8]" />
                 Marketplace Commission Setting
               </h3>
               <button
@@ -557,7 +571,7 @@ export default function AdminPayoutsPage() {
                     required
                     value={newCommissionRate}
                     onChange={(e) => setNewCommissionRate(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#888C8C] rounded-lg text-sm tabular-nums font-bold text-[#0F1111] focus:ring-2 focus:ring-[#007185] focus:outline-none"
+                    className="w-full px-3 py-2 border border-[#888C8C] rounded-lg text-sm tabular-nums font-bold text-[#0F1111] focus:ring-2 focus:ring-[#6A35A8] focus:outline-none"
                     placeholder="10.00"
                   />
                   <span className="absolute right-3 top-2.5 text-sm text-[#565959] font-bold">%</span>
@@ -567,7 +581,7 @@ export default function AdminPayoutsPage() {
                 </p>
               </div>
 
-              <div className="bg-[#F7F8F8] p-3 rounded-xl border border-[#EAEDED] space-y-1 text-[11px] text-[#565959]">
+              <div className="bg-[#F8F6FB] p-3 rounded-xl border border-[#E3DDEA] space-y-1 text-[11px] text-[#565959]">
                 <p className="font-semibold text-[#0F1111]">Commission Tax Policy:</p>
                 <p className="text-amber-800">
                   Commission GST/tax calculation is currently <strong>Not configured / Pending CA confirmation</strong>. No tax is deducted from vendor earnings until official tax policy is enacted.
@@ -584,14 +598,14 @@ export default function AdminPayoutsPage() {
                 <button
                   type="button"
                   onClick={() => setIsCommissionModalOpen(false)}
-                  className="px-4 py-2 border border-[#D5D9D9] rounded-lg text-xs font-bold text-[#0F1111] hover:bg-[#F7F8F8]"
+                  className="px-4 py-2 border border-[#E3DDEA] rounded-lg text-xs font-bold text-[#0F1111] hover:bg-[#F8F6FB]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isUpdatingCommission}
-                  className="px-4 py-2 bg-[#131921] hover:bg-[#232F3E] text-[#FFD814] rounded-lg text-xs font-bold shadow-sm disabled:opacity-50 flex items-center gap-1.5"
+                  className="px-4 py-2 bg-[#3B1F5C] hover:bg-[#2C1745] text-white rounded-full text-xs font-bold shadow-sm disabled:opacity-50 flex items-center gap-1.5"
                 >
                   {isUpdatingCommission && <CometSpinner className="h-4 w-4 text-current" decorative />}
                   Save Commission Rate
@@ -605,10 +619,10 @@ export default function AdminPayoutsPage() {
       {/* Modal 2: Process Bank Settlement */}
       {settlementVendor && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 animate-fade-in">
-          <div className="bg-white rounded-xl shadow-2xl border border-[#D5D9D9] max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-[#EAEDED]">
+          <div className="bg-white rounded-xl shadow-2xl border border-[#E3DDEA] max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E3DDEA]">
               <h3 className="text-base font-bold text-[#0F1111] flex items-center gap-2">
-                <Building2 className="h-5 w-5 text-[#007185]" />
+                <Building2 className="h-5 w-5 text-[#6A35A8]" />
                 Execute Vendor Bank Settlement
               </h3>
               <button
@@ -620,7 +634,7 @@ export default function AdminPayoutsPage() {
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="bg-[#F7F8F8] p-3.5 rounded-xl border border-[#EAEDED] space-y-1.5">
+              <div className="bg-[#F8F6FB] p-3.5 rounded-xl border border-[#E3DDEA] space-y-1.5">
                 <div className="flex justify-between items-center">
                   <span className="text-[#565959]">Vendor Store:</span>
                   <span className="font-bold text-[#0F1111]">{settlementVendor.storeName}</span>
@@ -628,7 +642,7 @@ export default function AdminPayoutsPage() {
                 <PayToAccount vendorId={settlementVendor.vendorId} />
                 <div className="flex justify-between items-center">
                   <span className="text-[#565959]">Eligible Delivered Items:</span>
-                  <span className="font-bold text-[#007185]">{settlementVendor.eligibleItemCount} items</span>
+                  <span className="font-bold text-[#6A35A8]">{settlementVendor.eligibleItemCount} items</span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-[#565959]">Base Net Earnings:</span>
@@ -644,7 +658,7 @@ export default function AdminPayoutsPage() {
                     </span>
                   </div>
                 )}
-                <div className="flex justify-between items-center pt-1 border-t border-[#EAEDED]">
+                <div className="flex justify-between items-center pt-1 border-t border-[#E3DDEA]">
                   <span className="font-bold text-[#0F1111]">
                     {(settlementVendor.projectedNetPayout ?? settlementVendor.pendingNetPayout) === 0
                       ? 'Net Settlement Amount (Internal Offset):'
@@ -669,6 +683,36 @@ export default function AdminPayoutsPage() {
               )}
 
               <form onSubmit={handleProcessSettlement} className="space-y-4">
+                {settlementVendor.vendorStatus === 'SUSPENDED' && (
+                  <div className="space-y-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-rose-950">
+                    <p className="font-bold">
+                      Payouts on hold: this seller is suspended
+                      {settlementVendor.suspendedAt
+                        ? ` (since ${new Date(settlementVendor.suspendedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })})`
+                        : ''}
+                      .
+                    </p>
+                    <p className="text-[11px]">
+                      Customers can return items for 7 days after delivery. If a return comes in after you pay, the refund can&apos;t be taken back from this seller&apos;s next payout. Usually wait until the return window has passed, then pay the final settlement.
+                    </p>
+                    <label className="flex items-center gap-2 font-semibold">
+                      <input type="checkbox" checked={releaseHold} onChange={(e) => setReleaseHold(e.target.checked)} />
+                      Pay anyway
+                    </label>
+                    {releaseHold && (
+                      <label className="block">
+                        <span className="font-semibold">Reason</span> <span className="text-[#565959]">(saved in the admin log)</span>
+                        <input
+                          value={holdReleaseReason}
+                          onChange={(e) => setHoldReleaseReason(e.target.value)}
+                          maxLength={300}
+                          placeholder="e.g. Final settlement, return window over"
+                          className="mt-1 w-full rounded-lg border border-[#888C8C] bg-white px-3 py-2 text-xs"
+                        />
+                      </label>
+                    )}
+                  </div>
+                )}
                 {(settlementVendor.projectedNetPayout ?? settlementVendor.pendingNetPayout) > 0 ? (
                   <div>
                     <label className="block font-bold text-[#0F1111] mb-1">
@@ -680,14 +724,14 @@ export default function AdminPayoutsPage() {
                       value={payoutReference}
                       onChange={(e) => setPayoutReference(e.target.value)}
                       placeholder="e.g. HDFC2026110900019283"
-                      className="w-full px-3 py-2 border border-[#888C8C] rounded-lg text-xs tabular-nums font-bold text-[#0F1111] focus:ring-2 focus:ring-[#007185] focus:outline-none"
+                      className="w-full px-3 py-2 border border-[#888C8C] rounded-lg text-xs tabular-nums font-bold text-[#0F1111] focus:ring-2 focus:ring-[#6A35A8] focus:outline-none"
                     />
                     <p className="text-[10px] text-[#565959] mt-1">
                       Enter the real transaction reference or UTR provided by your bank after executing the electronic fund transfer.
                     </p>
                   </div>
                 ) : (
-                  <div className="text-[11px] text-[#565959] italic bg-[#F7F8F8] p-2.5 rounded-lg border border-[#EAEDED]">
+                  <div className="text-[11px] text-[#565959] italic bg-[#F8F6FB] p-2.5 rounded-lg border border-[#E3DDEA]">
                     Settlement reference is not applicable for zero-net internal offset payouts.
                   </div>
                 )}
@@ -698,10 +742,10 @@ export default function AdminPayoutsPage() {
                     <select
                       value={payoutMethod}
                       onChange={(e) => setPayoutMethod(e.target.value)}
-                      className="w-full px-3 py-2 border border-[#888C8C] rounded-lg text-xs font-bold text-[#0F1111] focus:ring-2 focus:ring-[#007185] focus:outline-none"
+                      className="w-full px-3 py-2 border border-[#888C8C] rounded-lg text-xs font-bold text-[#0F1111] focus:ring-2 focus:ring-[#6A35A8] focus:outline-none"
                     >
                       <option value="BANK_TRANSFER">Bank Transfer (NEFT/RTGS/IMPS)</option>
-                      <option value="UPI">UPI Direct Remittance</option>
+                      <option value="UPI">UPI transfer</option>
                       <option value="CHEQUE">Banker Cheque</option>
                     </select>
                   </div>
@@ -719,14 +763,14 @@ export default function AdminPayoutsPage() {
                     type="button"
                     onClick={() => setSettlementVendor(null)}
                     disabled={isProcessingSettlement}
-                    className="px-4 py-2 border border-[#D5D9D9] rounded-lg text-xs font-bold text-[#0F1111] hover:bg-[#F7F8F8]"
+                    className="px-4 py-2 border border-[#E3DDEA] rounded-lg text-xs font-bold text-[#0F1111] hover:bg-[#F8F6FB]"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isProcessingSettlement}
-                    className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold shadow-sm disabled:opacity-50 flex items-center gap-1.5"
+                    className="px-4 py-2 bg-[#3B1F5C] hover:bg-[#2C1745] text-white rounded-full text-xs font-bold shadow-sm disabled:opacity-50 flex items-center gap-1.5"
                   >
                     {isProcessingSettlement && <CometSpinner className="h-4 w-4 text-current" decorative />}
                     Confirm Settlement &amp; Lock Items
@@ -741,12 +785,12 @@ export default function AdminPayoutsPage() {
       {/* Modal 3: Vendor Payout & Product Settlement History Modal */}
       {activeHistoryModalVendor && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 animate-fade-in">
-          <div className="bg-white rounded-xl shadow-2xl border border-[#D5D9D9] max-w-4xl w-full p-6 space-y-4 max-h-[90vh] flex flex-col">
-            <div className="flex items-center justify-between pb-3 border-b border-[#EAEDED] shrink-0">
+          <div className="bg-white rounded-xl shadow-2xl border border-[#E3DDEA] max-w-4xl w-full p-6 space-y-4 max-h-[90vh] flex flex-col">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E3DDEA] shrink-0">
               <div>
                 <h3 className="text-base font-bold text-[#0F1111] flex items-center gap-2">
-                  <History className="h-5 w-5 text-[#007185]" />
-                  Payout History &amp; Product Ledger — {activeHistoryModalVendor.storeName}
+                  <History className="h-5 w-5 text-[#6A35A8]" />
+                  Payout history: {activeHistoryModalVendor.storeName}
                 </h3>
                 <p className="text-xs text-[#565959] mt-0.5">
                   Itemized product breakdown of all historical settlements remitted with confirmed bank UTRs.
@@ -762,10 +806,10 @@ export default function AdminPayoutsPage() {
             </div>
 
             {/* Financial Overview Strip */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#F7F8F8] p-3.5 rounded-xl border border-[#EAEDED] shrink-0 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#F8F6FB] p-3.5 rounded-xl border border-[#E3DDEA] shrink-0 text-xs">
               <div>
                 <span className="text-[#565959] block">Total Settled to Bank</span>
-                <span className="font-headline font-bold text-base text-[#007185] tabular-nums">
+                <span className="font-headline font-bold text-base text-[#6A35A8] tabular-nums">
                   ₹{activeHistoryModalVendor.totalPaidOut.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                 </span>
               </div>
@@ -792,14 +836,14 @@ export default function AdminPayoutsPage() {
             </div>
 
             {/* Scrollable Products Table */}
-            <div className="flex-1 overflow-y-auto border border-[#EAEDED] rounded-xl">
+            <div className="flex-1 overflow-y-auto border border-[#E3DDEA] rounded-xl">
               {!activeHistoryModalVendor.settledItems || activeHistoryModalVendor.settledItems.length === 0 ? (
                 <div className="p-8 text-center text-xs text-[#565959] italic">
                   No settled product history found for this vendor yet. Items appear here once a payout batch is confirmed.
                 </div>
               ) : (
                 <table className="w-full text-left border-collapse text-xs">
-                  <thead className="sticky top-0 bg-[#F7F8F8] border-b border-[#D5D9D9] text-[#565959] font-bold text-[11px]">
+                  <thead className="sticky top-0 bg-[#F8F6FB] border-b border-[#E3DDEA] text-[#565959] font-bold text-[11px]">
                     <tr>
                       <th className="py-2.5 px-3">Order #</th>
                       <th className="py-2.5 px-3">Product</th>
@@ -810,9 +854,9 @@ export default function AdminPayoutsPage() {
                       <th className="py-2.5 px-3">Settlement Date</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EAEDED]">
+                  <tbody className="divide-y divide-[#E3DDEA]">
                     {activeHistoryModalVendor.settledItems.map((item) => (
-                      <tr key={item.id} className="hover:bg-[#F9FAFA] transition-colors">
+                      <tr key={item.id} className="hover:bg-[#F8F6FB] transition-colors">
                         <td className="py-3 px-3 tabular-nums font-bold text-[#0F1111]">
                           #{item.orderNumber}
                         </td>
@@ -822,7 +866,7 @@ export default function AdminPayoutsPage() {
                               <img
                                 src={item.image}
                                 alt={item.productTitle}
-                                className="w-9 h-9 object-cover rounded border border-[#EAEDED] shrink-0"
+                                className="w-9 h-9 object-cover rounded border border-[#E3DDEA] shrink-0"
                               />
                             )}
                             <div>
@@ -868,9 +912,9 @@ export default function AdminPayoutsPage() {
               <button
                 type="button"
                 onClick={() => setActiveHistoryModalVendor(null)}
-                className="px-4 py-2 bg-[#131921] hover:bg-[#232F3E] text-white rounded-lg text-xs font-bold transition-colors"
+                className="px-4 py-2 bg-[#3B1F5C] hover:bg-[#2C1745] text-white rounded-full text-xs font-bold transition-colors"
               >
-                Close Ledger
+                Close
               </button>
             </div>
           </div>
@@ -880,8 +924,8 @@ export default function AdminPayoutsPage() {
       {/* Modal 4: Return Refund Debit Adjustments Modal */}
       {activeAdjustmentsModalVendor && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 animate-fade-in">
-          <div className="bg-white rounded-xl shadow-2xl border border-[#D5D9D9] max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-[#EAEDED]">
+          <div className="bg-white rounded-xl shadow-2xl border border-[#E3DDEA] max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E3DDEA]">
               <div>
                 <h3 className="text-base font-bold text-[#0F1111] flex items-center gap-2">
                   <AlertCircle className="h-5 w-5 text-rose-600" />
@@ -912,14 +956,14 @@ export default function AdminPayoutsPage() {
               </span>
             </div>
 
-            <div className="border border-[#EAEDED] rounded-xl overflow-hidden">
+            <div className="border border-[#E3DDEA] rounded-xl overflow-hidden">
               {!activeAdjustmentsModalVendor.adjustments || activeAdjustmentsModalVendor.adjustments.length === 0 ? (
                 <div className="p-6 text-center text-xs text-[#565959] italic">
                   No return adjustments or debits recorded for this vendor.
                 </div>
               ) : (
                 <table className="w-full text-left border-collapse text-xs">
-                  <thead className="bg-[#F7F8F8] border-b border-[#D5D9D9] text-[#565959] font-bold text-[11px]">
+                  <thead className="bg-[#F8F6FB] border-b border-[#E3DDEA] text-[#565959] font-bold text-[11px]">
                     <tr>
                       <th className="py-2.5 px-3">Type</th>
                       <th className="py-2.5 px-3">Description</th>
@@ -928,9 +972,9 @@ export default function AdminPayoutsPage() {
                       <th className="py-2.5 px-3">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EAEDED]">
+                  <tbody className="divide-y divide-[#E3DDEA]">
                     {activeAdjustmentsModalVendor.adjustments.map((adj) => (
-                      <tr key={adj.id} className="hover:bg-[#F9FAFA]">
+                      <tr key={adj.id} className="hover:bg-[#F8F6FB]">
                         <td className="py-2.5 px-3">
                           <span className="px-2 py-0.5 bg-rose-100 text-rose-800 font-bold text-[10px] rounded tabular-nums">
                             {adj.type}
@@ -965,7 +1009,7 @@ export default function AdminPayoutsPage() {
               <button
                 type="button"
                 onClick={() => setActiveAdjustmentsModalVendor(null)}
-                className="px-4 py-2 bg-[#131921] hover:bg-[#232F3E] text-white rounded-lg text-xs font-bold transition-colors"
+                className="px-4 py-2 bg-[#3B1F5C] hover:bg-[#2C1745] text-white rounded-full text-xs font-bold transition-colors"
               >
                 Close
               </button>
@@ -977,12 +1021,12 @@ export default function AdminPayoutsPage() {
       {/* Modal 5: Marketplace All paid items Modal */}
       {allVendorsLedgerOpen && data && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 animate-fade-in">
-          <div className="bg-white rounded-xl shadow-2xl border border-[#D5D9D9] max-w-5xl w-full p-6 space-y-4 max-h-[92vh] flex flex-col">
-            <div className="flex items-center justify-between pb-3 border-b border-[#EAEDED] shrink-0">
+          <div className="bg-white rounded-xl shadow-2xl border border-[#E3DDEA] max-w-5xl w-full p-6 space-y-4 max-h-[92vh] flex flex-col">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E3DDEA] shrink-0">
               <div>
                 <h3 className="text-base font-bold text-[#0F1111] flex items-center gap-2">
-                  <FileText className="h-5 w-5 text-[#007185]" />
-                  Marketplace Complete Settled Products Ledger
+                  <FileText className="h-5 w-5 text-[#6A35A8]" />
+                  All paid-out items, all sellers
                 </h3>
                 <p className="text-xs text-[#565959] mt-0.5">
                   Universal cross-vendor audit ledger of all product payouts, sales values, platform commission, and bank UTRs.
@@ -1006,16 +1050,16 @@ export default function AdminPayoutsPage() {
                   value={ledgerSearch}
                   onChange={(e) => setLedgerSearch(e.target.value)}
                   placeholder="Filter by Order #, Vendor, or Product..."
-                  className="w-full pl-9 pr-3 py-1.5 border border-[#888C8C] rounded-lg text-xs text-[#0F1111] focus:ring-2 focus:ring-[#007185] focus:outline-none"
+                  className="w-full pl-9 pr-3 py-1.5 border border-[#888C8C] rounded-lg text-xs text-[#0F1111] focus:ring-2 focus:ring-[#6A35A8] focus:outline-none"
                 />
               </div>
               <span className="text-xs font-bold text-[#565959]">
-                Total Historical Settled: <strong className="text-[#007185]">₹{data.summary.totalCompletedPayouts.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                Total Historical Settled: <strong className="text-[#6A35A8]">₹{data.summary.totalCompletedPayouts.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
               </span>
             </div>
 
             {/* Table */}
-            <div className="flex-1 overflow-y-auto border border-[#EAEDED] rounded-xl">
+            <div className="flex-1 overflow-y-auto border border-[#E3DDEA] rounded-xl">
               {(() => {
                 const allItems = data.vendors.flatMap((v) =>
                   (v.settledItems || []).map((item) => ({ ...item, vendorName: v.storeName }))
@@ -1041,7 +1085,7 @@ export default function AdminPayoutsPage() {
 
                 return (
                   <table className="w-full text-left border-collapse text-xs">
-                    <thead className="sticky top-0 bg-[#F7F8F8] border-b border-[#D5D9D9] text-[#565959] font-bold text-[11px]">
+                    <thead className="sticky top-0 bg-[#F8F6FB] border-b border-[#E3DDEA] text-[#565959] font-bold text-[11px]">
                       <tr>
                         <th className="py-2.5 px-3">Vendor</th>
                         <th className="py-2.5 px-3">Order #</th>
@@ -1053,9 +1097,9 @@ export default function AdminPayoutsPage() {
                         <th className="py-2.5 px-3">Paid Date</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EAEDED]">
+                    <tbody className="divide-y divide-[#E3DDEA]">
                       {filtered.map((item) => (
-                        <tr key={item.id} className="hover:bg-[#F9FAFA]">
+                        <tr key={item.id} className="hover:bg-[#F8F6FB]">
                           <td className="py-3 px-3 font-bold text-[#0F1111]">
                             {item.vendorName}
                           </td>
@@ -1068,7 +1112,7 @@ export default function AdminPayoutsPage() {
                                 <img
                                   src={item.image}
                                   alt={item.productTitle}
-                                  className="w-8 h-8 object-cover rounded border border-[#EAEDED] shrink-0"
+                                  className="w-8 h-8 object-cover rounded border border-[#E3DDEA] shrink-0"
                                 />
                               )}
                               <div>
@@ -1115,9 +1159,9 @@ export default function AdminPayoutsPage() {
               <button
                 type="button"
                 onClick={() => setAllVendorsLedgerOpen(false)}
-                className="px-4 py-2 bg-[#131921] hover:bg-[#232F3E] text-white rounded-lg text-xs font-bold transition-colors"
+                className="px-4 py-2 bg-[#3B1F5C] hover:bg-[#2C1745] text-white rounded-full text-xs font-bold transition-colors"
               >
-                Close Ledger
+                Close
               </button>
             </div>
           </div>
@@ -1151,7 +1195,7 @@ function PayToAccount({ vendorId }: { vendorId: string }) {
   }, [vendorId]);
 
   return (
-    <div className="space-y-1 pt-1 border-t border-[#EAEDED]">
+    <div className="space-y-1 pt-1 border-t border-[#E3DDEA]">
       <span className="text-[#565959]">Pay to:</span>
       {state.status === 'loading' && <p className="text-[#565959]">Loading bank account…</p>}
       {state.status === 'error' && <p className="font-bold text-rose-600">{state.message}</p>}

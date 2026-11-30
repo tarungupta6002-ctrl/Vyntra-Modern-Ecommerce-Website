@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin, handleAuthError } from '@/lib/auth';
+import { logAdminAction } from '@/lib/audit';
 import { prisma } from '@/lib/prisma';
 import { apiSuccess, apiError, handleApiError } from '@/lib/api-response';
 import {
@@ -21,11 +22,14 @@ interface ProcessPayoutBody {
   vendorId?: string;
   payoutReference?: string;
   payoutMethod?: string;
+  /** Pay a suspended seller anyway (e.g. final settlement after the return window). */
+  releaseHold?: boolean;
+  holdReleaseReason?: string;
 }
 
 export async function POST(request: Request) {
   try {
-    await requireAdmin();
+    const admin = await requireAdmin();
 
     const body: ProcessPayoutBody = await request.json().catch(() => ({}));
     const vendorId = (body.vendorId || '').trim();
@@ -38,11 +42,26 @@ export async function POST(request: Request) {
     // Verify vendor exists
     const vendor = await prisma.vendorProfile.findUnique({
       where: { id: vendorId },
-      select: { id: true, storeName: true, bankAccountLast4: true },
+      select: { id: true, storeName: true, bankAccountLast4: true, status: true },
     });
 
     if (!vendor) {
       return apiError('Vendor profile not found.', 404, null, 'VENDOR_NOT_FOUND');
+    }
+
+    // Suspended sellers: payouts are held so refunds for their orders can still be recovered.
+    const releaseReason = (body.holdReleaseReason || '').trim().slice(0, 300);
+    const onHold = vendor.status === 'SUSPENDED';
+    if (onHold && !body.releaseHold) {
+      return apiError(
+        'This seller is suspended, so their payouts are on hold. To pay anyway, choose "Pay anyway" and give a reason.',
+        409,
+        null,
+        'PAYOUT_ON_HOLD'
+      );
+    }
+    if (onHold && releaseReason.length < 5) {
+      return apiError('Give a reason for paying a suspended seller (at least 5 characters).', 400, null, 'HOLD_REASON_REQUIRED');
     }
 
     // Atomic transaction with deterministic row-level locking
@@ -280,6 +299,17 @@ export async function POST(request: Request) {
         timeout: 20000,
       }
     );
+
+    if (onHold) {
+      await logAdminAction({
+        adminId: admin.userId,
+        adminEmail: admin.email,
+        entity: 'PAYOUT',
+        entityId: result.payoutId,
+        action: 'PAYOUT_RELEASED_WHILE_SUSPENDED',
+        details: { vendorId, storeName: vendor.storeName, amount: result.payoutAmount, reason: releaseReason },
+      });
+    }
 
     const message =
       result.settlementType === PayoutSettlementType.INTERNAL_OFFSET

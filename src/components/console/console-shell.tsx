@@ -3,10 +3,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ChevronDown, ExternalLink, HelpCircle, LogOut, Menu, X } from 'lucide-react';
+import { ChevronDown, ExternalLink, HelpCircle, LogOut, Menu, Moon, Sun, X } from 'lucide-react';
 import { BrandLogo } from '@/components/layout/brand-logo';
 import { createClient } from '@/lib/supabase/client';
 import { useUserProfileStore } from '@/store/user-profile-store';
+import { useTheme } from '@/components/layout/theme';
 
 export interface ConsoleNavItem {
   name: string;
@@ -50,7 +51,7 @@ function NavList({ groups, pathname, onNavigate }: { groups: ConsoleNavGroup[]; 
     <nav aria-label="Main" className="space-y-5">
       {groups.map((group, gi) => (
         <div key={group.label || gi}>
-          {group.label && <p className="px-3 pb-1.5 text-xs font-semibold text-[#6F7373]">{group.label}</p>}
+          {group.label && <p className="px-3 pb-1.5 text-xs font-semibold text-[#7A6E8A]">{group.label}</p>}
           <ul className="space-y-0.5">
             {group.items.map(({ name, href, icon: Icon, exact }) => {
               const active = exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
@@ -60,12 +61,12 @@ function NavList({ groups, pathname, onNavigate }: { groups: ConsoleNavGroup[]; 
                     href={href}
                     onClick={onNavigate}
                     aria-current={active ? 'page' : undefined}
-                    className={`relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#007185] ${
-                      active ? 'bg-[#FFF6CC] font-semibold text-[#0F1111]' : 'text-[#333] hover:bg-[#F0F2F2]'
+                    className={`relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#6A35A8] ${
+                      active ? 'bg-[#EEE6F7] font-semibold text-[#3B1F5C]' : 'text-[#3A3346] hover:bg-[#F6F3F9]'
                     }`}
                   >
-                    {active && <span className="absolute inset-y-1.5 left-0 w-1 rounded-r bg-[#F2B705]" aria-hidden />}
-                    <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? 'text-[#0F1111]' : 'text-[#565959]'}`} />
+                    {active && <span className="absolute inset-y-1.5 left-0 w-1 rounded-r bg-[#6A35A8]" aria-hidden />}
+                    <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? 'text-[#6A35A8]' : 'text-[#7A6E8A]'}`} />
                     {name}
                   </Link>
                 </li>
@@ -89,6 +90,7 @@ export function ConsoleShell({ title, homeHref, navGroups, sideBlock, user, menu
   const [menuOpen, setMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const { isDark, toggle: toggleTheme } = useTheme();
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -128,8 +130,8 @@ export function ConsoleShell({ title, homeHref, navGroups, sideBlock, user, menu
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F7F8F8] font-sans text-[#0F1111] print:mt-0">
-      <header className="sticky top-0 z-40 h-14 bg-[#131921] text-white print:hidden">
+    <div className="flex min-h-screen flex-col bg-[#F6F3F9] font-sans text-[#0F1111] print:mt-0">
+      <header className="sticky top-0 z-40 h-14 bg-[#3B1F5C] text-white shadow-[0_1px_0_rgba(0,0,0,0.15)] print:hidden" data-console-header>
         <div className="flex h-full items-center gap-3 px-3 sm:px-5">
           <button
             type="button"
@@ -152,6 +154,15 @@ export function ConsoleShell({ title, homeHref, navGroups, sideBlock, user, menu
             >
               View storefront <ExternalLink className="h-3.5 w-3.5" />
             </Link>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="rounded-md p-2 text-white/85 hover:bg-white/10 hover:text-white"
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={isDark ? 'Light mode' : 'Dark mode'}
+            >
+              {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+            </button>
             <Link href="/support" className="rounded-md p-2 text-white/85 hover:bg-white/10 hover:text-white" aria-label="Help">
               <HelpCircle className="h-5 w-5" />
             </Link>
@@ -163,20 +174,20 @@ export function ConsoleShell({ title, homeHref, navGroups, sideBlock, user, menu
                 aria-haspopup="menu"
                 className="flex items-center gap-2 rounded-md py-1 pl-1 pr-2 hover:bg-white/10"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FFD814] text-xs font-bold text-[#0F1111]">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FFD814] text-xs font-bold text-[#3B1F5C]" data-avatar>
                   {initials(user.name)}
                 </span>
                 <span className="hidden max-w-[140px] truncate text-sm md:inline">{user.name}</span>
                 <ChevronDown className="hidden h-4 w-4 text-white/70 md:block" />
               </button>
               {menuOpen && (
-                <div role="menu" className="absolute right-0 mt-2 w-64 overflow-hidden rounded-xl border border-[#D5D9D9] bg-white text-[#0F1111] shadow-lg">
-                  <div className="border-b border-[#E3E6E6] px-4 py-3">
+                <div role="menu" className="absolute right-0 mt-2 w-64 overflow-hidden rounded-xl border border-[#E3DDEA] bg-white text-[#0F1111] shadow-lg">
+                  <div className="border-b border-[#E3DDEA] px-4 py-3">
                     <p className="truncate text-sm font-semibold">{user.name}</p>
                     <p className="truncate text-xs text-[#565959]">{user.email}</p>
                   </div>
                   {menuLinks.map((l) => (
-                    <Link key={l.href} role="menuitem" href={l.href} className="block px-4 py-2.5 text-sm hover:bg-[#F7F8F8]">
+                    <Link key={l.href} role="menuitem" href={l.href} className="block px-4 py-2.5 text-sm hover:bg-[#F8F6FB]">
                       {l.label}
                     </Link>
                   ))}
@@ -185,7 +196,7 @@ export function ConsoleShell({ title, homeHref, navGroups, sideBlock, user, menu
                     type="button"
                     onClick={signOut}
                     disabled={signingOut}
-                    className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm hover:bg-[#F7F8F8] disabled:opacity-60"
+                    className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm hover:bg-[#F8F6FB] disabled:opacity-60"
                   >
                     <LogOut className="h-4 w-4 text-[#565959]" /> Sign out
                   </button>
@@ -197,7 +208,7 @@ export function ConsoleShell({ title, homeHref, navGroups, sideBlock, user, menu
       </header>
 
       <div className="flex flex-1">
-        <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 flex-col gap-5 overflow-y-auto border-r border-[#D5D9D9] bg-white px-3 py-5 lg:flex print:hidden">
+        <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 flex-col gap-5 overflow-y-auto border-r border-[#E3DDEA] bg-white px-3 py-5 lg:flex print:hidden">
           {sideBlock}
           <NavList groups={navGroups} pathname={pathname} />
         </aside>
@@ -208,13 +219,13 @@ export function ConsoleShell({ title, homeHref, navGroups, sideBlock, user, menu
             <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col gap-5 overflow-y-auto bg-white px-3 py-4 shadow-xl">
               <div className="flex items-center justify-between px-1">
                 <span className="text-sm font-semibold">{title}</span>
-                <button type="button" onClick={() => setDrawerOpen(false)} className="rounded-md p-2 hover:bg-[#F0F2F2]" aria-label="Close menu">
+                <button type="button" onClick={() => setDrawerOpen(false)} className="rounded-md p-2 hover:bg-[#F6F3F9]" aria-label="Close menu">
                   <X className="h-5 w-5" />
                 </button>
               </div>
               {sideBlock}
               <NavList groups={navGroups} pathname={pathname} onNavigate={() => setDrawerOpen(false)} />
-              <Link href="/" className="mt-auto flex items-center gap-2 px-3 py-2 text-sm text-[#007185] hover:underline">
+              <Link href="/" className="mt-auto flex items-center gap-2 px-3 py-2 text-sm text-[#6A35A8] hover:underline">
                 View storefront <ExternalLink className="h-3.5 w-3.5" />
               </Link>
             </div>

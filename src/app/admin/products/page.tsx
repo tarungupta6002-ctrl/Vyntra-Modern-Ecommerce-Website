@@ -186,7 +186,7 @@ export default function AdminProductModerationPage() {
       />
 
       {/* Filter and Search Bar */}
-      <div className="bg-white p-4 rounded-xl border border-[#D5D9D9] shadow-sm space-y-4">
+      <div className="bg-white p-4 rounded-xl border border-[#E3DDEA] shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           {/* Status Tabs */}
           <div className="flex items-center gap-2">
@@ -204,8 +204,8 @@ export default function AdminProductModerationPage() {
                 }}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   statusFilter === tab.id
-                    ? 'bg-[#007185] text-white shadow-sm'
-                    : 'bg-[#F7F8F8] text-[#565959] hover:bg-[#EAEDED] hover:text-[#0F1111]'
+                    ? 'bg-[#6A35A8] text-white shadow-sm'
+                    : 'bg-[#F8F6FB] text-[#565959] hover:bg-[#F1EDF6] hover:text-[#0F1111]'
                 }`}
               >
                 {tab.label}
@@ -222,12 +222,12 @@ export default function AdminProductModerationPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search product, brand or seller"
-                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-[#D5D9D9] focus:outline-none focus:border-[#007185] bg-white"
+                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-[#E3DDEA] focus:outline-none focus:border-[#6A35A8] bg-white"
               />
             </div>
             <button
               type="submit"
-              className="px-3 py-1.5 rounded-lg bg-[#007185] text-white text-xs font-bold hover:bg-[#004B57] whitespace-nowrap"
+              className="px-3 py-1.5 rounded-lg bg-[#6A35A8] text-white text-xs font-bold hover:bg-[#4F2585] whitespace-nowrap"
             >
               Search
             </button>
@@ -235,7 +235,7 @@ export default function AdminProductModerationPage() {
         </div>
 
         {/* Category & Vendor dropdown filters */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#D5D9D9]/50 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#E3DDEA]/50 text-xs">
           <div className="flex items-center gap-2">
             <span className="text-[#565959] font-semibold whitespace-nowrap">Category:</span>
             <select
@@ -244,7 +244,7 @@ export default function AdminProductModerationPage() {
                 setCategoryFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full p-1.5 rounded-lg border border-[#D5D9D9] bg-white text-xs font-medium focus:outline-none focus:border-[#007185]"
+              className="w-full p-1.5 rounded-lg border border-[#E3DDEA] bg-white text-xs font-medium focus:outline-none focus:border-[#6A35A8]"
             >
               <option value="all">All Categories</option>
               {categories.map((c) => (
@@ -263,7 +263,7 @@ export default function AdminProductModerationPage() {
                 setVendorFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full p-1.5 rounded-lg border border-[#D5D9D9] bg-white text-xs font-medium focus:outline-none focus:border-[#007185]"
+              className="w-full p-1.5 rounded-lg border border-[#E3DDEA] bg-white text-xs font-medium focus:outline-none focus:border-[#6A35A8]"
             >
               <option value="all">All Vendors</option>
               {vendors.map((v) => (
@@ -277,7 +277,7 @@ export default function AdminProductModerationPage() {
       </div>
 
       {/* Products Table */}
-      <div className="bg-white rounded-xl border border-[#D5D9D9] shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-[#E3DDEA] shadow-sm overflow-hidden">
         {isLoading ? (
           <div className="flex flex-col items-center justify-center gap-3 py-12" aria-live="polite">
             <CometSpinner className="h-12 w-12" decorative />
@@ -289,7 +289,7 @@ export default function AdminProductModerationPage() {
             <p className="text-xs text-rose-700 font-semibold">{error}</p>
             <button
               onClick={fetchProducts}
-              className="px-4 py-2 bg-[#007185] text-white text-xs font-bold rounded-lg"
+              className="px-4 py-2 bg-[#6A35A8] text-white text-xs font-bold rounded-lg"
             >
               Retry
             </button>
@@ -307,7 +307,7 @@ export default function AdminProductModerationPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#F7F8F8] border-b border-[#D5D9D9] text-[#565959] text-[10px]">
+              <thead className="bg-[#F8F6FB] border-b border-[#E3DDEA] text-[#565959] text-[10px]">
                 <tr>
                   <th className="py-3 px-4 font-bold">Product</th>
                   <th className="py-3 px-4 font-bold">Seller</th>
@@ -317,12 +317,12 @@ export default function AdminProductModerationPage() {
                   <th className="py-3 px-4 font-bold text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D5D9D9]/60">
+              <tbody className="divide-y divide-[#E3DDEA]/60">
                 {products.map((prod) => (
-                  <tr key={prod.id} className="hover:bg-[#F7F8F8]/50 transition-colors">
+                  <tr key={prod.id} className="hover:bg-[#F8F6FB]/50 transition-colors">
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-3">
-                        <div className="relative w-12 h-14 rounded-lg bg-[#F7F8F8] overflow-hidden shrink-0 border border-[#D5D9D9]">
+                        <div className="relative w-12 h-14 rounded-lg bg-[#F8F6FB] overflow-hidden shrink-0 border border-[#E3DDEA]">
                           {prod.image ? (
                           <Image
                             src={prod.image}
@@ -336,7 +336,7 @@ export default function AdminProductModerationPage() {
                           <Link
                             href={`/products/${prod.slug}`}
                             target="_blank"
-                            className="font-bold text-[#0F1111] hover:text-[#007185] transition-colors truncate block max-w-xs"
+                            className="font-bold text-[#0F1111] hover:text-[#6A35A8] transition-colors truncate block max-w-xs"
                           >
                             {prod.title}
                           </Link>
@@ -347,7 +347,7 @@ export default function AdminProductModerationPage() {
 
                     <td className="py-3 px-4">
                       <div className="font-semibold text-[#0F1111] flex items-center gap-1">
-                        <Store className="h-3 w-3 text-[#007185]" />
+                        <Store className="h-3 w-3 text-[#6A35A8]" />
                         <span>{prod.vendor.storeName}</span>
                         <span className="text-[10px] text-[#565959] font-normal">(Creator)</span>
                       </div>
@@ -363,15 +363,15 @@ export default function AdminProductModerationPage() {
 
                       {/* Multi-Seller Offers (Sell Existing) */}
                       {prod.sellerOffers && prod.sellerOffers.length > 0 && (
-                        <div className="mt-2 pt-1.5 border-t border-dashed border-[#D5D9D9] space-y-1">
-                          <span className="text-[10px] font-bold text-[#007185] block">
+                        <div className="mt-2 pt-1.5 border-t border-dashed border-[#E3DDEA] space-y-1">
+                          <span className="text-[10px] font-bold text-[#6A35A8] block">
                             +{prod.sellerOffers.length} Other Seller{prod.sellerOffers.length > 1 ? 's' : ''}:
                           </span>
                           <div className="space-y-1">
                             {prod.sellerOffers.map((so) => (
                               <div
                                 key={so.id}
-                                className="flex items-center gap-1.5 bg-[#F7F8F8] border border-[#D5D9D9] px-2 py-0.5 rounded text-[10px]"
+                                className="flex items-center gap-1.5 bg-[#F8F6FB] border border-[#E3DDEA] px-2 py-0.5 rounded text-[10px]"
                               >
                                 <span className="font-bold text-[#0F1111] truncate max-w-[110px]">{so.vendorName}</span>
                                 {so.minOfferPrice != null && (
@@ -389,7 +389,7 @@ export default function AdminProductModerationPage() {
                     </td>
 
                     <td className="py-3 px-4 text-[#565959]">
-                      <span className="px-2 py-0.5 rounded bg-[#F7F8F8] border border-[#D5D9D9] font-medium">
+                      <span className="px-2 py-0.5 rounded bg-[#F8F6FB] border border-[#E3DDEA] font-medium">
                         {prod.category?.name || 'Unassigned'}
                       </span>
                     </td>
@@ -411,7 +411,7 @@ export default function AdminProductModerationPage() {
                         className={`inline-flex items-center gap-1 whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                           prod.isPublished
                             ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-[#F0F2F2] text-[#333333]'
+                            : 'bg-[#F1EDF6] text-[#333333]'
                         }`}
                       >
                         {prod.isPublished ? (
@@ -449,7 +449,7 @@ export default function AdminProductModerationPage() {
                             type="button"
                             onClick={() => handleToggleStatus(prod, true)}
                             disabled={isSubmitting}
-                            className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1 whitespace-nowrap"
+                            className="px-3 py-1.5 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1 whitespace-nowrap"
                           >
                             <CheckCircle2 className="h-3 w-3" />
                             <span>Publish / Reinstate</span>
@@ -475,14 +475,14 @@ export default function AdminProductModerationPage() {
             <button
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="px-3 py-1.5 rounded-lg bg-white border border-[#D5D9D9] disabled:opacity-50 font-bold"
+              className="px-3 py-1.5 rounded-lg bg-white border border-[#E3DDEA] disabled:opacity-50 font-bold"
             >
               Previous
             </button>
             <button
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
-              className="px-3 py-1.5 rounded-lg bg-white border border-[#D5D9D9] disabled:opacity-50 font-bold"
+              className="px-3 py-1.5 rounded-lg bg-white border border-[#E3DDEA] disabled:opacity-50 font-bold"
             >
               Next
             </button>
@@ -493,8 +493,8 @@ export default function AdminProductModerationPage() {
       {/* MODAL: TAKE DOWN / MODERATION REASON MODAL */}
       {modalOpen && selectedProduct && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 animate-in fade-in">
-          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl border border-[#D5D9D9] space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-2 border-b border-[#D5D9D9]">
+          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl border border-[#E3DDEA] space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-2 border-b border-[#E3DDEA]">
               <div className="flex items-center gap-2 text-rose-700">
                 <ShieldAlert className="h-5 w-5" />
                 <h3 className="font-headline font-bold text-base text-[#0F1111]">
@@ -503,7 +503,7 @@ export default function AdminProductModerationPage() {
               </div>
               <button
                 onClick={() => setModalOpen(false)}
-                className="p-1 rounded-lg hover:bg-[#F7F8F8] text-[#565959]"
+                className="p-1 rounded-lg hover:bg-[#F8F6FB] text-[#565959]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -529,22 +529,22 @@ export default function AdminProductModerationPage() {
                   value={moderationReason}
                   onChange={(e) => setModerationReason(e.target.value)}
                   placeholder="e.g. Inappropriate imagery / Intellectual property claim / Out of compliance..."
-                  className="w-full text-xs p-3 rounded-xl border border-[#D5D9D9] focus:outline-none focus:border-rose-600"
+                  className="w-full text-xs p-3 rounded-xl border border-[#E3DDEA] focus:outline-none focus:border-rose-600"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#D5D9D9]">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E3DDEA]">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-lg bg-[#F7F8F8] text-[#565959] text-xs font-bold hover:bg-[#EAEDED] whitespace-nowrap"
+                  className="px-4 py-2 rounded-lg bg-[#F8F6FB] text-[#565959] text-xs font-bold hover:bg-[#F1EDF6] whitespace-nowrap"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-bold shadow-sm whitespace-nowrap"
+                  className="px-4 py-2 rounded-full bg-[#B12704] hover:bg-[#8F1F03] disabled:opacity-50 text-white text-xs font-bold shadow-sm whitespace-nowrap"
                 >
                   {isSubmitting ? 'Unpublishing...' : 'Unpublish'}
                 </button>

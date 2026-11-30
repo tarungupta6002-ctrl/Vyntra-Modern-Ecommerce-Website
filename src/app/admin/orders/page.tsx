@@ -118,7 +118,7 @@ export default function AdminOrdersManagementPage() {
 
       const json = await res.json();
       if (json.success) {
-        setRemittanceSuccess(`COD Remittance confirmed for #${remittanceOrder.orderNumber}! Payment marked PAID.`);
+        setRemittanceSuccess(`Cash received from the courier for #${remittanceOrder.orderNumber}. The order is now marked as paid.`);
         setTimeout(() => {
           setRemittanceOrder(null);
           fetchOrders();
@@ -188,7 +188,7 @@ export default function AdminOrdersManagementPage() {
       />
 
       {/* Filter and Search Bar */}
-      <div className="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-[#D5D9D9] space-y-4">
+      <div className="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-[#E3DDEA] space-y-4">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           <form onSubmit={handleSearchSubmit} className="relative flex-1 max-w-md">
             <Search className="h-4 w-4 text-[#565959] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -197,7 +197,7 @@ export default function AdminOrdersManagementPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by Order #, Customer, AWB..."
-              className="w-full text-xs pl-9 pr-3 py-2.5 rounded-lg border border-[#D5D9D9] focus:outline-none focus:ring-2 focus:ring-[#FF9900]/30 text-[#0F1111]"
+              className="w-full text-xs pl-9 pr-3 py-2.5 rounded-lg border border-[#E3DDEA] focus:outline-none focus:ring-2 focus:ring-[#6A35A8]/30 text-[#0F1111]"
             />
           </form>
 
@@ -213,8 +213,8 @@ export default function AdminOrdersManagementPage() {
                 }}
                 className={`px-3 py-1.5 rounded-md font-bold whitespace-nowrap transition-colors ${
                   selectedStatus === st
-                    ? 'bg-[#131921] text-[#FFD814]'
-                    : 'bg-[#F7F8F8] text-[#0F1111] border border-[#D5D9D9] hover:bg-white'
+                    ? 'bg-[#3B1F5C] text-white'
+                    : 'bg-[#F8F6FB] text-[#0F1111] border border-[#E3DDEA] hover:bg-white'
                 }`}
               >
                 {st === 'ALL' ? 'All' : humanize(st)}
@@ -225,10 +225,10 @@ export default function AdminOrdersManagementPage() {
       </div>
 
       {/* Orders Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-[#D5D9D9] overflow-hidden">
+      <div className="bg-white rounded-xl shadow-sm border border-[#E3DDEA] overflow-hidden">
         {isLoading ? (
           <div className="p-12 text-center text-xs text-[#565959]">
-            <CometSpinner className="h-12 w-12 mx-auto mb-2 block text-[#007185]" />
+            <CometSpinner className="h-12 w-12 mx-auto mb-2 block text-[#6A35A8]" />
             Loading platform consignments...
           </div>
         ) : error ? (
@@ -245,7 +245,7 @@ export default function AdminOrdersManagementPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-[#F7F8F8] border-b border-[#D5D9D9] text-[#565959] font-bold">
+                <tr className="bg-[#F8F6FB] border-b border-[#E3DDEA] text-[#565959] font-bold">
                   <th className="py-3.5 px-4">Order # &amp; Date</th>
                   <th className="py-3.5 px-4">Customer</th>
                   <th className="py-3.5 px-4">Vendor Items</th>
@@ -255,11 +255,11 @@ export default function AdminOrdersManagementPage() {
                   <th className="py-3.5 px-4 text-center">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EAEDED]">
+              <tbody className="divide-y divide-[#E3DDEA]">
                 {orders.map((ord) => {
                   const trackingUrl = getCourierTrackingUrl(ord.courierPartner, ord.trackingNumber);
                   return (
-                    <tr key={ord.id} className="hover:bg-[#F9FAFA] transition-colors">
+                    <tr key={ord.id} className="hover:bg-[#F8F6FB] transition-colors">
                       <td className="py-4 px-4 tabular-nums">
                         <span className="font-bold text-[#0F1111] block">#{ord.orderNumber}</span>
                         <span className="text-[11px] text-[#565959]">
@@ -296,7 +296,7 @@ export default function AdminOrdersManagementPage() {
                                   {itemTitle}
                                 </span>
                                 <span className="text-[#565959]">×{it.quantity}</span>
-                                <span className="text-[10px] font-bold text-[#007185] bg-[#E2E7FF] px-1.5 py-0.2 rounded">
+                                <span className="text-[10px] font-bold text-[#6A35A8] bg-[#E2E7FF] px-1.5 py-0.2 rounded">
                                   {vendorName}
                                 </span>
                               </div>
@@ -333,7 +333,7 @@ export default function AdminOrdersManagementPage() {
                                     href={trackingUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-[#007185] hover:underline"
+                                    className="text-[#6A35A8] hover:underline"
                                     title="Track via carrier portal"
                                   >
                                     <ExternalLink className="h-3 w-3 inline" />
@@ -367,13 +367,13 @@ export default function AdminOrdersManagementPage() {
 
                           {ord.paymentMethod === 'COD' && ord.status === 'DELIVERED' && ord.paymentStatus === 'PENDING' && (
                             <span className="inline-block text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.2 rounded mt-0.5">
-                              Remittance Pending
+                              Courier cash pending
                             </span>
                           )}
 
                           {ord.paymentMethod === 'COD' && ord.paymentStatus === 'PAID' && ord.remittanceReference && (
                             <span
-                              className="text-[10px] text-[#007185] tabular-nums truncate max-w-[150px]"
+                              className="text-[10px] text-[#6A35A8] tabular-nums truncate max-w-[150px]"
                               title={`UTR: ${ord.remittanceReference}`}
                             >
                               UTR: {ord.remittanceReference}
@@ -386,9 +386,9 @@ export default function AdminOrdersManagementPage() {
                         <div className="flex flex-col items-center gap-1.5">
                           <Link
                             href={`/admin/orders/${ord.id}`}
-                            className="w-full px-3 py-1.5 rounded-lg bg-white hover:bg-[#F7F8F8] text-[#0F1111] hover:text-[#007185] font-bold text-xs border border-[#D5D9D9] transition-all inline-flex items-center justify-center gap-1.5 shadow-2xs"
+                            className="w-full px-3 py-1.5 rounded-lg bg-white hover:bg-[#F8F6FB] text-[#0F1111] hover:text-[#6A35A8] font-bold text-xs border border-[#E3DDEA] transition-all inline-flex items-center justify-center gap-1.5 shadow-2xs"
                           >
-                            <Eye className="h-3.5 w-3.5 text-[#007185]" />
+                            <Eye className="h-3.5 w-3.5 text-[#6A35A8]" />
                             <span>View Order Details</span>
                           </Link>
 
@@ -396,7 +396,7 @@ export default function AdminOrdersManagementPage() {
                             <button
                               type="button"
                               onClick={() => openRemittanceModal(ord)}
-                              className="w-full px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] transition-all inline-flex items-center justify-center gap-1 shadow-sm whitespace-nowrap"
+                              className="w-full px-2 py-1 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white font-bold text-[10px] transition-all inline-flex items-center justify-center gap-1 shadow-sm whitespace-nowrap"
                               title="Confirm courier cash remittance and settle payment"
                             >
                               <CheckCircle className="h-3 w-3" />
@@ -415,14 +415,14 @@ export default function AdminOrdersManagementPage() {
 
         {/* Pagination Bar */}
         {totalPages > 1 && (
-          <div className="p-4 border-t border-[#EAEDED] flex items-center justify-between text-xs text-[#565959]">
+          <div className="p-4 border-t border-[#E3DDEA] flex items-center justify-between text-xs text-[#565959]">
             <span>Showing page {page} of {totalPages} ({totalCount} total orders)</span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="px-3 py-1.5 rounded-lg border border-[#D5D9D9] bg-white disabled:opacity-40 font-bold hover:bg-[#F7F8F8]"
+                className="px-3 py-1.5 rounded-lg border border-[#E3DDEA] bg-white disabled:opacity-40 font-bold hover:bg-[#F8F6FB]"
               >
                 Previous
               </button>
@@ -430,7 +430,7 @@ export default function AdminOrdersManagementPage() {
                 type="button"
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="px-3 py-1.5 rounded-lg border border-[#D5D9D9] bg-white disabled:opacity-40 font-bold hover:bg-[#F7F8F8]"
+                className="px-3 py-1.5 rounded-lg border border-[#E3DDEA] bg-white disabled:opacity-40 font-bold hover:bg-[#F8F6FB]"
               >
                 Next
               </button>
@@ -442,20 +442,20 @@ export default function AdminOrdersManagementPage() {
       {/* COD Remittance Confirmation Modal */}
       {remittanceOrder && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50">
-          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl border border-[#D5D9D9] space-y-4 animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-[#EAEDED]">
+          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl border border-[#E3DDEA] space-y-4 animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E3DDEA]">
               <div>
                 <span className="text-[10px] font-bold text-emerald-700">
                   Financial Settlement
                 </span>
                 <h3 className="font-bold text-base text-[#0F1111]">
-                  Confirm COD Remittance
+                  Confirm cash received from courier
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setRemittanceOrder(null)}
-                className="p-1 rounded-lg hover:bg-[#EAEDED] text-[#565959]"
+                className="p-1 rounded-lg hover:bg-[#F1EDF6] text-[#565959]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -468,7 +468,7 @@ export default function AdminOrdersManagementPage() {
               </div>
             )}
 
-            <div className="bg-[#F7F8F8] p-3.5 rounded-xl border border-[#D5D9D9] text-xs space-y-1.5">
+            <div className="bg-[#F8F6FB] p-3.5 rounded-xl border border-[#E3DDEA] text-xs space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-[#565959]">Order Number:</span>
                 <span className="font-bold tabular-nums text-[#0F1111]">#{remittanceOrder.orderNumber}</span>
@@ -492,7 +492,7 @@ export default function AdminOrdersManagementPage() {
             <form onSubmit={handleRemittanceSubmit} className="space-y-4 text-xs">
               <div>
                 <label className="font-bold text-[#0F1111] block mb-1.5">
-                  Courier Remittance UTR / Reference Number <span className="text-rose-600">*</span>
+                  Courier transfer UTR / reference <span className="text-rose-600">*</span>
                 </label>
                 <input
                   type="text"
@@ -500,27 +500,27 @@ export default function AdminOrdersManagementPage() {
                   value={remittanceRefInput}
                   onChange={(e) => setRemittanceRefInput(e.target.value)}
                   placeholder="e.g. DEL-REMIT-991823 or UTR-SBIN-88912"
-                  className="w-full py-2.5 px-3 rounded-lg border border-[#D5D9D9] text-[#0F1111] tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                  className="w-full py-2.5 px-3 rounded-lg border border-[#E3DDEA] text-[#0F1111] tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
                 />
                 <p className="text-[11px] text-[#565959] mt-1">
                   Enter the bank deposit UTR or courier remittance batch voucher confirming cash has cleared.
                 </p>
               </div>
 
-              <div className="pt-3 border-t border-[#EAEDED] flex items-center justify-end gap-2">
+              <div className="pt-3 border-t border-[#E3DDEA] flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setRemittanceOrder(null)}
-                  className="px-4 py-2.5 rounded-lg bg-[#F7F8F8] border border-[#D5D9D9] font-bold text-[#0F1111] hover:bg-[#EAEDED]"
+                  className="px-4 py-2.5 rounded-lg bg-[#F8F6FB] border border-[#E3DDEA] font-bold text-[#0F1111] hover:bg-[#F1EDF6]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingRemittance}
-                  className="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white font-bold shadow-sm disabled:opacity-50"
                 >
-                  {isSubmittingRemittance ? 'Confirming...' : 'Confirm Settlement'}
+                  {isSubmittingRemittance ? 'Confirming...' : 'Confirm cash received'}
                 </button>
               </div>
             </form>

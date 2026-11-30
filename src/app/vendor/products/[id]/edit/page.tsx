@@ -58,7 +58,7 @@ export default function VendorProductEditPage({ params }: { params: { id: string
   if (isLoading) {
     return (
       <div className="py-24 text-center space-y-3">
-        <CometSpinner className="h-12 w-12 mx-auto block text-[#007185]" />
+        <CometSpinner className="h-12 w-12 mx-auto block text-[#6A35A8]" />
         <p className="text-xs font-semibold text-[#565959]">Loading product…</p>
       </div>
     );
@@ -74,7 +74,7 @@ export default function VendorProductEditPage({ params }: { params: { id: string
         </p>
         <Link
           href="/vendor/products"
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#007185] text-white text-xs font-bold rounded-lg shadow-sm"
+          className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#6A35A8] text-white text-xs font-bold rounded-lg shadow-sm"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Back to products</span>

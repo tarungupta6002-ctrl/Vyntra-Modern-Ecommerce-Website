@@ -143,7 +143,7 @@ export default function VendorMediaPage() {
       />
 
       {/* Filter and Search Bar */}
-      <div className="bg-white border border-[#D5D9D9] rounded-xl p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="bg-white border border-[#E3DDEA] rounded-xl p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
         {/* Category Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
           {[
@@ -158,8 +158,8 @@ export default function VendorMediaPage() {
               onClick={() => setActiveCategory(cat.id)}
               className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-colors whitespace-nowrap ${
                 activeCategory === cat.id
-                  ? 'bg-[#007185] text-white'
-                  : 'bg-[#F7F8F8] text-[#565959] hover:bg-gray-200 hover:text-[#0F1111]'
+                  ? 'bg-[#6A35A8] text-white'
+                  : 'bg-[#F8F6FB] text-[#565959] hover:bg-gray-200 hover:text-[#0F1111]'
               }`}
             >
               {cat.label}
@@ -175,7 +175,7 @@ export default function VendorMediaPage() {
             placeholder="Search by title, tag or file..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 text-xs border border-[#D5D9D9] rounded-lg bg-white focus:outline-none focus:border-[#007185]"
+            className="w-full pl-8 pr-3 py-1.5 text-xs border border-[#E3DDEA] rounded-lg bg-white focus:outline-none focus:border-[#6A35A8]"
           />
         </div>
       </div>
@@ -193,7 +193,7 @@ export default function VendorMediaPage() {
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => handleDelete(deleteWarning.id, true)}
-              className="px-3 py-1.5 bg-rose-600 text-white rounded-lg font-bold hover:bg-rose-700 text-xs"
+              className="px-3 py-1.5 bg-[#B12704] text-white rounded-full font-bold hover:bg-[#8F1F03] text-xs"
             >
               Force Delete Anyway
             </button>
@@ -208,10 +208,10 @@ export default function VendorMediaPage() {
       )}
 
       {/* Asset Grid */}
-      <div className="bg-white border border-[#D5D9D9] rounded-xl p-5 shadow-sm">
+      <div className="bg-white border border-[#E3DDEA] rounded-xl p-5 shadow-sm">
         {loading ? (
           <div className="py-24 text-center space-y-2">
-            <CometSpinner className="h-12 w-12 mx-auto block text-[#007185]" />
+            <CometSpinner className="h-12 w-12 mx-auto block text-[#6A35A8]" />
             <p className="text-xs text-[#565959]">Retrieving media asset library...</p>
           </div>
         ) : items.length === 0 ? (
@@ -223,7 +223,7 @@ export default function VendorMediaPage() {
             </p>
             <button
               onClick={() => setIsUploadModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FFD814] hover:bg-[#F7CA00] text-black text-xs font-bold rounded-lg"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#3B1F5C] hover:bg-[#2C1745] text-white text-xs font-bold rounded-full"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>Upload Image</span>
@@ -234,10 +234,10 @@ export default function VendorMediaPage() {
             {items.map((item) => (
               <div
                 key={item.id}
-                className="group rounded-xl border border-[#D5D9D9] overflow-hidden bg-white hover:border-[#007185] hover:shadow-md transition-all flex flex-col"
+                className="group rounded-xl border border-[#E3DDEA] overflow-hidden bg-white hover:border-[#6A35A8] hover:shadow-md transition-all flex flex-col"
               >
                 {/* Image Container */}
-                <div className="aspect-square bg-[#F7F8F8] relative overflow-hidden">
+                <div className="aspect-square bg-[#F8F6FB] relative overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={item.thumbnailUrl || item.url}
@@ -270,10 +270,10 @@ export default function VendorMediaPage() {
                   </div>
 
                   {/* Actions */}
-                  <div className="pt-3 border-t border-[#D5D9D9] mt-3 flex items-center justify-between gap-1">
+                  <div className="pt-3 border-t border-[#E3DDEA] mt-3 flex items-center justify-between gap-1">
                     <button
                       onClick={() => handleCopyUrl(item.url)}
-                      className="p-1.5 text-xs text-[#565959] hover:text-[#007185] hover:bg-gray-100 rounded flex items-center gap-1 transition-colors"
+                      className="p-1.5 text-xs text-[#565959] hover:text-[#6A35A8] hover:bg-gray-100 rounded flex items-center gap-1 transition-colors"
                       title="Copy Public Image URL"
                     >
                       {copiedUrl === item.url ? (

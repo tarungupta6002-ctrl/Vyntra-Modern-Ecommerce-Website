@@ -26,7 +26,7 @@ interface BankState {
 const EMPTY = { accountHolderName: '', accountNumber: '', confirmAccountNumber: '', ifsc: '', bankName: '' };
 
 const inputClass =
-  'mt-1 w-full rounded-lg border border-[#888C8C] bg-white px-3 py-2 text-sm focus:border-[#007185] focus:outline-none focus:ring-2 focus:ring-[#007185]/20';
+  'mt-1 w-full rounded-lg border border-[#888C8C] bg-white px-3 py-2 text-sm focus:border-[#6A35A8] focus:outline-none focus:ring-2 focus:ring-[#6A35A8]/20';
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -121,7 +121,7 @@ export default function VendorBankAccountPage() {
         </div>
       )}
 
-      {loadError && <p className="rounded-xl border border-[#D5D9D9] bg-white p-5 text-sm text-[#B12704]">{loadError}</p>}
+      {loadError && <p className="rounded-xl border border-[#E3DDEA] bg-white p-5 text-sm text-[#B12704]">{loadError}</p>}
 
       {!data && !loadError && (
         <p className="flex items-center gap-2 text-sm text-[#565959]">
@@ -130,7 +130,7 @@ export default function VendorBankAccountPage() {
       )}
 
       {data && (
-        <section className="rounded-xl border border-[#D5D9D9] bg-white p-5">
+        <section className="rounded-xl border border-[#E3DDEA] bg-white p-5">
           <h2 className="text-sm font-semibold text-[#565959]">Payouts are sent to</h2>
           {data.current ? (
             <div className="mt-2 flex items-start gap-3">
@@ -152,7 +152,7 @@ export default function VendorBankAccountPage() {
       )}
 
       {data?.pending && (
-        <section className="rounded-xl border border-[#D5D9D9] bg-white p-5">
+        <section className="rounded-xl border border-[#E3DDEA] bg-white p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-start gap-3">
               <Clock className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
@@ -174,7 +174,7 @@ export default function VendorBankAccountPage() {
                   disabled={saving}
                   autoFocus
                   onClick={withdraw}
-                  className="rounded-full border border-[#D5D9D9] px-3 py-1.5 text-sm font-semibold text-[#B12704] hover:bg-rose-50 disabled:opacity-60"
+                  className="rounded-full border border-[#E3DDEA] px-3 py-1.5 text-sm font-semibold text-[#B12704] hover:bg-rose-50 disabled:opacity-60"
                 >
                   {saving ? 'Withdrawing…' : 'Yes, withdraw'}
                 </button>
@@ -182,7 +182,7 @@ export default function VendorBankAccountPage() {
                   type="button"
                   disabled={saving}
                   onClick={() => setConfirmWithdraw(false)}
-                  className="rounded-full px-3 py-1.5 text-sm font-semibold hover:bg-[#F7F8F8] disabled:opacity-60"
+                  className="rounded-full px-3 py-1.5 text-sm font-semibold hover:bg-[#F8F6FB] disabled:opacity-60"
                 >
                   Keep
                 </button>
@@ -212,7 +212,7 @@ export default function VendorBankAccountPage() {
       )}
 
       {editing && (
-        <form onSubmit={submit} noValidate className="space-y-4 rounded-xl border border-[#D5D9D9] bg-white p-5">
+        <form onSubmit={submit} noValidate className="space-y-4 rounded-xl border border-[#E3DDEA] bg-white p-5">
           <h2 className="text-base font-bold">{data?.current || data?.pending ? 'New payout account' : 'Add your payout account'}</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">

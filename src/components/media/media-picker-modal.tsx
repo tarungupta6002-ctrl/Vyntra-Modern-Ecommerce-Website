@@ -251,11 +251,11 @@ export function MediaPickerModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-5xl h-[85vh] flex flex-col overflow-hidden border border-[#D5D9D9]">
+      <div className="bg-white rounded-xl shadow-2xl w-full max-w-5xl h-[85vh] flex flex-col overflow-hidden border border-[#E3DDEA]">
         {/* Header */}
-        <div className="px-6 py-4 bg-[#232F3E] text-white flex items-center justify-between shrink-0">
+        <div className="px-6 py-4 bg-[#2C1745] text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
-            <ImageIcon className="w-5 h-5 text-[#FF9900]" />
+            <ImageIcon className="w-5 h-5 text-[#6A35A8]" />
             <div>
               <h2 className="text-sm font-bold tracking-wide">{title}</h2>
               <p className="text-[11px] text-gray-300">
@@ -272,13 +272,13 @@ export function MediaPickerModal({
         </div>
 
         {/* Tab Controls & Filter Bar */}
-        <div className="px-6 py-2.5 bg-[#F7F8F8] border-b border-[#D5D9D9] flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div className="px-6 py-2.5 bg-[#F8F6FB] border-b border-[#E3DDEA] flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => setActiveTab('library')}
               className={`px-3 py-1.5 text-xs font-bold rounded-md flex items-center gap-1.5 transition-colors ${
                 activeTab === 'library'
-                  ? 'bg-white text-[#0F1111] shadow-sm border border-[#D5D9D9]'
+                  ? 'bg-white text-[#0F1111] shadow-sm border border-[#E3DDEA]'
                   : 'text-[#565959] hover:text-[#0F1111]'
               }`}
             >
@@ -289,7 +289,7 @@ export function MediaPickerModal({
               onClick={() => setActiveTab('upload')}
               className={`px-3 py-1.5 text-xs font-bold rounded-md flex items-center gap-1.5 transition-colors ${
                 activeTab === 'upload'
-                  ? 'bg-white text-[#0F1111] shadow-sm border border-[#D5D9D9]'
+                  ? 'bg-white text-[#0F1111] shadow-sm border border-[#E3DDEA]'
                   : 'text-[#565959] hover:text-[#0F1111]'
               }`}
             >
@@ -304,7 +304,7 @@ export function MediaPickerModal({
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="text-xs bg-white border border-[#D5D9D9] rounded-md px-2.5 py-1.5 font-medium text-[#0F1111] focus:outline-none focus:border-[#007185]"
+                className="text-xs bg-white border border-[#E3DDEA] rounded-md px-2.5 py-1.5 font-medium text-[#0F1111] focus:outline-none focus:border-[#6A35A8]"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat.id} value={cat.id}>
@@ -321,7 +321,7 @@ export function MediaPickerModal({
                   placeholder="Search assets by title, filename or tag..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-8 pr-3 py-1.5 text-xs border border-[#D5D9D9] rounded-md bg-white focus:outline-none focus:border-[#007185]"
+                  className="w-full pl-8 pr-3 py-1.5 text-xs border border-[#E3DDEA] rounded-md bg-white focus:outline-none focus:border-[#6A35A8]"
                 />
               </div>
             </div>
@@ -346,7 +346,7 @@ export function MediaPickerModal({
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         onClick={() => handleDelete(deleteWarning.id, true)}
-                        className="px-2.5 py-1 bg-rose-600 text-white rounded font-bold hover:bg-rose-700 text-[11px]"
+                        className="px-2.5 py-1 bg-[#B12704] text-white rounded font-bold hover:bg-[#8F1F03] text-[11px]"
                       >
                         Force Delete
                       </button>
@@ -362,7 +362,7 @@ export function MediaPickerModal({
 
                 {loading ? (
                   <div className="py-20 text-center space-y-2">
-                    <CometSpinner className="h-12 w-12 mx-auto block text-[#007185]" />
+                    <CometSpinner className="h-12 w-12 mx-auto block text-[#6A35A8]" />
                     <p className="text-xs text-[#565959]">Loading media assets...</p>
                   </div>
                 ) : items.length === 0 ? (
@@ -374,7 +374,7 @@ export function MediaPickerModal({
                     </p>
                     <button
                       onClick={() => setActiveTab('upload')}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FFD814] hover:bg-[#F7CA00] text-black text-xs font-bold rounded-lg"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#3B1F5C] hover:bg-[#2C1745] text-white text-xs font-bold rounded-full"
                     >
                       <Upload className="w-3.5 h-3.5" />
                       <span>Upload Asset</span>
@@ -390,12 +390,12 @@ export function MediaPickerModal({
                           onClick={() => setSelectedItem(item)}
                           className={`group relative rounded-lg border overflow-hidden cursor-pointer bg-white transition-all ${
                             isSelected
-                              ? 'border-[#007185] ring-2 ring-[#007185]/30 shadow-md'
-                              : 'border-[#D5D9D9] hover:border-[#007185]/60 hover:shadow-sm'
+                              ? 'border-[#6A35A8] ring-2 ring-[#6A35A8]/30 shadow-md'
+                              : 'border-[#E3DDEA] hover:border-[#6A35A8]/60 hover:shadow-sm'
                           }`}
                         >
                           {/* Image Box */}
-                          <div className="aspect-square bg-[#F7F8F8] overflow-hidden relative">
+                          <div className="aspect-square bg-[#F8F6FB] overflow-hidden relative">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={item.thumbnailUrl || item.url}
@@ -403,7 +403,7 @@ export function MediaPickerModal({
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                             />
                             {isSelected && (
-                              <div className="absolute top-2 right-2 w-5 h-5 bg-[#007185] text-white rounded-full flex items-center justify-center shadow">
+                              <div className="absolute top-2 right-2 w-5 h-5 bg-[#6A35A8] text-white rounded-full flex items-center justify-center shadow">
                                 <Check className="w-3 h-3 stroke-[3]" />
                               </div>
                             )}
@@ -430,11 +430,11 @@ export function MediaPickerModal({
               </div>
 
               {/* Asset Detail & Action Sidebar */}
-              <div className="w-full md:w-80 bg-[#F7F8F8] border-t md:border-t-0 md:border-l border-[#D5D9D9] p-4 flex flex-col justify-between shrink-0">
+              <div className="w-full md:w-80 bg-[#F8F6FB] border-t md:border-t-0 md:border-l border-[#E3DDEA] p-4 flex flex-col justify-between shrink-0">
                 {selectedItem ? (
                   <div className="space-y-4">
                     {/* Selected Image Preview */}
-                    <div className="aspect-square rounded-lg border border-[#D5D9D9] bg-white overflow-hidden shadow-sm relative">
+                    <div className="aspect-square rounded-lg border border-[#E3DDEA] bg-white overflow-hidden shadow-sm relative">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={selectedItem.url}
@@ -448,7 +448,7 @@ export function MediaPickerModal({
                       <p className="font-bold text-sm leading-snug">{selectedItem.title}</p>
                       <p className="text-[11px] text-[#565959] font-mono truncate">{selectedItem.fileName}</p>
 
-                      <div className="pt-2 border-t border-[#D5D9D9] space-y-1 text-[11px]">
+                      <div className="pt-2 border-t border-[#E3DDEA] space-y-1 text-[11px]">
                         <div className="flex justify-between">
                           <span className="text-[#565959]">Category:</span>
                           <span className="font-semibold">{selectedItem.category.replace('_', ' ')}</span>
@@ -486,12 +486,12 @@ export function MediaPickerModal({
                 )}
 
                 {/* Footer Buttons */}
-                <div className="pt-4 border-t border-[#D5D9D9] space-y-2">
+                <div className="pt-4 border-t border-[#E3DDEA] space-y-2">
                   <button
                     type="button"
                     disabled={!selectedItem}
                     onClick={handleSelectCurrent}
-                    className="w-full py-2 bg-[#FFD814] hover:bg-[#F7CA00] disabled:bg-gray-200 disabled:text-gray-400 text-black text-xs font-bold rounded-lg shadow-sm flex items-center justify-center gap-1.5 transition-colors"
+                    className="w-full py-2 bg-[#3B1F5C] hover:bg-[#2C1745] disabled:bg-gray-200 disabled:text-gray-400 text-white text-xs font-bold rounded-full shadow-sm flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <Check className="w-4 h-4" />
                     <span>Select & Use Asset</span>
@@ -528,7 +528,7 @@ export function MediaPickerModal({
                   <select
                     value={uploadCategory}
                     onChange={(e) => setUploadCategory(e.target.value)}
-                    className="w-full px-3 py-2 text-xs border border-[#D5D9D9] rounded-lg bg-white font-medium text-[#0F1111] focus:outline-none focus:border-[#007185]"
+                    className="w-full px-3 py-2 text-xs border border-[#E3DDEA] rounded-lg bg-white font-medium text-[#0F1111] focus:outline-none focus:border-[#6A35A8]"
                   >
                     <option value="PRODUCT_GALLERY">Product Gallery (Main catalog photo)</option>
                     <option value="COLOR_SWATCH">Color Swatch (Variant color thumbnail)</option>
@@ -545,7 +545,7 @@ export function MediaPickerModal({
                 {/* Drop Zone */}
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className="border-2 border-dashed border-[#D5D9D9] hover:border-[#007185] bg-[#F7F8F8] rounded-xl p-8 text-center cursor-pointer transition-colors group"
+                  className="border-2 border-dashed border-[#E3DDEA] hover:border-[#6A35A8] bg-[#F8F6FB] rounded-xl p-8 text-center cursor-pointer transition-colors group"
                 >
                   <input
                     ref={fileInputRef}
@@ -556,18 +556,18 @@ export function MediaPickerModal({
                   />
                   {uploadPreview ? (
                     <div className="space-y-3">
-                      <div className="w-32 h-32 mx-auto rounded-lg overflow-hidden border border-[#D5D9D9] bg-white">
+                      <div className="w-32 h-32 mx-auto rounded-lg overflow-hidden border border-[#E3DDEA] bg-white">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={uploadPreview} alt="Upload preview" className="w-full h-full object-cover" />
                       </div>
                       <p className="text-xs font-bold text-[#0F1111]">{uploadFile?.name}</p>
-                      <p className="text-[11px] text-[#007185] group-hover:underline">Click to choose a different image</p>
+                      <p className="text-[11px] text-[#6A35A8] group-hover:underline">Click to choose a different image</p>
                     </div>
                   ) : (
                     <div className="space-y-2">
-                      <Upload className="w-10 h-10 text-[#007185] mx-auto group-hover:scale-110 transition-transform" />
+                      <Upload className="w-10 h-10 text-[#6A35A8] mx-auto group-hover:scale-110 transition-transform" />
                       <p className="text-xs font-bold text-[#0F1111]">
-                        Drag and drop your image here, or <span className="text-[#007185]">browse</span>
+                        Drag and drop your image here, or <span className="text-[#6A35A8]">browse</span>
                       </p>
                       <p className="text-[11px] text-[#565959]">
                         Supported formats: JPG, PNG, WebP (Max 10 MB, Swatches max 2 MB)
@@ -585,7 +585,7 @@ export function MediaPickerModal({
                       value={uploadTitle}
                       onChange={(e) => setUploadTitle(e.target.value)}
                       placeholder="e.g. Banarasi Katan Silk Gold Pallu"
-                      className="w-full px-3 py-2 text-xs border border-[#D5D9D9] rounded-lg bg-white focus:outline-none focus:border-[#007185]"
+                      className="w-full px-3 py-2 text-xs border border-[#E3DDEA] rounded-lg bg-white focus:outline-none focus:border-[#6A35A8]"
                     />
                   </div>
                   <div>
@@ -595,7 +595,7 @@ export function MediaPickerModal({
                       value={uploadTags}
                       onChange={(e) => setUploadTags(e.target.value)}
                       placeholder="e.g. silk, saree, zari, festive"
-                      className="w-full px-3 py-2 text-xs border border-[#D5D9D9] rounded-lg bg-white focus:outline-none focus:border-[#007185]"
+                      className="w-full px-3 py-2 text-xs border border-[#E3DDEA] rounded-lg bg-white focus:outline-none focus:border-[#6A35A8]"
                     />
                   </div>
                 </div>
@@ -605,7 +605,7 @@ export function MediaPickerModal({
                   <div className="space-y-1">
                     <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-[#007185] transition-all duration-300"
+                        className="h-full bg-[#6A35A8] transition-all duration-300"
                         style={{ width: `${uploadProgress}%` }}
                       />
                     </div>
@@ -617,11 +617,11 @@ export function MediaPickerModal({
                 <button
                   type="submit"
                   disabled={!uploadFile || isUploading}
-                  className="w-full py-2.5 bg-[#FFD814] hover:bg-[#F7CA00] disabled:bg-gray-200 disabled:text-gray-400 text-black text-xs font-bold rounded-lg shadow-sm flex items-center justify-center gap-1.5 transition-colors"
+                  className="w-full py-2.5 bg-[#3B1F5C] hover:bg-[#2C1745] disabled:bg-gray-200 disabled:text-gray-400 text-white text-xs font-bold rounded-full shadow-sm flex items-center justify-center gap-1.5 transition-colors"
                 >
                   {isUploading ? (
                     <>
-                      <CometSpinner className="h-4 w-4 text-[#007185]" decorative />
+                      <CometSpinner className="h-4 w-4 text-[#6A35A8]" decorative />
                       <span>Validating & Uploading...</span>
                     </>
                   ) : (

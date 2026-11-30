@@ -167,7 +167,7 @@ function AdminSupportInner() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Ticket, order, customer or subject"
-            className="w-full rounded-lg border border-[#D5D9D9] bg-white py-2 pl-9 pr-3 text-sm focus:border-[#007185] focus:outline-none focus:ring-2 focus:ring-[#007185]/20"
+            className="w-full rounded-lg border border-[#E3DDEA] bg-white py-2 pl-9 pr-3 text-sm focus:border-[#6A35A8] focus:outline-none focus:ring-2 focus:ring-[#6A35A8]/20"
           />
         </label>
         }
@@ -183,7 +183,7 @@ function AdminSupportInner() {
               aria-selected={tab === t.key}
               onClick={() => setTab(t.key)}
               className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold ${
-                tab === t.key ? 'border-[#0F1111] bg-[#0F1111] text-white' : 'border-[#D5D9D9] bg-white text-[#0F1111] hover:border-[#007185]'
+                tab === t.key ? 'border-[#0F1111] bg-[#3B1F5C] text-white' : 'border-[#E3DDEA] bg-white text-[#0F1111] hover:border-[#6A35A8]'
               }`}
             >
               {t.label} <span className="ml-1 opacity-70">{count}</span>
@@ -194,7 +194,7 @@ function AdminSupportInner() {
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[380px_minmax(0,1fr)]">
         {/* Queue */}
-        <section className="overflow-hidden rounded-xl border border-[#D5D9D9] bg-white" aria-label="Tickets">
+        <section className="overflow-hidden rounded-xl border border-[#E3DDEA] bg-white" aria-label="Tickets">
           {loading ? (
             <div className="flex items-center gap-2 p-4 text-sm text-[#565959]">
               <CometSpinner className="h-4 w-4 text-current" decorative /> Loading…
@@ -204,13 +204,13 @@ function AdminSupportInner() {
           ) : tickets.length === 0 ? (
             <p className="p-4 text-sm text-[#565959]">{tab === 'OPEN' ? 'Nothing waiting for a reply.' : 'No tickets here.'}</p>
           ) : (
-            <ul className="max-h-[70vh] divide-y divide-[#E3E6E6] overflow-y-auto">
+            <ul className="max-h-[70vh] divide-y divide-[#E3DDEA] overflow-y-auto">
               {tickets.map((t) => (
                 <li key={t.id}>
                   <button
                     type="button"
                     onClick={() => select(t.ticketNumber)}
-                    className={`w-full px-4 py-3 text-left hover:bg-[#F7F8F8] ${selected === t.ticketNumber ? 'bg-[#EAF4F5]' : ''}`}
+                    className={`w-full px-4 py-3 text-left hover:bg-[#F8F6FB] ${selected === t.ticketNumber ? 'bg-[#EAF4F5]' : ''}`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span className="line-clamp-1 text-sm font-semibold text-[#0F1111]">{t.subject}</span>
@@ -235,7 +235,7 @@ function AdminSupportInner() {
         </section>
 
         {/* Conversation */}
-        <section className="rounded-xl border border-[#D5D9D9] bg-white" aria-label="Conversation">
+        <section className="rounded-xl border border-[#E3DDEA] bg-white" aria-label="Conversation">
           {!selected ? (
             <p className="p-6 text-sm text-[#565959]">Choose a ticket to read and reply.</p>
           ) : ticketLoading ? (
@@ -246,7 +246,7 @@ function AdminSupportInner() {
             <p className="p-6 text-sm text-[#B12704]">{actionError || 'Ticket not found.'}</p>
           ) : (
             <>
-              <header className="border-b border-[#E3E6E6] px-5 py-4">
+              <header className="border-b border-[#E3DDEA] px-5 py-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${STATUS_STYLE[ticket.status]}`}>
                     {ADMIN_STATUS_LABEL[ticket.status]}
@@ -259,12 +259,12 @@ function AdminSupportInner() {
                 <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                   <span className="text-[#0F1111]">
                     {ticket.customer?.name}{' '}
-                    <a href={`mailto:${ticket.customer?.email}`} className="text-[#007185] hover:underline">
+                    <a href={`mailto:${ticket.customer?.email}`} className="text-[#6A35A8] hover:underline">
                       {ticket.customer?.email}
                     </a>
                   </span>
                   {ticket.orderNumber && (
-                    <Link href={`/admin/orders/${encodeURIComponent(ticket.orderNumber)}`} className="font-semibold text-[#007185] hover:underline">
+                    <Link href={`/admin/orders/${encodeURIComponent(ticket.orderNumber)}`} className="font-semibold text-[#6A35A8] hover:underline">
                       Order {ticket.orderNumber}
                     </Link>
                   )}
@@ -276,7 +276,7 @@ function AdminSupportInner() {
                   <li key={m.id} className={`flex ${m.fromStaff ? 'justify-end' : 'justify-start'}`}>
                     <div
                       className={`max-w-[85%] rounded-xl px-4 py-3 text-sm leading-relaxed ${
-                        m.fromStaff ? 'rounded-tr-sm bg-[#E6F2F3]' : 'rounded-tl-sm bg-[#F0F2F2]'
+                        m.fromStaff ? 'rounded-tr-sm bg-[#E6F2F3]' : 'rounded-tl-sm bg-[#F1EDF6]'
                       }`}
                     >
                       <div className="mb-1 text-xs font-semibold text-[#565959]">
@@ -288,7 +288,7 @@ function AdminSupportInner() {
                 ))}
               </ol>
 
-              <div className="border-t border-[#E3E6E6] bg-[#FAFAFA] px-5 py-4">
+              <div className="border-t border-[#E3DDEA] bg-[#F8F6FB] px-5 py-4">
                 <label htmlFor="admin-support-reply" className="text-sm font-semibold text-[#0F1111]">
                   Reply to customer
                 </label>
@@ -298,7 +298,7 @@ function AdminSupportInner() {
                   onChange={(e) => setReply(e.target.value)}
                   rows={5}
                   maxLength={4000}
-                  className="mt-2 w-full rounded-lg border border-[#888C8C] bg-white px-3 py-2 text-sm focus:border-[#007185] focus:outline-none focus:ring-2 focus:ring-[#007185]/20"
+                  className="mt-2 w-full rounded-lg border border-[#888C8C] bg-white px-3 py-2 text-sm focus:border-[#6A35A8] focus:outline-none focus:ring-2 focus:ring-[#6A35A8]/20"
                 />
                 {actionError && <p className="mt-2 text-sm text-[#B12704]">{actionError}</p>}
                 <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -306,7 +306,7 @@ function AdminSupportInner() {
                     type="button"
                     disabled={busy !== null}
                     onClick={() => sendReply(false)}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#FFD814] px-5 py-2 text-sm font-semibold text-[#0F1111] hover:bg-[#F7CA00] disabled:opacity-60"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#3B1F5C] px-5 py-2 text-sm font-semibold text-white hover:bg-[#2C1745] disabled:opacity-60"
                   >
                     {busy === 'reply' ? <CometSpinner className="h-4 w-4 text-current" decorative /> : <Send className="h-4 w-4" />}
                     Send reply
@@ -315,7 +315,7 @@ function AdminSupportInner() {
                     type="button"
                     disabled={busy !== null}
                     onClick={() => sendReply(true)}
-                    className="inline-flex items-center gap-2 rounded-full border border-[#D5D9D9] bg-white px-5 py-2 text-sm font-semibold text-[#0F1111] hover:border-[#007185] disabled:opacity-60"
+                    className="inline-flex items-center gap-2 rounded-full border border-[#E3DDEA] bg-white px-5 py-2 text-sm font-semibold text-[#0F1111] hover:border-[#6A35A8] disabled:opacity-60"
                   >
                     {busy === 'resolve' ? <CometSpinner className="h-4 w-4 text-current" decorative /> : <CheckCircle2 className="h-4 w-4 text-emerald-700" />}
                     Send and mark resolved
@@ -326,7 +326,7 @@ function AdminSupportInner() {
                       type="button"
                       disabled={busy !== null}
                       onClick={() => act({ status: 'OPEN' }, 'status')}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#007185] hover:underline disabled:opacity-60"
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#6A35A8] hover:underline disabled:opacity-60"
                     >
                       <RotateCcw className="h-4 w-4" /> Reopen
                     </button>
@@ -335,7 +335,7 @@ function AdminSupportInner() {
                       type="button"
                       disabled={busy !== null}
                       onClick={() => act({ status: 'RESOLVED' }, 'status')}
-                      className="text-sm font-semibold text-[#007185] hover:underline disabled:opacity-60"
+                      className="text-sm font-semibold text-[#6A35A8] hover:underline disabled:opacity-60"
                     >
                       Mark resolved without reply
                     </button>

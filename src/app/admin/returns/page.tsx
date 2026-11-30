@@ -397,11 +397,11 @@ export default function AdminReturnsManagementPage() {
       case 'APPROVED':
         return <span className="bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold px-2 py-0.5 rounded-full">Approved</span>;
       case 'REJECTED':
-        return <span className="bg-[#F0F2F2] text-[#333333] border border-[#D5D9D9] text-[11px] font-bold px-2 py-0.5 rounded-full">Rejected</span>;
+        return <span className="bg-[#F1EDF6] text-[#333333] border border-[#E3DDEA] text-[11px] font-bold px-2 py-0.5 rounded-full">Rejected</span>;
       case 'RECEIVED_AT_WH':
         return <span className="bg-purple-50 text-purple-700 border border-purple-200 text-[11px] font-bold px-2 py-0.5 rounded-full">At Warehouse</span>;
       default:
-        return <span className="bg-[#F0F2F2] text-[#565959] text-[11px] font-bold px-2 py-0.5 rounded-full">{humanize(status)}</span>;
+        return <span className="bg-[#F1EDF6] text-[#565959] text-[11px] font-bold px-2 py-0.5 rounded-full">{humanize(status)}</span>;
     }
   };
 
@@ -421,7 +421,7 @@ export default function AdminReturnsManagementPage() {
       />
 
       {/* Filter and Search Bar */}
-      <div className="bg-white p-4 rounded-xl border border-[#D5D9D9] shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="bg-white p-4 rounded-xl border border-[#E3DDEA] shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
         <form onSubmit={handleSearchSubmit} className="relative w-full md:w-96">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#565959]" />
           <input
@@ -429,7 +429,7 @@ export default function AdminReturnsManagementPage() {
             placeholder="Search order #, customer, vendor, AWB..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-xs rounded-lg border border-[#D5D9D9] focus:outline-none focus:border-[#007185] focus:ring-1 focus:ring-[#007185]"
+            className="w-full pl-9 pr-4 py-2 text-xs rounded-lg border border-[#E3DDEA] focus:outline-none focus:border-[#6A35A8] focus:ring-1 focus:ring-[#6A35A8]"
           />
         </form>
 
@@ -444,7 +444,7 @@ export default function AdminReturnsManagementPage() {
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            className="text-xs py-2 px-3 rounded-lg border border-[#D5D9D9] bg-white focus:outline-none focus:border-[#007185]"
+            className="text-xs py-2 px-3 rounded-lg border border-[#E3DDEA] bg-white focus:outline-none focus:border-[#6A35A8]"
           >
             <option value="ALL">All Statuses ({totalCount})</option>
             <option value="QC_PASSED">QC Passed (Refund Eligible)</option>
@@ -462,7 +462,7 @@ export default function AdminReturnsManagementPage() {
               setTypeFilter(e.target.value);
               setPage(1);
             }}
-            className="text-xs py-2 px-3 rounded-lg border border-[#D5D9D9] bg-white focus:outline-none focus:border-[#007185]"
+            className="text-xs py-2 px-3 rounded-lg border border-[#E3DDEA] bg-white focus:outline-none focus:border-[#6A35A8]"
           >
             <option value="ALL">All Types</option>
             <option value="RETURN_REFUND">Return &amp; Refund</option>
@@ -472,10 +472,10 @@ export default function AdminReturnsManagementPage() {
       </div>
 
       {/* Main Table View */}
-      <div className="bg-white rounded-xl border border-[#D5D9D9] shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-[#E3DDEA] shadow-sm overflow-hidden">
         {isLoading ? (
           <div className="py-16 text-center text-[#565959] space-y-2">
-            <CometSpinner className="h-12 w-12 mx-auto block text-[#007185]" />
+            <CometSpinner className="h-12 w-12 mx-auto block text-[#6A35A8]" />
             <p className="text-xs font-semibold">Loading marketplace return requests...</p>
           </div>
         ) : error ? (
@@ -493,7 +493,7 @@ export default function AdminReturnsManagementPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-[#F7F8F8] border-b border-[#D5D9D9] text-[#565959] font-semibold">
+                <tr className="bg-[#F8F6FB] border-b border-[#E3DDEA] text-[#565959] font-semibold">
                   <th className="py-3 px-4">Request / Date</th>
                   <th className="py-3 px-4">Order &amp; Customer</th>
                   <th className="py-3 px-4">Product &amp; Vendor</th>
@@ -502,7 +502,7 @@ export default function AdminReturnsManagementPage() {
                   <th className="py-3 px-4 text-center">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D5D9D9]/60">
+              <tbody className="divide-y divide-[#E3DDEA]/60">
                 {returnRequests.map((ret) => {
                   const isEligibleForRefund =
                     ret.status === 'QC_PASSED' ||
@@ -517,14 +517,14 @@ export default function AdminReturnsManagementPage() {
                   const lastFailed = ret.refundTransactions[0]?.status === 'FAILED' ? ret.refundTransactions[0] : null;
 
                   return (
-                    <tr key={ret.id} className="hover:bg-[#F7F8F8]/50 transition-colors">
+                    <tr key={ret.id} className="hover:bg-[#F8F6FB]/50 transition-colors">
                       {/* Request ID & Date */}
                       <td className="py-3 px-4 align-top">
                         <div>
                           <button
                             type="button"
                             onClick={() => handleOpenDetailsModal(ret.id)}
-                            className="tabular-nums font-bold text-[#007185] hover:underline text-left block"
+                            className="tabular-nums font-bold text-[#6A35A8] hover:underline text-left block"
                             title="Click to view comprehensive order ledger"
                           >
                             #{ret.id.slice(-8)}
@@ -552,7 +552,7 @@ export default function AdminReturnsManagementPage() {
 
                       {/* Order & Customer */}
                       <td className="py-3 px-4 align-top">
-                        <div className="font-bold text-[#007185] hover:underline">
+                        <div className="font-bold text-[#6A35A8] hover:underline">
                           <Link href={`/admin/orders`}>{ret.order.orderNumber}</Link>
                         </div>
                         <div className="text-[#0F1111] font-medium mt-0.5">
@@ -576,7 +576,7 @@ export default function AdminReturnsManagementPage() {
                         <div className="text-[10px] text-[#565959] mt-1">
                           Qty: {ret.requestedQuantity} &bull; Price: {formatINR(ret.orderItem.unitPrice)}
                         </div>
-                        <div className="text-[10px] text-[#007185] font-semibold mt-0.5">
+                        <div className="text-[10px] text-[#6A35A8] font-semibold mt-0.5">
                           Reason: {humanize(ret.reason)}
                         </div>
                       </td>
@@ -641,10 +641,10 @@ export default function AdminReturnsManagementPage() {
                           <button
                             type="button"
                             onClick={() => handleOpenDetailsModal(ret.id)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#D5D9D9] bg-white hover:bg-[#F7FAFA] text-[#0F1111] text-xs font-semibold shadow-xs transition-colors w-full justify-center"
-                            title="View Complete Amazon-Style Order & Refund Ledger"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#E3DDEA] bg-white hover:bg-[#F8F6FB] text-[#0F1111] text-xs font-semibold shadow-xs transition-colors w-full justify-center"
+                            title="See the order, refunds and history for this return"
                           >
-                            <Eye className="h-3 w-3 text-[#007185]" />
+                            <Eye className="h-3 w-3 text-[#6A35A8]" />
                             <span>View Details</span>
                           </button>
 
@@ -652,7 +652,7 @@ export default function AdminReturnsManagementPage() {
                             <button
                               type="button"
                               onClick={() => setDisputeReviewModal(ret)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition-all w-full justify-center"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white text-xs font-bold shadow-sm transition-all w-full justify-center"
                               title="Review customer/vendor evidence and adjudicate dispute"
                             >
                               <ShieldAlert className="h-3.5 w-3.5" />
@@ -676,7 +676,7 @@ export default function AdminReturnsManagementPage() {
                                 ) : (
                                   <button
                                     onClick={() => handleConfirmDelivery(ret)}
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition-all w-full justify-center"
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white text-xs font-bold shadow-sm transition-all w-full justify-center"
                                   >
                                     <CheckCircle2 className="h-3.5 w-3.5" />
                                     <span>Confirm Delivery</span>
@@ -700,7 +700,7 @@ export default function AdminReturnsManagementPage() {
                           ) : isEligibleForRefund ? (
                             <button
                               onClick={() => openRefundModal(ret)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FFD814] hover:bg-[#F7CA00] text-[#0F1111] text-xs font-bold shadow-sm transition-all w-full justify-center"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white text-xs font-bold shadow-sm transition-all w-full justify-center"
                             >
                               <DollarSign className="h-3.5 w-3.5" />
                               <span>Process Refund</span>
@@ -729,11 +729,11 @@ export default function AdminReturnsManagementPage() {
       {/* Admin Refund Settlement Modal */}
       {activeReturn && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 animate-in fade-in duration-150">
-          <div className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-[#D5D9D9] shadow-2xl p-6 space-y-6">
+          <div className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-[#E3DDEA] shadow-2xl p-6 space-y-6">
             {/* Modal Header */}
-            <div className="flex items-start justify-between border-b border-[#D5D9D9] pb-4">
+            <div className="flex items-start justify-between border-b border-[#E3DDEA] pb-4">
               <div>
-                <div className="flex items-center gap-2 text-xs text-[#007185] font-bold">
+                <div className="flex items-center gap-2 text-xs text-[#6A35A8] font-bold">
                   <ShieldCheck className="h-4 w-4" />
                   <span>Admin Manual Bank Settlement</span>
                 </div>
@@ -755,7 +755,7 @@ export default function AdminReturnsManagementPage() {
 
             {isLoadingDetails ? (
               <div className="py-12 text-center text-[#565959] space-y-2">
-                <CometSpinner className="h-12 w-12 mx-auto block text-[#007185]" />
+                <CometSpinner className="h-12 w-12 mx-auto block text-[#6A35A8]" />
                 <p className="text-xs font-semibold">Calculating allowable refund ceilings and platform shares...</p>
               </div>
             ) : modalError && !refundCalculation ? (
@@ -780,7 +780,7 @@ export default function AdminReturnsManagementPage() {
                 )}
 
                 {/* Financial Ceiling Breakdown Cards */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#F7F8F8] p-4 rounded-xl border border-[#D5D9D9]">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#F8F6FB] p-4 rounded-xl border border-[#E3DDEA]">
                   <div>
                     <span className="text-[10px] text-[#565959] block">Item Gross</span>
                     <span className="text-xs font-bold text-[#0F1111]">
@@ -794,7 +794,7 @@ export default function AdminReturnsManagementPage() {
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-[#565959] block">Effective Item Cap</span>
+                    <span className="text-[10px] text-[#565959] block">Most you can refund</span>
                     <span className="text-xs font-bold text-[#0F1111]">
                       {formatINR(refundCalculation?.effectiveItemCeiling || 0)}
                     </span>
@@ -853,7 +853,7 @@ export default function AdminReturnsManagementPage() {
                       value={refundAmountInput}
                       onChange={(e) => setRefundAmountInput(e.target.value)}
                       required
-                      className="w-full px-3 py-2 text-xs tabular-nums font-bold rounded-lg border border-[#D5D9D9] focus:outline-none focus:border-[#007185] focus:ring-1 focus:ring-[#007185]"
+                      className="w-full px-3 py-2 text-xs tabular-nums font-bold rounded-lg border border-[#E3DDEA] focus:outline-none focus:border-[#6A35A8] focus:ring-1 focus:ring-[#6A35A8]"
                       placeholder="Enter refund amount"
                     />
                     <p className="text-[10px] text-[#565959] mt-0.5">
@@ -877,7 +877,7 @@ export default function AdminReturnsManagementPage() {
                       required
                       minLength={4}
                       maxLength={60}
-                      className="w-full px-3 py-2 text-xs tabular-nums rounded-lg border border-[#D5D9D9] focus:outline-none focus:border-[#007185] focus:ring-1 focus:ring-[#007185]"
+                      className="w-full px-3 py-2 text-xs tabular-nums rounded-lg border border-[#E3DDEA] focus:outline-none focus:border-[#6A35A8] focus:ring-1 focus:ring-[#6A35A8]"
                       placeholder="From your bank or UPI app after sending"
                     />
                     <p className="text-[10px] text-[#565959] mt-0.5">
@@ -893,13 +893,13 @@ export default function AdminReturnsManagementPage() {
 
                   <div>
                     <label className="block text-xs font-bold text-[#0F1111] mb-1">
-                      Admin Audit Notes (Optional)
+                      Notes for the record (optional)
                     </label>
                     <textarea
                       value={adminNotesInput}
                       onChange={(e) => setAdminNotesInput(e.target.value)}
                       rows={2}
-                      className="w-full px-3 py-2 text-xs rounded-lg border border-[#D5D9D9] focus:outline-none focus:border-[#007185]"
+                      className="w-full px-3 py-2 text-xs rounded-lg border border-[#E3DDEA] focus:outline-none focus:border-[#6A35A8]"
                       placeholder="e.g. Customer bank account transfer approved per QC report."
                     />
                   </div>
@@ -910,7 +910,7 @@ export default function AdminReturnsManagementPage() {
                         type="checkbox"
                         checked={isConfirmedCheckbox}
                         onChange={(e) => setIsConfirmedCheckbox(e.target.checked)}
-                        className="mt-0.5 rounded border-[#D5D9D9] text-[#007185] focus:ring-[#007185]"
+                        className="mt-0.5 rounded border-[#E3DDEA] text-[#6A35A8] focus:ring-[#6A35A8]"
                       />
                       <span className="text-xs text-[#0F1111]">
                         {needsManualReference ? (
@@ -928,19 +928,19 @@ export default function AdminReturnsManagementPage() {
                 </div>
 
                 {/* Action Buttons */}
-                <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#D5D9D9]">
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E3DDEA]">
                   <button
                     type="button"
                     onClick={closeRefundModal}
                     disabled={isSubmittingRefund}
-                    className="px-4 py-2 text-xs font-bold rounded-lg border border-[#D5D9D9] text-[#0F1111] hover:bg-[#F7F8F8] transition-colors"
+                    className="px-4 py-2 text-xs font-bold rounded-lg border border-[#E3DDEA] text-[#0F1111] hover:bg-[#F8F6FB] transition-colors"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSubmittingRefund || !isConfirmedCheckbox || parsedRefundAmount <= 0}
-                    className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold rounded-lg bg-[#FFD814] hover:bg-[#F7CA00] text-[#0F1111] shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                    className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                   >
                     {isSubmittingRefund ? (
                       <>
@@ -994,8 +994,8 @@ export default function AdminReturnsManagementPage() {
 
       {/* Toast Notification */}
       {disputeSuccessToast && (
-        <div className="fixed bottom-6 right-6 bg-[#131921] text-white px-5 py-3 rounded-xl shadow-2xl text-xs z-50 flex items-center gap-2.5 border border-[#FF9900]/40 animate-in fade-in slide-in-from-bottom-2">
-          <CheckCircle2 className="h-4 w-4 text-[#FF9900] shrink-0" />
+        <div className="fixed bottom-6 right-6 bg-[#3B1F5C] text-white px-5 py-3 rounded-xl shadow-2xl text-xs z-50 flex items-center gap-2.5 border border-white/20 animate-in fade-in slide-in-from-bottom-2">
+          <CheckCircle2 className="h-4 w-4 text-[#6A35A8] shrink-0" />
           <span className="font-semibold">{disputeSuccessToast}</span>
         </div>
       )}
@@ -1041,7 +1041,7 @@ function PayoutDetailsPanel({
           ['ifsc', 'IFSC', detail.ifsc || ''],
         ];
   return (
-    <div className="rounded-lg border border-[#D5D9D9] bg-[#F7F8F8] p-3">
+    <div className="rounded-lg border border-[#E3DDEA] bg-[#F8F6FB] p-3">
       <p className="text-xs font-semibold text-[#0F1111]">
         Send the refund to the customer&apos;s {detail.method === 'UPI' ? 'UPI ID' : 'bank account'}
       </p>
@@ -1054,7 +1054,7 @@ function PayoutDetailsPanel({
               <button
                 type="button"
                 onClick={() => onCopy(key, value)}
-                className="rounded border border-[#D5D9D9] bg-white px-1.5 py-0.5 text-[#007185] hover:bg-[#F0F2F2]"
+                className="rounded border border-[#E3DDEA] bg-white px-1.5 py-0.5 text-[#6A35A8] hover:bg-[#F1EDF6]"
                 aria-label={`Copy ${label}`}
               >
                 {copiedKey === key ? 'Copied' : 'Copy'}

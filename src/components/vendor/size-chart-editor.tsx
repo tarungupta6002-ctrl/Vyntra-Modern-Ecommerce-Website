@@ -40,7 +40,7 @@ export function SizeChartEditor({ kind, fit, sizes, values, onChange }: Props) {
 
   if (kind === 'free-size') {
     return (
-      <div id="size-chart" className="rounded-xl border border-[#D5D9D9] bg-[#F7F8F8] p-4 text-sm text-[#565959]">
+      <div id="size-chart" className="rounded-xl border border-[#E3DDEA] bg-[#F8F6FB] p-4 text-sm text-[#565959]">
         <p className="font-semibold text-[#0F1111]">No size chart needed</p>
         <p className="mt-1">
           This category is free size. Put the length and blouse piece details in Specifications so shoppers know what they get.
@@ -75,7 +75,7 @@ export function SizeChartEditor({ kind, fit, sizes, values, onChange }: Props) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="flex items-center gap-2 text-sm font-semibold text-[#0F1111]">
-            <Ruler className="h-4 w-4 text-[#007185]" aria-hidden="true" />
+            <Ruler className="h-4 w-4 text-[#6A35A8]" aria-hidden="true" />
             {SIZE_CHART_LABEL[kind]}
             <span className="font-normal text-[#565959]">(optional, recommended)</span>
           </h3>
@@ -87,7 +87,7 @@ export function SizeChartEditor({ kind, fit, sizes, values, onChange }: Props) {
           <button
             type="button"
             onClick={prefill}
-            className="rounded-lg border border-[#D5D9D9] bg-white px-3 py-1.5 text-sm font-medium text-[#0F1111] hover:bg-[#F7F8F8]"
+            className="rounded-lg border border-[#E3DDEA] bg-white px-3 py-1.5 text-sm font-medium text-[#0F1111] hover:bg-[#F8F6FB]"
           >
             Fill standard conversions
           </button>
@@ -95,14 +95,14 @@ export function SizeChartEditor({ kind, fit, sizes, values, onChange }: Props) {
       </div>
 
       {sizes.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-[#D5D9D9] p-4 text-sm text-[#565959]">
+        <p className="rounded-xl border border-dashed border-[#E3DDEA] p-4 text-sm text-[#565959]">
           Add the sizes you sell under Variants. Each size gets a row here.
         </p>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-xl border border-[#D5D9D9] bg-white">
+          <div className="overflow-x-auto rounded-xl border border-[#E3DDEA] bg-white">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[#D5D9D9] bg-[#F7F8F8] text-[#565959]">
+              <thead className="border-b border-[#E3DDEA] bg-[#F8F6FB] text-[#565959]">
                 <tr>
                   <th scope="col" className="px-3 py-2 font-semibold">Size</th>
                   {columns.map((c) => (
@@ -110,7 +110,7 @@ export function SizeChartEditor({ kind, fit, sizes, values, onChange }: Props) {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EAEDED]">
+              <tbody className="divide-y divide-[#E3DDEA]">
                 {sizes.map((size) => (
                   <tr key={size}>
                     <th scope="row" className="px-3 py-2 font-semibold text-[#0F1111] whitespace-nowrap">{size}</th>
@@ -123,7 +123,7 @@ export function SizeChartEditor({ kind, fit, sizes, values, onChange }: Props) {
                           value={values[size]?.[i] ?? ''}
                           onChange={(e) => setValue(size, i, e.target.value)}
                           aria-label={`${c} for size ${size}`}
-                          className="w-24 rounded-md border border-[#D5D9D9] px-2 py-1 text-sm tabular-nums focus:border-[#007185] focus:outline-none focus:ring-1 focus:ring-[#007185]"
+                          className="w-24 rounded-md border border-[#E3DDEA] px-2 py-1 text-sm tabular-nums focus:border-[#6A35A8] focus:outline-none focus:ring-1 focus:ring-[#6A35A8]"
                         />
                       </td>
                     ))}

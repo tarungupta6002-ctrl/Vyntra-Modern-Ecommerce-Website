@@ -233,12 +233,12 @@ export default function AdminOrderDetailPage() {
     return (
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-10 space-y-6">
         <div className="flex items-center gap-2 text-sm text-[#565959]">
-          <Link href="/admin/orders" className="hover:text-[#007185] flex items-center gap-1 font-semibold">
+          <Link href="/admin/orders" className="hover:text-[#6A35A8] flex items-center gap-1 font-semibold">
             <ChevronLeft className="h-4 w-4" /> Back to orders
           </Link>
         </div>
-        <div className="bg-white rounded-xl border border-[#D5D9D9] p-12 text-center space-y-3 shadow-xs">
-          <CometSpinner className="h-12 w-12 mx-auto block text-[#007185]" />
+        <div className="bg-white rounded-xl border border-[#E3DDEA] p-12 text-center space-y-3 shadow-xs">
+          <CometSpinner className="h-12 w-12 mx-auto block text-[#6A35A8]" />
           <h2 className="text-base font-bold text-[#0F1111]">Loading Order Details...</h2>
           <p className="text-xs text-[#565959]">Retrieving customer, vendor consignment, and logistics records.</p>
         </div>
@@ -254,7 +254,7 @@ export default function AdminOrderDetailPage() {
     return (
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-10 space-y-6">
         <div className="flex items-center gap-2 text-sm text-[#565959]">
-          <Link href="/admin/orders" className="hover:text-[#007185] flex items-center gap-1 font-semibold">
+          <Link href="/admin/orders" className="hover:text-[#6A35A8] flex items-center gap-1 font-semibold">
             <ChevronLeft className="h-4 w-4" /> Back to orders
           </Link>
         </div>
@@ -265,7 +265,7 @@ export default function AdminOrderDetailPage() {
           <button
             type="button"
             onClick={fetchOrderDetail}
-            className="px-4 py-2 bg-[#007185] text-white text-xs font-bold rounded-lg hover:bg-[#004B57] transition-all"
+            className="px-4 py-2 bg-[#6A35A8] text-white text-xs font-bold rounded-lg hover:bg-[#4F2585] transition-all"
           >
             Retry
           </button>
@@ -279,7 +279,7 @@ export default function AdminOrderDetailPage() {
   return (
     <div className="space-y-6">
       <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-[#565959]">
-        <Link href="/admin/orders" className="hover:text-[#007185] hover:underline">
+        <Link href="/admin/orders" className="hover:text-[#6A35A8] hover:underline">
           Orders
         </Link>
         <span aria-hidden>/</span>
@@ -314,7 +314,7 @@ export default function AdminOrderDetailPage() {
         }
       />
 
-      <div className="space-y-4 rounded-xl border border-[#D5D9D9] bg-white p-5">
+      <div className="space-y-4 rounded-xl border border-[#E3DDEA] bg-white p-5">
         <div className="flex flex-wrap items-center gap-2">
           <span
             className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
@@ -326,13 +326,13 @@ export default function AdminOrderDetailPage() {
                 ? 'border-amber-200 bg-amber-50 text-amber-800'
                 : order.status === 'CANCELLED'
                 ? 'border-rose-200 bg-rose-50 text-rose-800'
-                : 'border-[#D5D9D9] bg-[#F7F8F8] text-[#333]'
+                : 'border-[#E3DDEA] bg-[#F8F6FB] text-[#333]'
             }`}
           >
             <span className="h-1.5 w-1.5 rounded-full bg-current" />
             {humanize(order.status)}
           </span>
-          <span className="rounded-full border border-[#D5D9D9] bg-white px-2.5 py-0.5 text-xs font-semibold text-[#565959]">
+          <span className="rounded-full border border-[#E3DDEA] bg-white px-2.5 py-0.5 text-xs font-semibold text-[#565959]">
             {order.isCOD ? 'Cash on Delivery' : 'Paid online'}
           </span>
           <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${TONE_CLASS[paymentView.tone]}`}>
@@ -342,13 +342,13 @@ export default function AdminOrderDetailPage() {
 
         {/* Quick Highlights Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1 text-xs">
-          <div className="p-3 rounded-xl bg-[#F7F8F8] border border-[#E3E6E6] space-y-1">
+          <div className="p-3 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA] space-y-1">
             <span className="text-[10px] font-bold text-[#565959] block">Customer</span>
             <span className="font-bold text-[#0F1111] block truncate">{order.customer.name}</span>
             <span className="text-[11px] text-[#565959] block truncate">{order.customer.email}</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-[#F7F8F8] border border-[#E3E6E6] space-y-1">
+          <div className="p-3 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA] space-y-1">
             <span className="text-[10px] font-bold text-[#565959] block">Delivering to</span>
             <span className="font-bold text-[#0F1111] block truncate">
               {order.shippingAddress ? `${order.shippingAddress.city}, ${order.shippingAddress.state}` : 'N/A'}
@@ -358,13 +358,13 @@ export default function AdminOrderDetailPage() {
             </span>
           </div>
 
-          <div className="p-3 rounded-xl bg-[#F7F8F8] border border-[#E3E6E6] space-y-1">
+          <div className="p-3 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA] space-y-1">
             <span className="text-[10px] font-bold text-[#565959] block">Courier</span>
             <span className="font-bold text-[#0F1111] block truncate">
               {order.courierPartner || 'Not shipped yet'}
             </span>
             {order.trackingNumber ? (
-              <span className="text-[11px] text-[#007185] tabular-nums font-bold block truncate">
+              <span className="text-[11px] text-[#6A35A8] tabular-nums font-bold block truncate">
                 AWB: {order.trackingNumber}
               </span>
             ) : (
@@ -372,7 +372,7 @@ export default function AdminOrderDetailPage() {
             )}
           </div>
 
-          <div className="p-3 rounded-xl bg-[#F7F8F8] border border-[#E3E6E6] space-y-1">
+          <div className="p-3 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA] space-y-1">
             <span className="text-[10px] font-bold text-[#565959] block">Payment settlement</span>
             <span className="font-bold text-[#0F1111] block truncate">
               {order.settledAt ? 'Settled' : 'Not settled yet'}
@@ -393,10 +393,10 @@ export default function AdminOrderDetailPage() {
         {/* LEFT COLUMN: Products & Logistics (8 cols) */}
         <div className="lg:col-span-8 space-y-6">
           {/* Card A: Ordered Products */}
-          <div className="bg-white rounded-xl border border-[#D5D9D9] p-5 sm:p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#D5D9D9]">
+          <div className="bg-white rounded-xl border border-[#E3DDEA] p-5 sm:p-6 shadow-xs space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E3DDEA]">
               <h2 className="text-base font-bold font-headline text-[#0F1111] flex items-center gap-2">
-                <Package className="h-4 w-4 text-[#007185]" />
+                <Package className="h-4 w-4 text-[#6A35A8]" />
                 <span>Items ({order.items.length})</span>
               </h2>
             </div>
@@ -405,7 +405,7 @@ export default function AdminOrderDetailPage() {
               {order.items.map((item) => (
                 <div key={item.id} className="pt-4 first:pt-0 flex flex-col sm:flex-row gap-4 items-start justify-between">
                   <div className="flex items-start gap-4 flex-1 min-w-0">
-                    <div className="relative w-20 h-24 rounded-xl overflow-hidden bg-[#F0F2F2] border border-[#E3E6E6] shrink-0">
+                    <div className="relative w-20 h-24 rounded-xl overflow-hidden bg-[#F1EDF6] border border-[#E3DDEA] shrink-0">
                       {item.image ? (
                       <Image
                         src={item.image}
@@ -419,7 +419,7 @@ export default function AdminOrderDetailPage() {
 
                     <div className="space-y-1.5 flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="px-2 py-0.5 rounded bg-[#F0F2F2] text-[#0F1111] text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded bg-[#F1EDF6] text-[#0F1111] text-[10px] font-bold">
                           {item.brand}
                         </span>
 
@@ -438,7 +438,7 @@ export default function AdminOrderDetailPage() {
                       <Link
                         href={`/products/${item.slug}`}
                         target="_blank"
-                        className="text-sm font-bold text-[#0F1111] hover:text-[#007185] transition-colors line-clamp-2 block leading-snug"
+                        className="text-sm font-bold text-[#0F1111] hover:text-[#6A35A8] transition-colors line-clamp-2 block leading-snug"
                       >
                         {item.title}
                       </Link>
@@ -477,30 +477,30 @@ export default function AdminOrderDetailPage() {
           </div>
 
           {/* Card B: Logistics, Courier & Shipments */}
-          <div className="bg-white rounded-xl border border-[#D5D9D9] p-5 sm:p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#D5D9D9]">
+          <div className="bg-white rounded-xl border border-[#E3DDEA] p-5 sm:p-6 shadow-xs space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E3DDEA]">
               <h2 className="text-base font-bold font-headline text-[#0F1111] flex items-center gap-2">
-                <Truck className="h-4 w-4 text-[#007185]" />
+                <Truck className="h-4 w-4 text-[#6A35A8]" />
                 <span>Shipping</span>
               </h2>
 
               <Link
                 href={`/admin/shipments?search=${encodeURIComponent(order.orderNumber)}`}
-                className="text-xs text-[#007185] hover:underline font-bold flex items-center gap-1"
+                className="text-xs text-[#6A35A8] hover:underline font-bold flex items-center gap-1"
               >
                 <span>Open in Shipments</span>
                 <ExternalLink className="h-3 w-3" />
               </Link>
             </div>
 
-            <div className="p-4 rounded-xl bg-[#F7F8F8] border border-[#E3E6E6] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+            <div className="p-4 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
               <div className="space-y-1">
                 <span className="text-[10px] font-bold text-[#565959] block">Courier</span>
                 <span className="text-base font-extrabold text-[#0F1111] block">
                   {order.courierPartner || 'Carrier Not Assigned Yet'}
                 </span>
                 {order.trackingNumber ? (
-                  <span className="text-xs tabular-nums font-bold text-[#007185] block">
+                  <span className="text-xs tabular-nums font-bold text-[#6A35A8] block">
                     Tracking: {order.trackingNumber}
                   </span>
                 ) : (
@@ -512,9 +512,9 @@ export default function AdminOrderDetailPage() {
                 <Link
                   href={trackingUrl}
                   target="_blank"
-                  className="px-3.5 py-2 rounded-lg bg-white hover:bg-[#F0F2F2] border border-[#D5D9D9] text-[#0F1111] font-bold text-xs shadow-xs transition-all flex items-center gap-1.5 shrink-0"
+                  className="px-3.5 py-2 rounded-lg bg-white hover:bg-[#F1EDF6] border border-[#E3DDEA] text-[#0F1111] font-bold text-xs shadow-xs transition-all flex items-center gap-1.5 shrink-0"
                 >
-                  <ExternalLink className="h-3.5 w-3.5 text-[#007185]" />
+                  <ExternalLink className="h-3.5 w-3.5 text-[#6A35A8]" />
                   <span>Track on courier site</span>
                 </Link>
               )}
@@ -531,17 +531,17 @@ export default function AdminOrderDetailPage() {
                   {order.vendorShipments.map((vs, idx) => (
                     <div
                       key={vs.id}
-                      className="p-3.5 rounded-xl border border-[#E3E6E6] bg-white shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                      className="p-3.5 rounded-xl border border-[#E3DDEA] bg-white shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
                     >
                       <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="w-5 h-5 rounded-full bg-[#007185] text-white text-[10px] font-bold flex items-center justify-center shrink-0">
+                          <span className="w-5 h-5 rounded-full bg-[#6A35A8] text-white text-[10px] font-bold flex items-center justify-center shrink-0">
                             {idx + 1}
                           </span>
                           <span className="font-bold text-[#0F1111] truncate">
                             {vs.shipmentNumber}
                           </span>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#F0F2F2] text-[#333333]">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#F1EDF6] text-[#333333]">
                             {vs.status}
                           </span>
                         </div>
@@ -566,17 +566,17 @@ export default function AdminOrderDetailPage() {
           </div>
 
           {/* Card C: Shipping Destination & Customer Dossier */}
-          <div className="bg-white rounded-xl border border-[#D5D9D9] p-5 sm:p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#D5D9D9]">
+          <div className="bg-white rounded-xl border border-[#E3DDEA] p-5 sm:p-6 shadow-xs space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E3DDEA]">
               <h2 className="text-base font-bold font-headline text-[#0F1111] flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-[#007185]" />
+                <MapPin className="h-4 w-4 text-[#6A35A8]" />
                 <span>Delivery address and customer</span>
               </h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
               {/* Shipping Address Details */}
-              <div className="p-4 rounded-xl bg-[#F7F8F8] border border-[#E3E6E6] space-y-2">
+              <div className="p-4 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA] space-y-2">
                 <span className="text-[10px] font-bold text-[#565959] block">
                   Deliver to ({order.shippingAddress?.addressType || 'RESIDENTIAL'})
                 </span>
@@ -602,26 +602,26 @@ export default function AdminOrderDetailPage() {
               </div>
 
               {/* Customer User Account Details */}
-              <div className="p-4 rounded-xl bg-[#F7F8F8] border border-[#E3E6E6] space-y-2">
+              <div className="p-4 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA] space-y-2">
                 <span className="text-[10px] font-bold text-[#565959] block">
                   Customer
                 </span>
 
                 <div className="space-y-2 text-[#0F1111]">
                   <div className="flex items-center gap-2">
-                    <User className="h-4 w-4 text-[#007185] shrink-0" />
+                    <User className="h-4 w-4 text-[#6A35A8] shrink-0" />
                     <div>
                       <span className="font-bold block">{order.customer.name}</span>
                       <span className="text-[11px] text-[#565959] tabular-nums">User ID: {order.customer.id || 'N/A'}</span>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 pt-1 border-t border-[#E3E6E6]/60">
+                  <div className="flex items-center gap-2 pt-1 border-t border-[#E3DDEA]/60">
                     <Mail className="h-3.5 w-3.5 text-[#565959] shrink-0" />
                     <span className="text-[#565959] font-medium truncate">{order.customer.email}</span>
                   </div>
 
-                  <div className="flex items-center gap-2 pt-1 border-t border-[#E3E6E6]/60">
+                  <div className="flex items-center gap-2 pt-1 border-t border-[#E3DDEA]/60">
                     <Phone className="h-3.5 w-3.5 text-[#565959] shrink-0" />
                     <span className="text-[#565959] tabular-nums">{order.customer.phone}</span>
                   </div>
@@ -634,10 +634,10 @@ export default function AdminOrderDetailPage() {
         {/* RIGHT COLUMN: Financial Summary & Admin actions (4 cols) */}
         <div className="lg:col-span-4 space-y-6">
           {/* Card 1: Complete Financial Price Breakdown */}
-          <div className="bg-white rounded-xl border border-[#D5D9D9] p-5 sm:p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#D5D9D9]">
+          <div className="bg-white rounded-xl border border-[#E3DDEA] p-5 sm:p-6 shadow-xs space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E3DDEA]">
               <h2 className="text-base font-bold font-headline text-[#0F1111] flex items-center gap-2">
-                <Receipt className="h-4 w-4 text-[#007185]" />
+                <Receipt className="h-4 w-4 text-[#6A35A8]" />
                 <span>Payment</span>
               </h2>
             </div>
@@ -682,7 +682,7 @@ export default function AdminOrderDetailPage() {
                 </div>
               )}
 
-              <div className="pt-3 border-t border-[#D5D9D9] flex justify-between items-baseline">
+              <div className="pt-3 border-t border-[#E3DDEA] flex justify-between items-baseline">
                 <div>
                   <span className="font-headline font-black text-sm text-[#0F1111] block">Customer paid</span>
                 </div>
@@ -705,9 +705,9 @@ export default function AdminOrderDetailPage() {
             </div>
 
             {/* Payment Method Details */}
-            <div className="pt-3 border-t border-[#E3E6E6]/80 space-y-2">
+            <div className="pt-3 border-t border-[#E3DDEA]/80 space-y-2">
               <span className="text-[10px] font-bold text-[#565959] block">Payment method</span>
-              <div className="p-3 rounded-xl bg-[#F7F8F8] border border-[#E3E6E6] space-y-1.5 text-xs">
+              <div className="p-3 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA] space-y-1.5 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-[#565959]">Method:</span>
                   <strong className="text-[#0F1111]">{order.isCOD ? 'Cash on Delivery (COD)' : order.paymentMethod}</strong>
@@ -719,9 +719,9 @@ export default function AdminOrderDetailPage() {
                   </span>
                 </div>
                 {order.remittanceReference && (
-                  <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#E3E6E6] text-[11px]">
-                    <span className="text-[#565959] shrink-0">{order.isCOD ? 'Remittance UTR:' : 'Razorpay Payment ID:'}</span>
-                    <span className="tabular-nums font-bold text-[#007185] truncate">{order.remittanceReference}</span>
+                  <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#E3DDEA] text-[11px]">
+                    <span className="text-[#565959] shrink-0">{order.isCOD ? 'Courier transfer UTR:' : 'Razorpay payment ID:'}</span>
+                    <span className="tabular-nums font-bold text-[#6A35A8] truncate">{order.remittanceReference}</span>
                   </div>
                 )}
               </div>
@@ -755,7 +755,7 @@ export default function AdminOrderDetailPage() {
                     <div className="flex items-center justify-between gap-2 text-[11px]">
                       <span className="text-[#565959] shrink-0">Refund ID:</span>
                       <span className="flex items-center gap-1 min-w-0">
-                        <span className="tabular-nums font-bold text-[#007185] truncate">{refund.razorpayRefundId}</span>
+                        <span className="tabular-nums font-bold text-[#6A35A8] truncate">{refund.razorpayRefundId}</span>
                         <button
                           type="button"
                           onClick={() => copyRefundId(refund.razorpayRefundId!)}
@@ -789,7 +789,7 @@ export default function AdminOrderDetailPage() {
                         type="button"
                         onClick={retryRefund}
                         disabled={retrying}
-                        className="w-full py-2 px-3 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white font-bold flex items-center justify-center gap-1.5"
+                        className="w-full py-2 px-3 rounded-full bg-[#B12704] hover:bg-[#8F1F03] disabled:opacity-60 text-white font-bold flex items-center justify-center gap-1.5"
                       >
                         {retrying ? <CometSpinner className="h-4 w-4 text-current" decorative /> : <RefreshCw className="h-3.5 w-3.5" />}
                         <span>{retrying ? 'Retrying…' : 'Retry refund'}</span>
@@ -807,21 +807,21 @@ export default function AdminOrderDetailPage() {
           </div>
 
           {/* Card 2: Admin Quick Actions */}
-          <div className="bg-white rounded-xl border border-[#D5D9D9] p-5 sm:p-6 shadow-xs space-y-3">
+          <div className="bg-white rounded-xl border border-[#E3DDEA] p-5 sm:p-6 shadow-xs space-y-3">
             <h3 className="text-sm font-bold font-headline text-[#0F1111]">
               Admin actions
             </h3>
 
             <div className="space-y-2 pt-1 text-xs">
               {isCancelled ? (
-                <p className="p-3 rounded-xl bg-[#F7F8F8] border border-[#E3E6E6] text-[#565959] leading-relaxed">
+                <p className="p-3 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA] text-[#565959] leading-relaxed">
                   This order is cancelled, so there is nothing to ship and no GST tax invoice is issued for it.
                 </p>
               ) : (
                 <>
               <Link
                 href={`/admin/shipments?search=${encodeURIComponent(order.orderNumber)}`}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#007185] hover:bg-[#004B57] text-white font-bold text-center block shadow-xs transition-all flex items-center justify-center gap-2"
+                className="w-full py-2.5 px-4 rounded-xl bg-[#6A35A8] hover:bg-[#4F2585] text-white font-bold text-center block shadow-xs transition-all flex items-center justify-center gap-2"
               >
                 <Truck className="h-4 w-4" />
                 <span>Update tracking in Shipments</span>
@@ -830,9 +830,9 @@ export default function AdminOrderDetailPage() {
               <Link
                 href={`/orders/${encodeURIComponent(order.orderNumber)}/invoice`}
                 target="_blank"
-                className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F7F8F8] border border-[#D5D9D9] text-[#0F1111] font-bold text-center block shadow-xs transition-all flex items-center justify-center gap-2"
+                className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F8F6FB] border border-[#E3DDEA] text-[#0F1111] font-bold text-center block shadow-xs transition-all flex items-center justify-center gap-2"
               >
-                <FileText className="h-4 w-4 text-[#007185]" />
+                <FileText className="h-4 w-4 text-[#6A35A8]" />
                 <span>Print invoice</span>
               </Link>
                 </>
@@ -840,7 +840,7 @@ export default function AdminOrderDetailPage() {
 
               <Link
                 href="/admin/orders"
-                className="w-full py-2.5 px-4 rounded-xl bg-[#F0F2F2] hover:bg-[#E3E6E6] text-[#333333] font-bold text-center block transition-all"
+                className="w-full py-2.5 px-4 rounded-xl bg-[#F1EDF6] hover:bg-[#E3E6E6] text-[#333333] font-bold text-center block transition-all"
               >
                 ← Back to orders
               </Link>

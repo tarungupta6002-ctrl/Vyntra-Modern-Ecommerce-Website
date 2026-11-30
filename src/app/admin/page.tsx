@@ -146,7 +146,7 @@ export default function AdminOverviewPage() {
           </div>
           <Link
             href="/admin/vendors?tab=applications"
-            className="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition-all text-center shrink-0 flex items-center justify-center gap-1.5"
+            className="px-4 py-2 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white text-xs font-bold shadow-sm transition-all text-center shrink-0 flex items-center justify-center gap-1.5"
           >
             <span>Review Applications</span>
             <ArrowRight className="h-3.5 w-3.5" />
@@ -180,8 +180,8 @@ export default function AdminOverviewPage() {
       />
 
       {/* Approved sellers */}
-      <div className="bg-white rounded-xl border border-[#D5D9D9] p-6 shadow-sm space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#D5D9D9]">
+      <div className="bg-white rounded-xl border border-[#E3DDEA] p-6 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E3DDEA]">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
               <Store className="h-5 w-5" />
@@ -203,7 +203,7 @@ export default function AdminOverviewPage() {
           </div>
           <Link
             href="/admin/vendors?tab=verified"
-            className="text-xs font-bold text-[#007185] hover:underline flex items-center gap-1 self-start sm:self-auto"
+            className="text-xs font-bold text-[#6A35A8] hover:underline flex items-center gap-1 self-start sm:self-auto"
           >
             <span>All sellers</span>
             <ArrowRight className="h-3 w-3" />
@@ -216,7 +216,7 @@ export default function AdminOverviewPage() {
             <p className="text-sm text-[#565959]">Loading…</p>
           </div>
         ) : verifiedVendors.length === 0 ? (
-          <div className="py-10 text-center text-xs text-[#565959] bg-[#F7F8F8] rounded-xl border border-dashed border-[#D5D9D9]">
+          <div className="py-10 text-center text-xs text-[#565959] bg-[#F8F6FB] rounded-xl border border-dashed border-[#E3DDEA]">
             <Store className="h-8 w-8 text-[#565959]/40 mx-auto mb-2" />
             <p className="font-semibold text-sm text-[#0F1111]">No approved sellers yet.</p>
             <p className="text-xs text-[#565959] mt-0.5">Approve an application to add a seller.</p>
@@ -225,7 +225,7 @@ export default function AdminOverviewPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#D5D9D9] text-[#565959] text-[10px]">
+                <tr className="border-b border-[#E3DDEA] text-[#565959] text-[10px]">
                   <th className="pb-3 font-bold">Storefront Name</th>
                   <th className="pb-3 font-bold">Owner / Seller ID</th>
                   <th className="pb-3 font-bold">Verification Status</th>
@@ -234,13 +234,13 @@ export default function AdminOverviewPage() {
                   <th className="pb-3 font-bold text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D5D9D9]/50">
+              <tbody className="divide-y divide-[#E3DDEA]/50">
                 {verifiedVendors.map((vendor) => (
-                  <tr key={vendor.id} className="hover:bg-[#F7F8F8]/80 transition-colors">
+                  <tr key={vendor.id} className="hover:bg-[#F8F6FB]/80 transition-colors">
                     {/* Storefront Info */}
                     <td className="py-3.5 pr-4">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 rounded-lg bg-[#007185]/10 text-[#007185] flex items-center justify-center font-bold text-xs shrink-0 border border-[#007185]/20">
+                        <div className="w-9 h-9 rounded-lg bg-[#6A35A8]/10 text-[#6A35A8] flex items-center justify-center font-bold text-xs shrink-0 border border-[#6A35A8]/20">
                           {vendor.storeName.slice(0, 2).toUpperCase()}
                         </div>
                         <div>
@@ -285,7 +285,7 @@ export default function AdminOverviewPage() {
 
                     {/* Live Products */}
                     <td className="py-3.5 text-center">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#F7F8F8] border border-[#D5D9D9] text-[#0F1111]">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#F8F6FB] border border-[#E3DDEA] text-[#0F1111]">
                         {vendor.productsCount} items
                       </span>
                     </td>
@@ -294,7 +294,7 @@ export default function AdminOverviewPage() {
                     <td className="py-3.5 text-right space-x-2">
                       <Link
                         href={`/admin/vendors/${vendor.id}`}
-                        className="px-2.5 py-1 rounded bg-[#007185] hover:bg-[#004B57] text-white text-[11px] font-bold shadow-sm transition-all inline-flex items-center gap-1"
+                        className="px-2.5 py-1 rounded bg-[#6A35A8] hover:bg-[#4F2585] text-white text-[11px] font-bold shadow-sm transition-all inline-flex items-center gap-1"
                         title="View Full Vendor Details, Warehouses & Listed Products"
                       >
                         <Eye className="h-3 w-3" />
@@ -302,7 +302,7 @@ export default function AdminOverviewPage() {
                       </Link>
                       <Link
                         href={`/admin/products?vendor=${encodeURIComponent(vendor.id)}`}
-                        className="px-2.5 py-1 rounded bg-[#F7F8F8] hover:bg-[#EAEDED] text-[#007185] border border-[#D5D9D9] text-[11px] font-bold transition-all inline-flex items-center gap-1"
+                        className="px-2.5 py-1 rounded bg-[#F8F6FB] hover:bg-[#F1EDF6] text-[#6A35A8] border border-[#E3DDEA] text-[11px] font-bold transition-all inline-flex items-center gap-1"
                       >
                         <Package className="h-3 w-3" />
                         <span>Catalog</span>
@@ -319,8 +319,8 @@ export default function AdminOverviewPage() {
       {/* 2-Column Section: Recent Applications & Quick Administrative Links */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left 8 Cols: Recent Vendor Applications */}
-        <div className="lg:col-span-8 bg-white rounded-xl border border-[#D5D9D9] p-6 shadow-sm space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-[#D5D9D9]">
+        <div className="lg:col-span-8 bg-white rounded-xl border border-[#E3DDEA] p-6 shadow-sm space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-[#E3DDEA]">
             <div>
               <h3 className="font-headline font-bold text-base text-[#0F1111]">
                 Recent seller applications
@@ -331,7 +331,7 @@ export default function AdminOverviewPage() {
             </div>
             <Link
               href="/admin/vendors?tab=applications"
-              className="text-xs font-bold text-[#007185] hover:underline flex items-center gap-1"
+              className="text-xs font-bold text-[#6A35A8] hover:underline flex items-center gap-1"
             >
               <span>View All</span>
               <ArrowRight className="h-3 w-3" />
@@ -351,7 +351,7 @@ export default function AdminOverviewPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#D5D9D9] text-[#565959] text-[10px]">
+                  <tr className="border-b border-[#E3DDEA] text-[#565959] text-[10px]">
                     <th className="pb-2.5 font-bold">Boutique / Store</th>
                     <th className="pb-2.5 font-bold">Applicant</th>
                     <th className="pb-2.5 font-bold">Status</th>
@@ -359,9 +359,9 @@ export default function AdminOverviewPage() {
                     <th className="pb-2.5 font-bold text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#D5D9D9]/50">
+                <tbody className="divide-y divide-[#E3DDEA]/50">
                   {recentApps.map((app) => (
-                    <tr key={app.id} className="hover:bg-[#F7F8F8]/80 transition-colors">
+                    <tr key={app.id} className="hover:bg-[#F8F6FB]/80 transition-colors">
                       <td className="py-3 font-bold text-[#0F1111]">{app.storeName}</td>
                       <td className="py-3 text-[#565959]">
                         <div>{app.applicantName}</div>
@@ -389,7 +389,7 @@ export default function AdminOverviewPage() {
                       <td className="py-3 text-right">
                         <Link
                           href={`/admin/vendors?tab=applications&search=${encodeURIComponent(app.storeName)}`}
-                          className="px-2.5 py-1 rounded bg-[#007185] hover:bg-[#004B57] text-white text-[11px] font-bold shadow-sm transition-all"
+                          className="px-2.5 py-1 rounded bg-[#6A35A8] hover:bg-[#4F2585] text-white text-[11px] font-bold shadow-sm transition-all"
                         >
                           Review
                         </Link>
@@ -404,14 +404,14 @@ export default function AdminOverviewPage() {
 
         {/* Right 4 Cols: Quick Administrative Links & Moderation Controls */}
         <div className="lg:col-span-4 space-y-5">
-          <div className="bg-white rounded-xl border border-[#D5D9D9] p-5 shadow-sm space-y-3">
+          <div className="bg-white rounded-xl border border-[#E3DDEA] p-5 shadow-sm space-y-3">
             <h3 className="font-headline font-bold text-sm text-[#0F1111]">
               Shortcuts
             </h3>
             <div className="flex flex-col gap-2 pt-1">
               <Link
                 href="/admin/vendors?tab=verified"
-                className="p-3 rounded-xl border border-[#D5D9D9] hover:border-[#007185] hover:bg-[#F7F8F8] transition-all flex items-center justify-between text-xs"
+                className="p-3 rounded-xl border border-[#E3DDEA] hover:border-[#6A35A8] hover:bg-[#F8F6FB] transition-all flex items-center justify-between text-xs"
               >
                 <div className="flex items-center gap-2.5 font-bold text-[#0F1111]">
                   <Store className="h-4 w-4 text-emerald-700" />
@@ -422,7 +422,7 @@ export default function AdminOverviewPage() {
 
               <Link
                 href="/admin/vendors?tab=applications"
-                className="p-3 rounded-xl border border-[#D5D9D9] hover:border-[#007185] hover:bg-[#F7F8F8] transition-all flex items-center justify-between text-xs"
+                className="p-3 rounded-xl border border-[#E3DDEA] hover:border-[#6A35A8] hover:bg-[#F8F6FB] transition-all flex items-center justify-between text-xs"
               >
                 <div className="flex items-center gap-2.5 font-bold text-[#0F1111]">
                   <Clock className="h-4 w-4 text-amber-700" />
@@ -433,10 +433,10 @@ export default function AdminOverviewPage() {
 
               <Link
                 href="/admin/products"
-                className="p-3 rounded-xl border border-[#D5D9D9] hover:border-[#007185] hover:bg-[#F7F8F8] transition-all flex items-center justify-between text-xs"
+                className="p-3 rounded-xl border border-[#E3DDEA] hover:border-[#6A35A8] hover:bg-[#F8F6FB] transition-all flex items-center justify-between text-xs"
               >
                 <div className="flex items-center gap-2.5 font-bold text-[#0F1111]">
-                  <Package className="h-4 w-4 text-[#007185]" />
+                  <Package className="h-4 w-4 text-[#6A35A8]" />
                   <span>Products</span>
                 </div>
                 <ArrowRight className="h-3.5 w-3.5 text-[#565959]" />
@@ -444,7 +444,7 @@ export default function AdminOverviewPage() {
 
               <Link
                 href="/products"
-                className="p-3 rounded-xl border border-[#D5D9D9] hover:border-[#007185] hover:bg-[#F7F8F8] transition-all flex items-center justify-between text-xs"
+                className="p-3 rounded-xl border border-[#E3DDEA] hover:border-[#6A35A8] hover:bg-[#F8F6FB] transition-all flex items-center justify-between text-xs"
               >
                 <div className="flex items-center gap-2.5 font-bold text-[#0F1111]">
                   <ExternalLink className="h-4 w-4 text-[#565959]" />
@@ -455,8 +455,8 @@ export default function AdminOverviewPage() {
             </div>
           </div>
 
-          <div className="bg-[#131921] text-white rounded-xl p-5 shadow-sm space-y-2 border border-[#232F3E]">
-            <span className="text-[10px] font-bold text-[#FFD814]">
+          <div className="bg-[#3B1F5C] text-white rounded-xl p-5 shadow-sm space-y-2 border border-[#4A2E70]">
+            <span className="text-[10px] font-bold text-[#6A35A8]">
               Security Policy
             </span>
             <h4 className="font-headline font-bold text-sm">
@@ -472,12 +472,12 @@ export default function AdminOverviewPage() {
       {/* VERIFIED VENDOR DOSSIER MODAL */}
       {selectedVendor && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 animate-in fade-in">
-          <div className="bg-white rounded-xl max-w-xl w-full p-6 shadow-2xl border border-[#D5D9D9] space-y-5 max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-xl max-w-xl w-full p-6 shadow-2xl border border-[#E3DDEA] space-y-5 max-h-[90vh] overflow-y-auto">
             {/* Header */}
-            <div className="flex items-start justify-between pb-3 border-b border-[#D5D9D9]">
+            <div className="flex items-start justify-between pb-3 border-b border-[#E3DDEA]">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold text-[#007185] flex items-center gap-1">
+                  <span className="text-[10px] font-bold text-[#6A35A8] flex items-center gap-1">
                     <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
                     Seller details
                   </span>
@@ -514,7 +514,7 @@ export default function AdminOverviewPage() {
               </div>
               <button
                 onClick={() => setSelectedVendor(null)}
-                className="p-1 rounded-lg hover:bg-[#F7F8F8] text-[#565959]"
+                className="p-1 rounded-lg hover:bg-[#F8F6FB] text-[#565959]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -523,7 +523,7 @@ export default function AdminOverviewPage() {
             {/* Dossier Body */}
             <div className="space-y-4 text-xs">
               {/* Owner & Legal Identity */}
-              <div className="p-3.5 rounded-xl bg-[#F7F8F8] border border-[#D5D9D9] space-y-2">
+              <div className="p-3.5 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA] space-y-2">
                 <span className="text-[10px] font-bold text-[#565959] block">
                   Owner &amp; Authorised Contact
                 </span>
@@ -557,7 +557,7 @@ export default function AdminOverviewPage() {
 
               {/* Tax & Compliance Identifiers */}
               <div className="grid grid-cols-2 gap-3 tabular-nums">
-                <div className="p-3 rounded-xl bg-[#F7F8F8] border border-[#D5D9D9]">
+                <div className="p-3 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA]">
                   <span className="text-[10px] font-bold text-[#565959] block font-sans">
                     GSTIN
                   </span>
@@ -565,7 +565,7 @@ export default function AdminOverviewPage() {
                     {selectedVendor.gstNumber || 'Not provided'}
                   </span>
                 </div>
-                <div className="p-3 rounded-xl bg-[#F7F8F8] border border-[#D5D9D9]">
+                <div className="p-3 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA]">
                   <span className="text-[10px] font-bold text-[#565959] block font-sans">
                     PAN Card
                   </span>
@@ -616,7 +616,7 @@ export default function AdminOverviewPage() {
 
               {/* Commercial Metrics */}
               <div className="grid grid-cols-3 gap-3 text-center">
-                <div className="p-3 rounded-xl bg-[#F7F8F8] border border-[#D5D9D9]">
+                <div className="p-3 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA]">
                   <span className="text-[10px] font-bold text-[#565959] block">
                     Commission
                   </span>
@@ -624,7 +624,7 @@ export default function AdminOverviewPage() {
                     {selectedVendor.commissionRate}%
                   </span>
                 </div>
-                <div className="p-3 rounded-xl bg-[#F7F8F8] border border-[#D5D9D9]">
+                <div className="p-3 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA]">
                   <span className="text-[10px] font-bold text-[#565959] block">
                     Active Catalog
                   </span>
@@ -632,7 +632,7 @@ export default function AdminOverviewPage() {
                     {selectedVendor.productsCount} items
                   </span>
                 </div>
-                <div className="p-3 rounded-xl bg-[#F7F8F8] border border-[#D5D9D9]">
+                <div className="p-3 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA]">
                   <span className="text-[10px] font-bold text-[#565959] block">
                     Total Orders
                   </span>
@@ -644,7 +644,7 @@ export default function AdminOverviewPage() {
             </div>
 
             {/* Footer Actions */}
-            <div className="pt-3 border-t border-[#D5D9D9] flex items-center justify-between gap-2">
+            <div className="pt-3 border-t border-[#E3DDEA] flex items-center justify-between gap-2">
               <div className="text-[11px] text-[#565959]">
                 Verified since{' '}
                 {new Date(selectedVendor.createdAt).toLocaleDateString('en-IN', {
@@ -657,7 +657,7 @@ export default function AdminOverviewPage() {
               <div className="flex items-center gap-2">
                 <Link
                   href={`/admin/products?vendor=${encodeURIComponent(selectedVendor.id)}`}
-                  className="px-3.5 py-2 rounded-lg bg-[#F7F8F8] hover:bg-[#EAEDED] text-[#007185] border border-[#D5D9D9] text-xs font-bold transition-all inline-flex items-center gap-1.5"
+                  className="px-3.5 py-2 rounded-lg bg-[#F8F6FB] hover:bg-[#F1EDF6] text-[#6A35A8] border border-[#E3DDEA] text-xs font-bold transition-all inline-flex items-center gap-1.5"
                 >
                   <Package className="h-3.5 w-3.5" />
                   <span>Manage Catalog</span>
@@ -666,7 +666,7 @@ export default function AdminOverviewPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedVendor(null)}
-                  className="px-4 py-2 rounded-lg bg-[#007185] hover:bg-[#004B57] text-white text-xs font-bold shadow-sm transition-all"
+                  className="px-4 py-2 rounded-lg bg-[#6A35A8] hover:bg-[#4F2585] text-white text-xs font-bold shadow-sm transition-all"
                 >
                   Done
                 </button>

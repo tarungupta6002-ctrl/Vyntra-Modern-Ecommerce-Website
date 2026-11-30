@@ -14,7 +14,7 @@ export function PageHeader({
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-2xl font-bold tracking-tight text-[#0F1111]">{title}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-[#3B1F5C]">{title}</h1>
         {description && <p className="mt-1 max-w-2xl text-sm text-[#565959]">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
@@ -28,7 +28,7 @@ const TONE: Record<Tone, string> = {
   neutral: 'text-[#0F1111]',
   good: 'text-[#067D62]',
   warn: 'text-[#B7791F]',
-  info: 'text-[#007185]',
+  info: 'text-[#6A35A8]',
 };
 
 /** A row of headline numbers. */
@@ -39,7 +39,7 @@ export function StatRow({
 }) {
   return (
     <dl
-      className={`grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[#D5D9D9] bg-[#E3E6E6] [&>div:last-child:nth-child(odd)]:col-span-2 lg:[&>div:last-child:nth-child(odd)]:col-span-1 ${
+      className={`grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[#E3DDEA] bg-[#E3DDEA] shadow-sm [&>div:last-child:nth-child(odd)]:col-span-2 lg:[&>div:last-child:nth-child(odd)]:col-span-1 ${
         items.length === 3 ? 'lg:grid-cols-3' : items.length === 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'
       }`}
     >
@@ -52,7 +52,7 @@ export function StatRow({
           </>
         );
         return s.href ? (
-          <Link key={s.label} href={s.href} className="block bg-white px-5 py-4 transition-colors hover:bg-[#F7FAFA] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#007185]">
+          <Link key={s.label} href={s.href} className="block bg-white px-5 py-4 transition-colors hover:bg-[#F6F3F9] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#6A35A8]">
             {body}
           </Link>
         ) : (
@@ -65,12 +65,17 @@ export function StatRow({
   );
 }
 
-/** Button styles shared by page header actions. */
+/**
+ * The three button styles used across Seller Central and Admin.
+ * primary: the main action on a page or dialog. secondary: everything else. danger: delete, reject, cancel.
+ */
 export const consoleButton = {
   primary:
-    'inline-flex items-center justify-center gap-1.5 rounded-full border border-[#FCD200] bg-[#FFD814] px-4 py-2 text-sm font-semibold text-[#0F1111] shadow-sm transition-colors hover:bg-[#F7CA00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007185] disabled:opacity-60',
+    'inline-flex items-center justify-center gap-1.5 rounded-full border border-[#3B1F5C] bg-[#3B1F5C] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#2C1745] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6A35A8] disabled:opacity-60',
   secondary:
-    'inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D5D9D9] bg-white px-4 py-2 text-sm font-semibold text-[#0F1111] shadow-sm transition-colors hover:bg-[#F7F8F8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007185] disabled:opacity-60',
+    'inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D9D2E3] bg-white px-4 py-2 text-sm font-semibold text-[#3B1F5C] shadow-sm transition-colors hover:bg-[#F6F3F9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6A35A8] disabled:opacity-60',
+  danger:
+    'inline-flex items-center justify-center gap-1.5 rounded-full border border-[#B12704] bg-[#B12704] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#8F1F03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B12704] disabled:opacity-60',
 };
 
 /** "OUT_FOR_DELIVERY" -> "Out for delivery"; keeps short codes such as UPI, COD or QC as they are. */

@@ -30,11 +30,11 @@ export function ProductAttributesSection({
   return (
     <section
       id="product-attributes"
-      className="bg-white rounded-xl border border-[#D5D9D9] p-6 shadow-sm space-y-5 scroll-mt-24"
+      className="bg-white rounded-xl border border-[#E3DDEA] p-6 shadow-sm space-y-5 scroll-mt-24"
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#D5D9D9]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#E3DDEA]">
         <div className="flex items-center gap-2">
-          <SlidersHorizontal className="h-4 w-4 text-[#007185]" />
+          <SlidersHorizontal className="h-4 w-4 text-[#6A35A8]" />
           <div>
             <h2 className="font-headline font-bold text-base text-[#0F1111]">{template.name} details</h2>
             <p className="text-xs text-[#565959]">
@@ -57,14 +57,14 @@ export function ProductAttributesSection({
                   {def.label}
                   {def.type === 'number' && <span className="font-normal text-[#565959]"> ({def.unit})</span>}
                 </span>
-                <p className="px-3 py-2 text-sm rounded-lg border border-dashed border-[#D5D9D9] bg-[#F7F8F8] text-[#565959]">
+                <p className="px-3 py-2 text-sm rounded-lg border border-dashed border-[#E3DDEA] bg-[#F8F6FB] text-[#565959]">
                   Set per variant
                 </p>
                 <p className="text-xs text-[#565959]">Each variant below has its own value.</p>
               </div>
             );
           }
-          const border = missing ? 'border-[#B12704] ring-1 ring-[#B12704]' : 'border-[#D5D9D9] focus:border-[#007185]';
+          const border = missing ? 'border-[#B12704] ring-1 ring-[#B12704]' : 'border-[#E3DDEA] focus:border-[#6A35A8]';
           return (
             <div key={def.key} className="space-y-1">
               <label htmlFor={id} className="block text-xs font-bold text-[#0F1111]">

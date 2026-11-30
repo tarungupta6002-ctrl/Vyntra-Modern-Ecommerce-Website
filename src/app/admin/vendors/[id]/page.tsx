@@ -160,7 +160,7 @@ export default function AdminVendorDetailPage() {
     } else {
       setNoticeReason('SLA_DISPATCH_BREACH');
       setNoticeMessage(
-        `Official SLA & Compliance Warning for ${vendor?.storeName || 'Merchant'}: Please review your fulfillment SLAs and pending dispatches. Failure to meet required handling times may lead to catalog de-ranking or account restriction.`
+        `${vendor?.storeName || 'Your store'}: some orders are waiting to be shipped. Please dispatch pending orders on time. Repeated delays can lead to your listings being limited or your account being restricted.`
       );
     }
   };
@@ -190,7 +190,7 @@ export default function AdminVendorDetailPage() {
             ? `Product Listing Notice - "${targetProduct.title.slice(0, 40)}..."`
             : noticeReason === 'SLA_DISPATCH_BREACH'
             ? `SLA Performance Notice - ${vendor.storeName}`
-            : `Compliance Alert - ${vendor.storeName}`,
+            : `Notice for ${vendor.storeName}`,
         }),
       });
 
@@ -267,12 +267,12 @@ export default function AdminVendorDetailPage() {
     return (
       <div className="space-y-6">
         <div className="flex items-center gap-2 text-sm text-[#565959]">
-          <Link href="/admin" className="hover:text-[#007185] flex items-center gap-1 font-semibold">
+          <Link href="/admin" className="hover:text-[#6A35A8] flex items-center gap-1 font-semibold">
             <ChevronLeft className="h-4 w-4" /> Back to Admin Central
           </Link>
         </div>
-        <div className="bg-white rounded-xl border border-[#D5D9D9] p-12 text-center space-y-3 shadow-xs">
-          <CometSpinner className="h-12 w-12 mx-auto block text-[#007185]" />
+        <div className="bg-white rounded-xl border border-[#E3DDEA] p-12 text-center space-y-3 shadow-xs">
+          <CometSpinner className="h-12 w-12 mx-auto block text-[#6A35A8]" />
           <h2 className="text-base font-bold text-[#0F1111]">Loading Vendor Details &amp; Catalog...</h2>
           <p className="text-xs text-[#565959]">Fetching live database profile, warehouses, and listed products.</p>
         </div>
@@ -284,7 +284,7 @@ export default function AdminVendorDetailPage() {
     return (
       <div className="space-y-6">
         <div className="flex items-center gap-2 text-sm text-[#565959]">
-          <Link href="/admin" className="hover:text-[#007185] flex items-center gap-1 font-semibold">
+          <Link href="/admin" className="hover:text-[#6A35A8] flex items-center gap-1 font-semibold">
             <ChevronLeft className="h-4 w-4" /> Back to Admin Central
           </Link>
         </div>
@@ -294,7 +294,7 @@ export default function AdminVendorDetailPage() {
           <button
             type="button"
             onClick={fetchVendorDetails}
-            className="px-4 py-2 bg-[#007185] text-white text-xs font-bold rounded-lg hover:bg-[#004B57] transition-all"
+            className="px-4 py-2 bg-[#6A35A8] text-white text-xs font-bold rounded-lg hover:bg-[#4F2585] transition-all"
           >
             Retry
           </button>
@@ -330,7 +330,7 @@ export default function AdminVendorDetailPage() {
   return (
     <div className="space-y-6">
       <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-[#565959]">
-        <Link href="/admin/vendors?tab=verified" className="hover:text-[#007185] hover:underline">
+        <Link href="/admin/vendors?tab=verified" className="hover:text-[#6A35A8] hover:underline">
           Vendors
         </Link>
         <span aria-hidden>/</span>
@@ -345,7 +345,7 @@ export default function AdminVendorDetailPage() {
               {humanize(vendor.status)}
             </span>
             {vendor.isVerified && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#007185]/30 bg-[#E7F4F5] px-2 py-0.5 text-xs font-semibold text-[#007185]">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#6A35A8]/30 bg-[#F4EEFA] px-2 py-0.5 text-xs font-semibold text-[#6A35A8]">
                 <ShieldCheck className="h-3.5 w-3.5" /> Verified seller
               </span>
             )}
@@ -354,7 +354,7 @@ export default function AdminVendorDetailPage() {
               Seller since{' '}
               {new Date(vendor.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
             </span>
-            <button type="button" onClick={() => copyMerchantId(merchantId)} title="Copy seller ID" className="inline-flex items-center gap-1 text-[#007185] hover:underline">
+            <button type="button" onClick={() => copyMerchantId(merchantId)} title="Copy seller ID" className="inline-flex items-center gap-1 text-[#6A35A8] hover:underline">
               Seller ID {merchantId} {copiedId ? <Check className="h-3.5 w-3.5 text-[#067D62]" /> : <Copy className="h-3.5 w-3.5" />}
             </button>
           </span>
@@ -395,13 +395,13 @@ export default function AdminVendorDetailPage() {
       />
 
       {/* 4. Tab Navigation (Products | Compliance & Banking | Warehouses) */}
-      <div className="border-b border-[#D5D9D9] flex items-center gap-6 overflow-x-auto whitespace-nowrap">
+      <div className="border-b border-[#E3DDEA] flex items-center gap-6 overflow-x-auto whitespace-nowrap">
         <button
           type="button"
           onClick={() => setActiveTab('products')}
           className={`pb-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
             activeTab === 'products'
-              ? 'border-[#007185] text-[#007185]'
+              ? 'border-[#6A35A8] text-[#6A35A8]'
               : 'border-transparent text-[#565959] hover:text-[#0F1111]'
           }`}
         >
@@ -414,7 +414,7 @@ export default function AdminVendorDetailPage() {
           onClick={() => setActiveTab('compliance')}
           className={`pb-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
             activeTab === 'compliance'
-              ? 'border-[#007185] text-[#007185]'
+              ? 'border-[#6A35A8] text-[#6A35A8]'
               : 'border-transparent text-[#565959] hover:text-[#0F1111]'
           }`}
         >
@@ -427,7 +427,7 @@ export default function AdminVendorDetailPage() {
           onClick={() => setActiveTab('warehouses')}
           className={`pb-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
             activeTab === 'warehouses'
-              ? 'border-[#007185] text-[#007185]'
+              ? 'border-[#6A35A8] text-[#6A35A8]'
               : 'border-transparent text-[#565959] hover:text-[#0F1111]'
           }`}
         >
@@ -440,7 +440,7 @@ export default function AdminVendorDetailPage() {
           onClick={() => setActiveTab('notices')}
           className={`pb-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
             activeTab === 'notices'
-              ? 'border-[#007185] text-[#007185]'
+              ? 'border-[#6A35A8] text-[#6A35A8]'
               : 'border-transparent text-[#565959] hover:text-[#0F1111]'
           }`}
         >
@@ -462,14 +462,14 @@ export default function AdminVendorDetailPage() {
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold font-headline text-[#0F1111] flex items-center gap-2">
               <span>Products listed by {vendor.storeName}</span>
-              <span className="text-xs bg-[#F7F8F8] text-[#565959] border border-[#D5D9D9] px-2.5 py-0.5 rounded-full font-sans font-semibold">
+              <span className="text-xs bg-[#F8F6FB] text-[#565959] border border-[#E3DDEA] px-2.5 py-0.5 rounded-full font-sans font-semibold">
                 {totalListedCount} listed
               </span>
             </h2>
           </div>
 
           {totalListedCount === 0 ? (
-            <div className="bg-white rounded-xl border border-[#D5D9D9] p-12 text-center space-y-3">
+            <div className="bg-white rounded-xl border border-[#E3DDEA] p-12 text-center space-y-3">
               <Package className="h-10 w-10 text-[#D5D9D9] mx-auto" />
               <p className="text-base font-bold text-[#0F1111]">No Products Listed Yet</p>
               <p className="text-xs text-[#565959]">This vendor has not published or co-listed any products to the Vyntra storefront.</p>
@@ -481,7 +481,7 @@ export default function AdminVendorDetailPage() {
                 <div className="space-y-4">
                   {vendor.sellerOffers && vendor.sellerOffers.length > 0 && (
                     <div className="flex items-center gap-2 text-xs font-bold text-[#565959]">
-                      <Package className="h-4 w-4 text-[#007185]" />
+                      <Package className="h-4 w-4 text-[#6A35A8]" />
                       <span>Original Master Creations ({vendor.products.length})</span>
                     </div>
                   )}
@@ -494,11 +494,11 @@ export default function AdminVendorDetailPage() {
                       return (
                         <div
                           key={product.id}
-                          className="bg-white rounded-xl border border-[#D5D9D9] p-5 shadow-xs hover:border-[#007185] transition-all flex flex-col lg:flex-row gap-6 items-start justify-between"
+                          className="bg-white rounded-xl border border-[#E3DDEA] p-5 shadow-xs hover:border-[#6A35A8] transition-all flex flex-col lg:flex-row gap-6 items-start justify-between"
                         >
                           {/* Left: Product Image & Core Details */}
                           <div className="flex items-start gap-4 flex-1 min-w-0">
-                            <div className="relative aspect-[3/4] w-24 sm:w-28 rounded-xl overflow-hidden bg-[#F0F2F2] border border-[#E3E6E6] shrink-0">
+                            <div className="relative aspect-[3/4] w-24 sm:w-28 rounded-xl overflow-hidden bg-[#F1EDF6] border border-[#E3DDEA] shrink-0">
                               <Image
                                 src={primaryImage}
                                 alt={product.title}
@@ -510,7 +510,7 @@ export default function AdminVendorDetailPage() {
 
                             <div className="space-y-2 flex-1 min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="px-2 py-0.5 rounded bg-[#F0F2F2] text-[#0F1111] text-[11px] font-bold">
+                                <span className="px-2 py-0.5 rounded bg-[#F1EDF6] text-[#0F1111] text-[11px] font-bold">
                                   {product.brand}
                                 </span>
                                 {product.category && (
@@ -548,14 +548,14 @@ export default function AdminVendorDetailPage() {
 
                               {/* Variants: compact table, collapsed by default */}
                               {product.variants.length > 0 && (
-                                <details className="group rounded-lg border border-[#E3E6E6]">
-                                  <summary className="cursor-pointer select-none px-3 py-2 text-xs font-semibold text-[#007185] hover:bg-[#F7F8F8]">
+                                <details className="group rounded-lg border border-[#E3DDEA]">
+                                  <summary className="cursor-pointer select-none px-3 py-2 text-xs font-semibold text-[#6A35A8] hover:bg-[#F8F6FB]">
                                     {product.variants.length} variant{product.variants.length === 1 ? '' : 's'} ·{' '}
                                     {product.inventories.reduce((n, inv) => n + (inv.quantity || 0), 0)} in stock
                                   </summary>
-                                  <div className="overflow-x-auto border-t border-[#E3E6E6]">
+                                  <div className="overflow-x-auto border-t border-[#E3DDEA]">
                                     <table className="w-full min-w-[420px] text-left text-xs">
-                                      <thead className="bg-[#F7F8F8] text-[#565959]">
+                                      <thead className="bg-[#F8F6FB] text-[#565959]">
                                         <tr>
                                           <th className="px-3 py-2 font-semibold">Colour</th>
                                           <th className="px-3 py-2 font-semibold">Size</th>
@@ -595,7 +595,7 @@ export default function AdminVendorDetailPage() {
                             <Link
                               href={`/products/${product.slug}`}
                               target="_blank"
-                              className="px-3.5 py-2 rounded-lg bg-[#007185] hover:bg-[#004B57] text-white text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-1.5 text-center flex-1 lg:flex-initial"
+                              className="px-3.5 py-2 rounded-lg bg-[#6A35A8] hover:bg-[#4F2585] text-white text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-1.5 text-center flex-1 lg:flex-initial"
                             >
                               <Eye className="h-3.5 w-3.5" />
                               <span>View</span>
@@ -603,10 +603,10 @@ export default function AdminVendorDetailPage() {
 
                             <Link
                               href={`/admin/products?vendorId=${encodeURIComponent(vendor.id)}`}
-                              className="px-3.5 py-2 rounded-lg bg-white hover:bg-[#F7F8F8] border border-[#D5D9D9] text-[#0F1111] text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-1.5 text-center flex-1 lg:flex-initial"
+                              className="px-3.5 py-2 rounded-lg bg-white hover:bg-[#F8F6FB] border border-[#E3DDEA] text-[#0F1111] text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-1.5 text-center flex-1 lg:flex-initial"
                               title="Moderate, publish or delist this vendor's catalog"
                             >
-                              <ShieldAlert className="h-3.5 w-3.5 text-[#007185]" />
+                              <ShieldAlert className="h-3.5 w-3.5 text-[#6A35A8]" />
                               <span>Moderate</span>
                             </Link>
 
@@ -629,10 +629,10 @@ export default function AdminVendorDetailPage() {
 
               {/* SECTION B: MULTI-SELLER CO-LISTED OFFERS (SELL EXISTING PRODUCT) */}
               {vendor.sellerOffers && vendor.sellerOffers.length > 0 && (
-                <div className="space-y-4 pt-6 border-t border-[#D5D9D9]">
+                <div className="space-y-4 pt-6 border-t border-[#E3DDEA]">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-bold text-[#565959] flex items-center gap-2">
-                      <Layers className="h-4 w-4 text-[#007185]" />
+                      <Layers className="h-4 w-4 text-[#6A35A8]" />
                       <span>Multi-Seller Co-Listed Offers ({vendor.sellerOffers.length})</span>
                       <span className="text-[10px] bg-teal-50 text-teal-800 border border-teal-200 px-2 py-0.5 rounded-full font-bold">
                         Sell Existing Product
@@ -666,11 +666,11 @@ export default function AdminVendorDetailPage() {
                       return (
                         <div
                           key={offer.id}
-                          className="bg-white rounded-xl border border-teal-200 p-5 shadow-xs hover:border-[#007185] transition-all flex flex-col lg:flex-row gap-6 items-start justify-between"
+                          className="bg-white rounded-xl border border-teal-200 p-5 shadow-xs hover:border-[#6A35A8] transition-all flex flex-col lg:flex-row gap-6 items-start justify-between"
                         >
                           {/* Left: Product Image & Details */}
                           <div className="flex items-start gap-4 flex-1 min-w-0">
-                            <div className="relative aspect-[3/4] w-24 sm:w-28 rounded-xl overflow-hidden bg-[#F0F2F2] border border-[#E3E6E6] shrink-0">
+                            <div className="relative aspect-[3/4] w-24 sm:w-28 rounded-xl overflow-hidden bg-[#F1EDF6] border border-[#E3DDEA] shrink-0">
                               <Image
                                 src={primaryImage}
                                 alt={prod?.title || 'Product'}
@@ -690,7 +690,7 @@ export default function AdminVendorDetailPage() {
                                     ★ Featured Buy Box Winner
                                   </span>
                                 )}
-                                <span className="px-2 py-0.5 rounded bg-[#F0F2F2] text-[#333333] text-[10px] font-medium">
+                                <span className="px-2 py-0.5 rounded bg-[#F1EDF6] text-[#333333] text-[10px] font-medium">
                                   Creator: <strong className="text-[#0F1111]">{prod?.vendor?.storeName || 'Seller'}</strong>
                                 </span>
                                 {prod?.category && (
@@ -742,10 +742,10 @@ export default function AdminVendorDetailPage() {
                                       return (
                                         <div
                                           key={ov.id}
-                                          className="p-2.5 rounded-lg bg-teal-50/40 border border-teal-200 text-xs flex flex-col justify-between shadow-2xs hover:border-[#007185] transition-all"
+                                          className="p-2.5 rounded-lg bg-teal-50/40 border border-teal-200 text-xs flex flex-col justify-between shadow-2xs hover:border-[#6A35A8] transition-all"
                                         >
                                           <div className="flex items-center justify-between font-bold text-[#0F1111]">
-                                            <span className="bg-white text-[#0F1111] border border-[#E3E6E6] px-2 py-0.5 rounded text-[11px] font-extrabold">
+                                            <span className="bg-white text-[#0F1111] border border-[#E3DDEA] px-2 py-0.5 rounded text-[11px] font-extrabold">
                                               Size {ov.productVariant?.size || 'Standard'}
                                             </span>
                                             <span className="font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded text-[11px]">
@@ -770,7 +770,7 @@ export default function AdminVendorDetailPage() {
                             <Link
                               href={`/products/${prod?.slug}`}
                               target="_blank"
-                              className="px-3.5 py-2 rounded-lg bg-[#007185] hover:bg-[#004B57] text-white text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-1.5 text-center flex-1 lg:flex-initial"
+                              className="px-3.5 py-2 rounded-lg bg-[#6A35A8] hover:bg-[#4F2585] text-white text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-1.5 text-center flex-1 lg:flex-initial"
                             >
                               <Eye className="h-3.5 w-3.5" />
                               <span>View</span>
@@ -778,10 +778,10 @@ export default function AdminVendorDetailPage() {
 
                             <Link
                               href={`/admin/products?vendorId=${encodeURIComponent(vendor.id)}`}
-                              className="px-3.5 py-2 rounded-lg bg-white hover:bg-[#F7F8F8] border border-[#D5D9D9] text-[#0F1111] text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-1.5 text-center flex-1 lg:flex-initial"
+                              className="px-3.5 py-2 rounded-lg bg-white hover:bg-[#F8F6FB] border border-[#E3DDEA] text-[#0F1111] text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-1.5 text-center flex-1 lg:flex-initial"
                               title="Moderate catalog"
                             >
-                              <ShieldAlert className="h-3.5 w-3.5 text-[#007185]" />
+                              <ShieldAlert className="h-3.5 w-3.5 text-[#6A35A8]" />
                               <span>Moderate</span>
                             </Link>
 
@@ -812,9 +812,9 @@ export default function AdminVendorDetailPage() {
       {activeTab === 'compliance' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
           {/* Owner & Legal Identity */}
-          <div className="bg-white rounded-xl border border-[#D5D9D9] p-6 shadow-xs space-y-4">
-            <div className="flex items-center gap-2 pb-3 border-b border-[#D5D9D9]">
-              <User className="h-5 w-5 text-[#007185]" />
+          <div className="bg-white rounded-xl border border-[#E3DDEA] p-6 shadow-xs space-y-4">
+            <div className="flex items-center gap-2 pb-3 border-b border-[#E3DDEA]">
+              <User className="h-5 w-5 text-[#6A35A8]" />
               <h2 className="text-base font-bold font-headline text-[#0F1111]">
                 Owner &amp; Authorised Contact
               </h2>
@@ -835,21 +835,21 @@ export default function AdminVendorDetailPage() {
               </div>
               <div>
                 <span className="text-[#565959] block text-[11px]">Account Access Role:</span>
-                <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-[#F0F2F2] text-[#0F1111]">
+                <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-[#F1EDF6] text-[#0F1111]">
                   {vendor.user?.role || 'VENDOR'}
                 </span>
               </div>
             </div>
 
             {/* Tax IDs */}
-            <div className="pt-3 border-t border-[#D5D9D9] grid grid-cols-2 gap-3">
-              <div className="p-3 rounded-xl bg-[#F7F8F8] border border-[#D5D9D9]">
+            <div className="pt-3 border-t border-[#E3DDEA] grid grid-cols-2 gap-3">
+              <div className="p-3 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA]">
                 <span className="text-[10px] font-bold text-[#565959] block">GSTIN</span>
                 <span className="tabular-nums font-bold text-xs text-[#0F1111]">
                   {vendor.gstNumber || 'Not Required / Unregistered'}
                 </span>
               </div>
-              <div className="p-3 rounded-xl bg-[#F7F8F8] border border-[#D5D9D9]">
+              <div className="p-3 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA]">
                 <span className="text-[10px] font-bold text-[#565959] block">PAN Number</span>
                 <span className="tabular-nums font-bold text-xs text-[#0F1111]">
                   {vendor.panNumber || 'Verified'}
@@ -869,13 +869,13 @@ export default function AdminVendorDetailPage() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold font-headline text-[#0F1111] flex items-center gap-2">
-              <Warehouse className="h-5 w-5 text-[#007185]" />
+              <Warehouse className="h-5 w-5 text-[#6A35A8]" />
               <span>Registered Pickup &amp; Dispatch Facilities</span>
             </h2>
           </div>
 
           {vendor.warehouses.length === 0 ? (
-            <div className="bg-white rounded-xl border border-[#D5D9D9] p-12 text-center space-y-3">
+            <div className="bg-white rounded-xl border border-[#E3DDEA] p-12 text-center space-y-3">
               <Warehouse className="h-10 w-10 text-[#D5D9D9] mx-auto" />
               <p className="text-base font-bold text-[#0F1111]">No Pickup addresses</p>
               <p className="text-xs text-[#565959]">This vendor does not have a registered dispatch facility.</p>
@@ -885,12 +885,12 @@ export default function AdminVendorDetailPage() {
               {vendor.warehouses.map((wh) => (
                 <div
                   key={wh.id}
-                  className="bg-white rounded-xl border border-[#D5D9D9] p-5 shadow-xs space-y-3"
+                  className="bg-white rounded-xl border border-[#E3DDEA] p-5 shadow-xs space-y-3"
                 >
                   <div className="flex items-start justify-between">
                     <div>
                       <h3 className="font-bold text-base text-[#0F1111]">{wh.facilityName}</h3>
-                      <span className="tabular-nums text-xs text-[#007185] font-bold block mt-0.5">
+                      <span className="tabular-nums text-xs text-[#6A35A8] font-bold block mt-0.5">
                         Code: {wh.warehouseCode}
                       </span>
                     </div>
@@ -901,7 +901,7 @@ export default function AdminVendorDetailPage() {
                     )}
                   </div>
 
-                  <div className="p-3 rounded-xl bg-[#F7F8F8] border border-[#E7E7E7] space-y-1 text-xs text-[#0F1111]">
+                  <div className="p-3 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA] space-y-1 text-xs text-[#0F1111]">
                     <p className="font-medium">{wh.streetAddress}</p>
                     <p className="text-[#565959]">
                       {wh.city}, {wh.state} — <strong className="text-[#0F1111] tabular-nums">{wh.postalCode}</strong>
@@ -930,7 +930,7 @@ export default function AdminVendorDetailPage() {
             <div>
               <h2 className="text-lg font-bold font-headline text-[#0F1111] flex items-center gap-2">
                 <span>Notices sent to this seller</span>
-                <span className="text-xs bg-[#F7F8F8] text-[#565959] border border-[#D5D9D9] px-2.5 py-0.5 rounded-full font-sans font-semibold">
+                <span className="text-xs bg-[#F8F6FB] text-[#565959] border border-[#E3DDEA] px-2.5 py-0.5 rounded-full font-sans font-semibold">
                   {notices.length} Total Issued
                 </span>
               </h2>
@@ -942,7 +942,7 @@ export default function AdminVendorDetailPage() {
             <button
               type="button"
               onClick={() => handleOpenNotice()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold shadow-xs transition-all self-start sm:self-auto"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#B12704] hover:bg-[#8F1F03] text-white text-xs font-bold shadow-xs transition-all self-start sm:self-auto"
             >
               <ShieldAlert className="h-3.5 w-3.5" />
               <span>Issue New Notice</span>
@@ -951,19 +951,19 @@ export default function AdminVendorDetailPage() {
 
           {/* Quick Metrics */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="bg-white rounded-xl p-4 border border-[#D5D9D9] shadow-xs">
+            <div className="bg-white rounded-xl p-4 border border-[#E3DDEA] shadow-xs">
               <span className="text-xs font-bold text-[#565959] block">Total Notices Issued</span>
               <span className="text-2xl font-black text-[#0F1111] mt-1 block">{notices.length}</span>
               <span className="text-[11px] text-[#565959]">Lifetime governance notices</span>
             </div>
-            <div className="bg-white rounded-xl p-4 border border-[#D5D9D9] shadow-xs">
+            <div className="bg-white rounded-xl p-4 border border-[#E3DDEA] shadow-xs">
               <span className="text-xs font-bold text-rose-700 block">Pending Seller Action</span>
               <span className="text-2xl font-black text-rose-700 mt-1 block">
                 {notices.filter((n) => n.status === 'OPEN').length}
               </span>
               <span className="text-[11px] text-[#565959]">Awaiting seller acknowledgment</span>
             </div>
-            <div className="bg-white rounded-xl p-4 border border-[#D5D9D9] shadow-xs">
+            <div className="bg-white rounded-xl p-4 border border-[#E3DDEA] shadow-xs">
               <span className="text-xs font-bold text-emerald-700 block">Acknowledged by Seller</span>
               <span className="text-2xl font-black text-emerald-700 mt-1 block">
                 {notices.filter((n) => n.status === 'ACKNOWLEDGED').length}
@@ -974,7 +974,7 @@ export default function AdminVendorDetailPage() {
 
           {/* Notices Table */}
           {notices.length === 0 ? (
-            <div className="bg-white rounded-xl border border-[#D5D9D9] p-12 text-center space-y-3">
+            <div className="bg-white rounded-xl border border-[#E3DDEA] p-12 text-center space-y-3">
               <ShieldCheck className="h-10 w-10 text-emerald-500 mx-auto" />
               <p className="text-base font-bold text-[#0F1111]">No Notices Issued (Account in Good Standing)</p>
               <p className="text-xs text-[#565959]">
@@ -982,10 +982,10 @@ export default function AdminVendorDetailPage() {
               </p>
             </div>
           ) : (
-            <div className="bg-white border border-[#D5D9D9] rounded-xl shadow-xs overflow-hidden">
+            <div className="bg-white border border-[#E3DDEA] rounded-xl shadow-xs overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-[#F7F8F8] text-[#565959] border-b border-[#D5D9D9] font-bold">
+                  <thead className="bg-[#F8F6FB] text-[#565959] border-b border-[#E3DDEA] font-bold">
                     <tr>
                       <th className="py-3 px-4">Notice Title &amp; Details</th>
                       <th className="py-3 px-4">Target (Order / Product)</th>
@@ -994,9 +994,9 @@ export default function AdminVendorDetailPage() {
                       <th className="py-3 px-4">Seller Acknowledgment Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#D5D9D9]">
+                  <tbody className="divide-y divide-[#E3DDEA]">
                     {notices.map((n) => (
-                      <tr key={n.id} className="hover:bg-[#F7F8F8]/80 transition-colors">
+                      <tr key={n.id} className="hover:bg-[#F8F6FB]/80 transition-colors">
                         <td className="py-3 px-4 max-w-xs">
                           <p className="font-bold text-[#0F1111]">{n.title}</p>
                           <p className="text-[#565959] text-[11px] mt-0.5 line-clamp-2">{n.message}</p>
@@ -1008,12 +1008,12 @@ export default function AdminVendorDetailPage() {
                           {n.productTitle ? (
                             <div>
                               <span className="font-semibold text-[#0F1111] line-clamp-1">📦 {n.productTitle}</span>
-                              <span className="text-[10px] text-[#007185] tabular-nums">Product Notice</span>
+                              <span className="text-[10px] text-[#6A35A8] tabular-nums">Product Notice</span>
                             </div>
                           ) : n.orderNumber ? (
                             <div>
                               <span className="font-bold text-[#0F1111]">Order #{n.orderNumber}</span>
-                              <span className="text-[10px] text-[#007185] tabular-nums">Consignment SLA</span>
+                              <span className="text-[10px] text-[#6A35A8] tabular-nums">Consignment SLA</span>
                             </div>
                           ) : (
                             <span className="text-[#565959]">General Merchant Notice</span>
@@ -1084,7 +1084,7 @@ export default function AdminVendorDetailPage() {
       {/* Issue Official Notice Modal */}
       {showNoticeModal && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50">
-          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl border border-[#D5D9D9] animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl border border-[#E3DDEA] animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
             <div className="flex items-start justify-between pb-4 border-b border-[#F0F2F2]">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 bg-rose-50 border border-rose-200 rounded-xl text-rose-600">
@@ -1092,12 +1092,12 @@ export default function AdminVendorDetailPage() {
                 </div>
                 <div>
                   <h3 className="font-bold text-sm text-[#0F1111]">
-                    {targetProduct ? 'Issue Product Listing Notice' : 'Issue Official Vendor Notice'}
+                    {targetProduct ? 'Send a notice about this listing' : 'Send a notice to the seller'}
                   </h3>
                   <p className="text-xs text-[#565959]">
                     To: <span className="font-semibold text-[#0F1111]">{vendor.storeName}</span>
                     {targetProduct && (
-                      <span className="block text-[11px] text-[#007185] font-semibold truncate max-w-sm mt-0.5">
+                      <span className="block text-[11px] text-[#6A35A8] font-semibold truncate max-w-sm mt-0.5">
                         📦 Product: {targetProduct.title}
                       </span>
                     )}
@@ -1107,7 +1107,7 @@ export default function AdminVendorDetailPage() {
               <button
                 type="button"
                 onClick={() => setShowNoticeModal(false)}
-                className="text-[#8A8F8F] hover:text-[#565959] p-1 rounded-lg hover:bg-[#F0F2F2]"
+                className="text-[#8A8F8F] hover:text-[#565959] p-1 rounded-lg hover:bg-[#F1EDF6]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1131,7 +1131,7 @@ export default function AdminVendorDetailPage() {
                     <select
                       value={noticeReason}
                       onChange={(e) => setNoticeReason(e.target.value)}
-                      className="w-full text-xs border border-[#D5D9D9] rounded-lg p-2 bg-white focus:outline-none focus:border-[#007185]"
+                      className="w-full text-xs border border-[#E3DDEA] rounded-lg p-2 bg-white focus:outline-none focus:border-[#6A35A8]"
                     >
                       {targetProduct ? (
                         <>
@@ -1159,7 +1159,7 @@ export default function AdminVendorDetailPage() {
                     <select
                       value={noticeSeverity}
                       onChange={(e) => setNoticeSeverity(e.target.value as any)}
-                      className="w-full text-xs border border-[#D5D9D9] rounded-lg p-2 bg-white focus:outline-none focus:border-[#007185]"
+                      className="w-full text-xs border border-[#E3DDEA] rounded-lg p-2 bg-white focus:outline-none focus:border-[#6A35A8]"
                     >
                       <option value="WARNING">Level 1: Warning Notice</option>
                       <option value="CRITICAL">Level 2: Critical (Suspension Risk)</option>
@@ -1179,8 +1179,8 @@ export default function AdminVendorDetailPage() {
                         onClick={() => setNoticeDeadline(hours)}
                         className={`py-1.5 text-xs font-bold rounded-lg border text-center transition-colors ${
                           noticeDeadline === hours
-                            ? 'bg-[#007185] text-white border-[#007185]'
-                            : 'bg-white border-[#D5D9D9] text-[#565959] hover:bg-[#F7F8F8]'
+                            ? 'bg-[#6A35A8] text-white border-[#6A35A8]'
+                            : 'bg-white border-[#E3DDEA] text-[#565959] hover:bg-[#F8F6FB]'
                         }`}
                       >
                         {hours} Hours
@@ -1191,14 +1191,14 @@ export default function AdminVendorDetailPage() {
 
                 <div>
                   <label className="block text-[11px] font-bold text-[#565959] mb-1">
-                    Official Notice Message
+                    Message
                   </label>
                   <textarea
                     rows={4}
                     value={noticeMessage}
                     onChange={(e) => setNoticeMessage(e.target.value)}
                     placeholder="Enter explicit instructions and requirements for the vendor..."
-                    className="w-full text-xs border border-[#D5D9D9] rounded-lg p-2.5 bg-white focus:outline-none focus:border-[#007185] resize-none"
+                    className="w-full text-xs border border-[#E3DDEA] rounded-lg p-2.5 bg-white focus:outline-none focus:border-[#6A35A8] resize-none"
                     required
                   />
                   <p className="text-[10px] text-[#565959] mt-1">
@@ -1217,7 +1217,7 @@ export default function AdminVendorDetailPage() {
                   <button
                     type="submit"
                     disabled={isSubmittingNotice}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold rounded-lg shadow-sm transition-all disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#B12704] hover:bg-[#8F1F03] text-white text-xs font-bold rounded-full shadow-sm transition-all disabled:opacity-50"
                   >
                     {isSubmittingNotice ? (
                       <>
@@ -1227,7 +1227,7 @@ export default function AdminVendorDetailPage() {
                     ) : (
                       <>
                         <Send className="w-3.5 h-3.5" />
-                        <span>Send Official Notice</span>
+                        <span>Send notice</span>
                       </>
                     )}
                   </button>

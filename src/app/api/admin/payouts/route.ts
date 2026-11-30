@@ -221,6 +221,16 @@ export async function GET(request: Request) {
           storeName: v.storeName,
           storeSlug: v.storeSlug,
           vendorStatus: v.status,
+          suspendedAt:
+            v.status === 'SUSPENDED'
+              ? (
+                  await prisma.adminAuditLog.findFirst({
+                    where: { entity: 'VENDOR', entityId: v.id, action: { in: ['VENDOR_LICENSE_REVOKED', 'VENDOR_STATUS_SUSPENDED'] } },
+                    orderBy: { createdAt: 'desc' },
+                    select: { createdAt: true },
+                  })
+                )?.createdAt.toISOString() || null
+              : null,
           contactEmail: v.user?.email || 'N/A',
           contactName: v.user?.name || 'Seller',
           bankName: v.bankName || null,

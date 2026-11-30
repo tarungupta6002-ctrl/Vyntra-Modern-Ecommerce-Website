@@ -363,7 +363,7 @@ function VendorReturnsContent() {
       />
 
       {/* Filter & Search Bar */}
-      <div className="bg-white p-4 rounded-xl border border-[#D5D9D9] shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div className="bg-white p-4 rounded-xl border border-[#E3DDEA] shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <form onSubmit={handleSearchSubmit} className="relative flex-1">
           <Search className="h-4 w-4 text-[#6F7373] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -371,7 +371,7 @@ function VendorReturnsContent() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by order number, customer name, title, or AWB..."
-            className="w-full text-xs pl-9 pr-4 py-2 border border-[#D5D9D9] rounded-lg focus:outline-none focus:ring-1 focus:ring-gray-900"
+            className="w-full text-xs pl-9 pr-4 py-2 border border-[#E3DDEA] rounded-lg focus:outline-none focus:ring-1 focus:ring-gray-900"
           />
         </form>
 
@@ -383,7 +383,7 @@ function VendorReturnsContent() {
               setStatusFilter(e.target.value);
               setCurrentPage(1);
             }}
-            className="text-xs border border-[#D5D9D9] rounded-lg px-3 py-2 bg-white text-[#0F1111] font-medium focus:outline-none focus:ring-1 focus:ring-gray-900"
+            className="text-xs border border-[#E3DDEA] rounded-lg px-3 py-2 bg-white text-[#0F1111] font-medium focus:outline-none focus:ring-1 focus:ring-gray-900"
           >
             <option value="ALL">All Statuses</option>
             <option value="REQUESTED">Pending Review ({countsByStatus['REQUESTED'] || 0})</option>
@@ -400,7 +400,7 @@ function VendorReturnsContent() {
               setTypeFilter(e.target.value);
               setCurrentPage(1);
             }}
-            className="text-xs border border-[#D5D9D9] rounded-lg px-3 py-2 bg-white text-[#0F1111] font-medium focus:outline-none focus:ring-1 focus:ring-gray-900"
+            className="text-xs border border-[#E3DDEA] rounded-lg px-3 py-2 bg-white text-[#0F1111] font-medium focus:outline-none focus:ring-1 focus:ring-gray-900"
           >
             <option value="ALL">All Types</option>
             <option value="RETURN_REFUND">Returns (Refund)</option>
@@ -410,7 +410,7 @@ function VendorReturnsContent() {
       </div>
 
       {/* Requests Table */}
-      <div className="bg-white rounded-xl border border-[#D5D9D9] shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-[#E3DDEA] shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-12 text-center text-xs text-[#565959]">
             <CometSpinner className="h-12 w-12 inline-block mb-2 text-[#0F1111]" />
@@ -427,7 +427,7 @@ function VendorReturnsContent() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#F7F8F8] text-[#565959] uppercase tracking-wider font-semibold border-b border-[#D5D9D9]">
+              <thead className="bg-[#F8F6FB] text-[#565959] uppercase tracking-wider font-semibold border-b border-[#E3DDEA]">
                 <tr>
                   <th className="py-3 px-4">Request / Date</th>
                   <th className="py-3 px-4">Order / Customer</th>
@@ -437,9 +437,9 @@ function VendorReturnsContent() {
                   <th className="py-3 px-4 text-right">Merchant Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E3E6E6]">
+              <tbody className="divide-y divide-[#E3DDEA]">
                 {returns.map((req) => (
-                  <tr key={req.id} className="hover:bg-[#F7F8F8]/70 transition-colors">
+                  <tr key={req.id} className="hover:bg-[#F8F6FB]/70 transition-colors">
                     {/* Request / Date */}
                     <td className="py-3.5 px-4 align-top">
                       <p className="font-mono font-bold text-[#0F1111]">#{req.id.slice(-6)}</p>
@@ -462,7 +462,7 @@ function VendorReturnsContent() {
                     {/* Item Details */}
                     <td className="py-3.5 px-4 align-top max-w-xs">
                       <div className="flex items-center gap-2.5">
-                        <div className="relative h-11 w-11 rounded bg-[#F0F2F2] flex-shrink-0 border border-[#D5D9D9] overflow-hidden">
+                        <div className="relative h-11 w-11 rounded bg-[#F1EDF6] flex-shrink-0 border border-[#E3DDEA] overflow-hidden">
                           {req.item.image ? (
                             <Image src={req.item.image} alt={req.item.title} fill className="object-cover" />
                           ) : (
@@ -518,7 +518,7 @@ function VendorReturnsContent() {
                             ? 'bg-emerald-100 text-emerald-800'
                             : req.status === 'REJECTED'
                             ? 'bg-red-100 text-red-800'
-                            : 'bg-[#F0F2F2] text-[#0F1111]'
+                            : 'bg-[#F1EDF6] text-[#0F1111]'
                         }`}
                       >
                         {req.status.replace(/_/g, ' ')}
@@ -541,7 +541,7 @@ function VendorReturnsContent() {
                           <button
                             type="button"
                             onClick={() => handleOpenAction(req, 'APPROVE')}
-                            className="px-2.5 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded transition-colors shadow-sm"
+                            className="px-2.5 py-1.5 text-xs font-semibold text-white bg-[#3B1F5C] hover:bg-[#2C1745] rounded transition-colors shadow-sm"
                           >
                             Approve
                           </button>
@@ -557,7 +557,7 @@ function VendorReturnsContent() {
                         <button
                           type="button"
                           onClick={() => handleOpenAction(req, 'LOGISTICS')}
-                          className="px-3 py-1.5 text-xs font-semibold text-[#0F1111] bg-[#F0F2F2] hover:bg-gray-200 border border-[#D5D9D9] rounded transition-colors"
+                          className="px-3 py-1.5 text-xs font-semibold text-[#0F1111] bg-[#F1EDF6] hover:bg-gray-200 border border-[#E3DDEA] rounded transition-colors"
                         >
                           Update Tracking
                         </button>
@@ -565,7 +565,7 @@ function VendorReturnsContent() {
                         <button
                           type="button"
                           onClick={() => handleOpenAction(req, 'QC')}
-                          className="px-3 py-1.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded transition-colors shadow-sm flex items-center gap-1 ml-auto"
+                          className="px-3 py-1.5 text-xs font-bold text-white bg-[#3B1F5C] hover:bg-[#2C1745] rounded transition-colors shadow-sm flex items-center gap-1 ml-auto"
                         >
                           <ShieldCheck className="h-3.5 w-3.5" />
                           <span>Perform QC</span>
@@ -581,7 +581,7 @@ function VendorReturnsContent() {
                             <button
                               type="button"
                               onClick={() => handleOpenAction(req, 'DISPATCH')}
-                              className="px-3 py-1.5 text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 rounded transition-colors shadow-sm flex items-center gap-1 ml-auto"
+                              className="px-3 py-1.5 text-xs font-bold text-white bg-[#3B1F5C] hover:bg-[#2C1745] rounded transition-colors shadow-sm flex items-center gap-1 ml-auto"
                             >
                               <Truck className="h-3.5 w-3.5" />
                               <span>Dispatch Item</span>
@@ -616,7 +616,7 @@ function VendorReturnsContent() {
 
         {/* Pagination Bar */}
         {totalPages > 1 && (
-          <div className="px-4 py-3 bg-[#F7F8F8] border-t border-[#D5D9D9] flex items-center justify-between text-xs text-[#565959]">
+          <div className="px-4 py-3 bg-[#F8F6FB] border-t border-[#E3DDEA] flex items-center justify-between text-xs text-[#565959]">
             <span>
               Showing page {currentPage} of {totalPages} ({totalCount} total)
             </span>
@@ -645,7 +645,7 @@ function VendorReturnsContent() {
       {/* Vendor Action Modal */}
       {actionItem && modalAction && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="relative w-full max-w-md bg-white rounded-xl shadow-2xl border border-[#E3E6E6] overflow-hidden">
+          <div className="relative w-full max-w-md bg-white rounded-xl shadow-2xl border border-[#E3DDEA] overflow-hidden">
             {/* Header */}
             <div className="px-6 py-4 bg-gray-900 text-white flex items-center justify-between">
               <h2 className="text-sm font-semibold tracking-wide">
@@ -674,7 +674,7 @@ function VendorReturnsContent() {
               )}
 
               {/* Item Info Box */}
-              <div className="p-3 bg-[#F7F8F8] border border-[#D5D9D9] rounded-lg text-xs space-y-1">
+              <div className="p-3 bg-[#F8F6FB] border border-[#E3DDEA] rounded-lg text-xs space-y-1">
                 <p className="font-semibold text-[#0F1111]">{actionItem.item.title}</p>
                 <p className="text-[#565959]">
                   Order #{actionItem.orderNumber} • Customer: {actionItem.customer.name}
@@ -683,7 +683,7 @@ function VendorReturnsContent() {
                   Reason: <span className="font-medium">{actionItem.reason.replace(/_/g, ' ')}</span>
                 </p>
                 {actionItem.customerNotes && (
-                  <p className="text-purple-800 font-semibold pt-1 border-t border-[#D5D9D9] mt-1">
+                  <p className="text-purple-800 font-semibold pt-1 border-t border-[#E3DDEA] mt-1">
                     Customer Request: {actionItem.customerNotes}
                   </p>
                 )}
@@ -702,7 +702,7 @@ function VendorReturnsContent() {
                         value={reverseCourier}
                         onChange={(e) => setReverseCourier(e.target.value)}
                         placeholder="e.g. Delhivery Surface Logistics / BlueDart"
-                        className="w-full text-xs border border-[#D5D9D9] rounded px-3 py-2 text-[#0F1111]"
+                        className="w-full text-xs border border-[#E3DDEA] rounded px-3 py-2 text-[#0F1111]"
                       />
                     </div>
                     <div>
@@ -714,17 +714,17 @@ function VendorReturnsContent() {
                         value={reverseTracking}
                         onChange={(e) => setReverseTracking(e.target.value)}
                         placeholder="e.g. DEL-REV-987654321"
-                        className="w-full text-xs font-mono border border-[#D5D9D9] rounded px-3 py-2 text-[#0F1111]"
+                        className="w-full text-xs font-mono border border-[#E3DDEA] rounded px-3 py-2 text-[#0F1111]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#333] mb-1">Artisan / Warehouse Notes</label>
+                      <label className="block text-xs font-semibold text-[#333] mb-1">Your notes</label>
                       <textarea
                         rows={2}
                         value={vendorNotes}
                         onChange={(e) => setVendorNotes(e.target.value)}
                         placeholder="Optional instructions for warehouse receipt inspection..."
-                        className="w-full text-xs border border-[#D5D9D9] rounded p-2 text-[#0F1111] resize-none"
+                        className="w-full text-xs border border-[#E3DDEA] rounded p-2 text-[#0F1111] resize-none"
                       />
                     </div>
                   </div>
@@ -744,7 +744,7 @@ function VendorReturnsContent() {
                       value={rejectionReason}
                       onChange={(e) => setRejectionReason(e.target.value)}
                       placeholder="Explain specifically why this return or replacement is declined (e.g. hygiene seal tampered, item altered)..."
-                      className="w-full text-xs border border-[#D5D9D9] rounded p-2 text-[#0F1111] resize-none focus:ring-1 focus:ring-red-500"
+                      className="w-full text-xs border border-[#E3DDEA] rounded p-2 text-[#0F1111] resize-none focus:ring-1 focus:ring-red-500"
                     />
                   </div>
                   <p className="text-[11px] text-[#565959]">
@@ -761,7 +761,7 @@ function VendorReturnsContent() {
                     <select
                       value={nextShipmentStatus}
                       onChange={(e) => setNextShipmentStatus(e.target.value)}
-                      className="w-full text-xs border border-[#D5D9D9] rounded px-3 py-2 bg-white text-[#0F1111]"
+                      className="w-full text-xs border border-[#E3DDEA] rounded px-3 py-2 bg-white text-[#0F1111]"
                     >
                       <option value={actionItem.status}>Current: {actionItem.status.replace(/_/g, ' ')}</option>
                       {actionItem.status === 'APPROVED' && <option value="PICKED_UP">Mark as Picked Up (In Transit)</option>}
@@ -777,7 +777,7 @@ function VendorReturnsContent() {
                       type="text"
                       value={reverseCourier}
                       onChange={(e) => setReverseCourier(e.target.value)}
-                      className="w-full text-xs border border-[#D5D9D9] rounded px-3 py-2 text-[#0F1111]"
+                      className="w-full text-xs border border-[#E3DDEA] rounded px-3 py-2 text-[#0F1111]"
                     />
                   </div>
 
@@ -787,7 +787,7 @@ function VendorReturnsContent() {
                       type="text"
                       value={reverseTracking}
                       onChange={(e) => setReverseTracking(e.target.value)}
-                      className="w-full text-xs font-mono border border-[#D5D9D9] rounded px-3 py-2 text-[#0F1111]"
+                      className="w-full text-xs font-mono border border-[#E3DDEA] rounded px-3 py-2 text-[#0F1111]"
                     />
                   </div>
 
@@ -797,7 +797,7 @@ function VendorReturnsContent() {
                       type="text"
                       value={vendorNotes}
                       onChange={(e) => setVendorNotes(e.target.value)}
-                      className="w-full text-xs border border-[#D5D9D9] rounded px-3 py-2 text-[#0F1111]"
+                      className="w-full text-xs border border-[#E3DDEA] rounded px-3 py-2 text-[#0F1111]"
                     />
                   </div>
                 </div>
@@ -817,7 +817,7 @@ function VendorReturnsContent() {
                         className={`py-2 px-3 text-xs font-bold rounded-lg border flex items-center justify-center gap-1.5 transition-all ${
                           qcResult === 'PASS'
                             ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                            : 'bg-white text-[#333] border-[#D5D9D9] hover:bg-[#F7F8F8]'
+                            : 'bg-white text-[#333] border-[#E3DDEA] hover:bg-[#F8F6FB]'
                         }`}
                       >
                         <CheckCircle2 className="h-4 w-4" />
@@ -829,7 +829,7 @@ function VendorReturnsContent() {
                         className={`py-2 px-3 text-xs font-bold rounded-lg border flex items-center justify-center gap-1.5 transition-all ${
                           qcResult === 'FAIL'
                             ? 'bg-red-600 text-white border-red-600 shadow-sm'
-                            : 'bg-white text-[#333] border-[#D5D9D9] hover:bg-[#F7F8F8]'
+                            : 'bg-white text-[#333] border-[#E3DDEA] hover:bg-[#F8F6FB]'
                         }`}
                       >
                         <XCircle className="h-4 w-4" />
@@ -848,7 +848,7 @@ function VendorReturnsContent() {
                       value={conditionDetails}
                       onChange={(e) => setConditionDetails(e.target.value)}
                       placeholder="What condition is the item in? e.g. unused, tags attached; or: screen cracked"
-                      className="w-full text-xs border border-[#D5D9D9] rounded p-2 text-[#0F1111] resize-none"
+                      className="w-full text-xs border border-[#E3DDEA] rounded p-2 text-[#0F1111] resize-none"
                     />
                   </div>
 
@@ -877,12 +877,12 @@ function VendorReturnsContent() {
                       value={evidencePhotosText}
                       onChange={(e) => setEvidencePhotosText(e.target.value)}
                       placeholder="https://... (Inspection photos)"
-                      className="w-full text-xs font-mono border border-[#D5D9D9] rounded p-2 text-[#0F1111] resize-none"
+                      className="w-full text-xs font-mono border border-[#E3DDEA] rounded p-2 text-[#0F1111] resize-none"
                     />
                   </div>
 
                   {qcResult === 'PASS' && (
-                    <fieldset className="rounded border border-[#D5D9D9] p-2.5">
+                    <fieldset className="rounded border border-[#E3DDEA] p-2.5">
                       <legend className="px-1 text-xs font-semibold text-[#333]">Can this item be sold again?</legend>
                       <div className="flex gap-4 text-xs">
                         <label className="flex items-center gap-1.5">
@@ -897,7 +897,7 @@ function VendorReturnsContent() {
                     </fieldset>
                   )}
 
-                  <div className="p-2.5 bg-[#F7F8F8] border border-[#D5D9D9] rounded text-[11px] text-[#333]">
+                  <div className="p-2.5 bg-[#F8F6FB] border border-[#E3DDEA] rounded text-[11px] text-[#333]">
                     <p>
                       {qcResult === 'FAIL'
                         ? 'The return is refused and stock is not changed. The customer can dispute this decision.'
@@ -929,7 +929,7 @@ function VendorReturnsContent() {
                       value={forwardCourier}
                       onChange={(e) => setForwardCourier(e.target.value)}
                       placeholder="e.g. Bluedart, Delhivery, DTDC"
-                      className="w-full text-xs border border-[#D5D9D9] rounded px-3 py-2 text-[#0F1111] focus:ring-1 focus:ring-purple-500"
+                      className="w-full text-xs border border-[#E3DDEA] rounded px-3 py-2 text-[#0F1111] focus:ring-1 focus:ring-purple-500"
                     />
                   </div>
 
@@ -943,7 +943,7 @@ function VendorReturnsContent() {
                       value={forwardTracking}
                       onChange={(e) => setForwardTracking(e.target.value)}
                       placeholder="e.g. BLU-99281726"
-                      className="w-full text-xs font-mono border border-[#D5D9D9] rounded px-3 py-2 text-[#0F1111] focus:ring-1 focus:ring-purple-500"
+                      className="w-full text-xs font-mono border border-[#E3DDEA] rounded px-3 py-2 text-[#0F1111] focus:ring-1 focus:ring-purple-500"
                     />
                   </div>
 
@@ -956,7 +956,7 @@ function VendorReturnsContent() {
                       value={vendorNotes}
                       onChange={(e) => setVendorNotes(e.target.value)}
                       placeholder="e.g. Handed over to courier hub..."
-                      className="w-full text-xs border border-[#D5D9D9] rounded p-2 text-[#0F1111] resize-none"
+                      className="w-full text-xs border border-[#E3DDEA] rounded p-2 text-[#0F1111] resize-none"
                     />
                   </div>
                 </div>
@@ -968,7 +968,7 @@ function VendorReturnsContent() {
                   type="button"
                   onClick={handleCloseModal}
                   disabled={isSubmitting}
-                  className="px-3.5 py-1.5 text-xs font-medium text-[#333] hover:bg-[#F0F2F2] rounded transition-colors"
+                  className="px-3.5 py-1.5 text-xs font-medium text-[#333] hover:bg-[#F1EDF6] rounded transition-colors"
                 >
                   Cancel
                 </button>

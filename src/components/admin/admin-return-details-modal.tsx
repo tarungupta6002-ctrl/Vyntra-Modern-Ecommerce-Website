@@ -14,7 +14,6 @@ import {
   CreditCard,
   Truck,
   RotateCcw,
-  ShieldCheck,
   FileText,
   Calendar,
   Layers,
@@ -83,32 +82,32 @@ export function AdminReturnDetailsModal({
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 animate-in fade-in duration-150">
-      <div className="bg-[#FAFAFA] rounded-xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-[#D5D9D9] overflow-hidden">
+      <div className="bg-[#F8F6FB] rounded-xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-[#E3DDEA] overflow-hidden">
         {/* ============================================================= */}
         {/* MODAL HEADER: Amazon-Style Title & Canonical IDs */}
         {/* ============================================================= */}
-        <div className="bg-[#131921] text-white px-6 py-4 flex items-center justify-between border-b border-[#232F3E] shrink-0">
+        <div className="bg-[#3B1F5C] text-white px-6 py-4 flex items-center justify-between border-b border-[#4A2E70] shrink-0">
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold text-[#FF9900] bg-[#232F3E] px-2 py-0.5 rounded border border-[#FF9900]/40">
-                {returnRequest?.type === 'REPLACEMENT' ? 'Replacement Order Ledger' : 'Return & Refund Audit Ledger'}
+              <span className="text-[10px] font-bold text-[#E6DEF0] bg-[#2C1745] px-2 py-0.5 rounded border border-white/20">
+                {returnRequest?.type === 'REPLACEMENT' ? 'Replacement details' : 'Return details'}
               </span>
               <span className="text-[#8A8F8F] text-xs">•</span>
               <span className="text-xs tabular-nums text-[#D5D9D9]">
-                Canonical ID: <strong className="text-white">{returnRequestId}</strong>
+                Return ID: <strong className="text-white">{returnRequestId}</strong>
               </span>
             </div>
             <h2 className="text-lg sm:text-xl font-bold font-headline text-white mt-1 flex items-center gap-2">
               <span>Order #{order?.orderNumber || 'Loading...'}</span>
               <span className="text-[#565959] font-normal">|</span>
               <span className="text-sm font-normal text-[#D5D9D9]">
-                Return #{returnRequestId.slice(-8)}
+                {returnRequest?.type === 'REPLACEMENT' ? 'Replacement' : 'Return'}
               </span>
             </h2>
           </div>
           <button
             onClick={onClose}
-            className="text-[#8A8F8F] hover:text-white p-1.5 rounded-lg hover:bg-[#232F3E] transition-colors"
+            className="text-[#8A8F8F] hover:text-white p-1.5 rounded-lg hover:bg-[#2C1745] transition-colors"
           >
             <X className="h-5 w-5" />
           </button>
@@ -118,7 +117,7 @@ export function AdminReturnDetailsModal({
         {/* KPI FINANCIAL BANNER */}
         {/* ============================================================= */}
         {returnRequest && (
-          <div className="bg-white border-b border-[#D5D9D9] px-6 py-3 grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0 text-xs">
+          <div className="bg-white border-b border-[#E3DDEA] px-6 py-3 grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0 text-xs">
             <div className="border-r border-[#F0F2F2] pr-2">
               <span className="text-[10px] font-bold text-[#8A8F8F] block">Order Total</span>
               <span className="text-sm sm:text-base font-bold text-[#0F1111] tabular-nums">
@@ -138,8 +137,8 @@ export function AdminReturnDetailsModal({
               </span>
             </div>
             <div>
-              <span className="text-[10px] font-bold text-[#8A8F8F] block">Refund Ceiling (This Item)</span>
-              <span className="text-sm sm:text-base font-bold text-[#007185] tabular-nums">
+              <span className="text-[10px] font-bold text-[#8A8F8F] block">Can still refund (this item)</span>
+              <span className="text-sm sm:text-base font-bold text-[#6A35A8] tabular-nums">
                 {formatINR(maxRefundable)}
               </span>
             </div>
@@ -149,12 +148,12 @@ export function AdminReturnDetailsModal({
         {/* ============================================================= */}
         {/* TAB NAVIGATION */}
         {/* ============================================================= */}
-        <div className="bg-[#EAEDED] px-6 border-b border-[#D5D9D9] flex items-center gap-1 shrink-0 overflow-x-auto text-xs font-bold">
+        <div className="bg-[#F1EDF6] px-6 border-b border-[#E3DDEA] flex items-center gap-1 shrink-0 overflow-x-auto text-xs font-bold">
           <button
             onClick={() => setActiveTab('overview')}
             className={`py-3 px-3.5 border-b-2 transition-all flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'overview'
-                ? 'border-[#007185] text-[#007185] bg-white rounded-t-lg'
+                ? 'border-[#6A35A8] text-[#6A35A8] bg-white rounded-t-lg'
                 : 'border-transparent text-[#565959] hover:text-[#0F1111]'
             }`}
           >
@@ -165,7 +164,7 @@ export function AdminReturnDetailsModal({
             onClick={() => setActiveTab('items')}
             className={`py-3 px-3.5 border-b-2 transition-all flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'items'
-                ? 'border-[#007185] text-[#007185] bg-white rounded-t-lg'
+                ? 'border-[#6A35A8] text-[#6A35A8] bg-white rounded-t-lg'
                 : 'border-transparent text-[#565959] hover:text-[#0F1111]'
             }`}
           >
@@ -176,7 +175,7 @@ export function AdminReturnDetailsModal({
             onClick={() => setActiveTab('financials')}
             className={`py-3 px-3.5 border-b-2 transition-all flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'financials'
-                ? 'border-[#007185] text-[#007185] bg-white rounded-t-lg'
+                ? 'border-[#6A35A8] text-[#6A35A8] bg-white rounded-t-lg'
                 : 'border-transparent text-[#565959] hover:text-[#0F1111]'
             }`}
           >
@@ -187,7 +186,7 @@ export function AdminReturnDetailsModal({
             onClick={() => setActiveTab('timeline')}
             className={`py-3 px-3.5 border-b-2 transition-all flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'timeline'
-                ? 'border-[#007185] text-[#007185] bg-white rounded-t-lg'
+                ? 'border-[#6A35A8] text-[#6A35A8] bg-white rounded-t-lg'
                 : 'border-transparent text-[#565959] hover:text-[#0F1111]'
             }`}
           >
@@ -198,7 +197,7 @@ export function AdminReturnDetailsModal({
             onClick={() => setActiveTab('impact')}
             className={`py-3 px-3.5 border-b-2 transition-all flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'impact'
-                ? 'border-[#007185] text-[#007185] bg-white rounded-t-lg'
+                ? 'border-[#6A35A8] text-[#6A35A8] bg-white rounded-t-lg'
                 : 'border-transparent text-[#565959] hover:text-[#0F1111]'
             }`}
           >
@@ -225,9 +224,9 @@ export function AdminReturnDetailsModal({
                 <div className="space-y-5 animate-in fade-in">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* Order Details Card */}
-                    <div className="bg-white p-5 rounded-xl border border-[#D5D9D9] shadow-sm space-y-3">
+                    <div className="bg-white p-5 rounded-xl border border-[#E3DDEA] shadow-sm space-y-3">
                       <div className="flex items-center gap-2 border-b border-[#F0F2F2] pb-2.5">
-                        <Package className="h-4 w-4 text-[#007185]" />
+                        <Package className="h-4 w-4 text-[#6A35A8]" />
                         <h3 className="font-bold text-sm text-[#0F1111]">Order &amp; Customer Information</h3>
                       </div>
                       <div className="space-y-2 text-xs">
@@ -295,15 +294,15 @@ export function AdminReturnDetailsModal({
                     </div>
 
                     {/* Return Request Card */}
-                    <div className="bg-white p-5 rounded-xl border border-[#D5D9D9] shadow-sm space-y-3">
+                    <div className="bg-white p-5 rounded-xl border border-[#E3DDEA] shadow-sm space-y-3">
                       <div className="flex items-center gap-2 border-b border-[#F0F2F2] pb-2.5">
-                        <RotateCcw className="h-4 w-4 text-[#007185]" />
+                        <RotateCcw className="h-4 w-4 text-[#6A35A8]" />
                         <h3 className="font-bold text-sm text-[#0F1111]">Return Request Details</h3>
                       </div>
                       <div className="space-y-2 text-xs">
                         <div className="flex justify-between">
                           <span className="text-[#565959]">Return ID:</span>
-                          <span className="tabular-nums font-bold text-[#007185]">{returnRequest?.id}</span>
+                          <span className="tabular-nums font-bold text-[#6A35A8]">{returnRequest?.id}</span>
                         </div>
                         <div className="flex justify-between">
                           <span className="text-[#565959]">Return Type:</span>
@@ -313,7 +312,7 @@ export function AdminReturnDetailsModal({
                         </div>
                         <div className="flex justify-between">
                           <span className="text-[#565959]">Return Status:</span>
-                          <span className="font-bold text-[#0F1111] bg-[#F0F2F2] px-2 py-0.5 rounded">
+                          <span className="font-bold text-[#0F1111] bg-[#F1EDF6] px-2 py-0.5 rounded">
                             {returnRequest?.status}
                           </span>
                         </div>
@@ -378,10 +377,10 @@ export function AdminReturnDetailsModal({
 
                   {/* Customer / Admin Notes */}
                   {(returnRequest?.customerNotes || returnRequest?.adminNotes || returnRequest?.qcNotes) && (
-                    <div className="bg-white p-4 rounded-xl border border-[#D5D9D9] shadow-sm text-xs space-y-2">
-                      <h4 className="font-bold text-[#0F1111]">Recorded Notes &amp; Audit Trail</h4>
+                    <div className="bg-white p-4 rounded-xl border border-[#E3DDEA] shadow-sm text-xs space-y-2">
+                      <h4 className="font-bold text-[#0F1111]">Notes and history</h4>
                       {returnRequest?.customerNotes && (
-                        <div className="p-2.5 bg-[#F7F8F8] rounded border border-[#E3E6E6]">
+                        <div className="p-2.5 bg-[#F8F6FB] rounded border border-[#E3DDEA]">
                           <span className="font-bold text-[#333333] block mb-0.5">Customer Comment:</span>
                           <p className="text-[#0F1111]">{returnRequest.customerNotes}</p>
                         </div>
@@ -410,14 +409,14 @@ export function AdminReturnDetailsModal({
               {/* ------------------------------------------------------------- */}
               {activeTab === 'items' && (
                 <div className="space-y-4 animate-in fade-in">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#E3E6E6]">
+                  <div className="flex items-center justify-between pb-2 border-b border-[#E3DDEA]">
                     <div>
                       <h3 className="font-bold text-sm text-[#0F1111]">Items in Order #{order?.orderNumber}</h3>
                       <p className="text-xs text-[#565959]">
                         Clearly identifying the item being returned vs. kept items.
                       </p>
                     </div>
-                    <span className="text-xs font-semibold text-[#565959] bg-[#F0F2F2] px-2.5 py-1 rounded">
+                    <span className="text-xs font-semibold text-[#565959] bg-[#F1EDF6] px-2.5 py-1 rounded">
                       Total Items: {order?.items?.length || 1}
                     </span>
                   </div>
@@ -436,12 +435,12 @@ export function AdminReturnDetailsModal({
                           className={`p-4 rounded-xl border transition-all ${
                             isTargetItem
                               ? 'bg-rose-50/50 border-rose-300 ring-1 ring-rose-300'
-                              : 'bg-white border-[#D5D9D9]'
+                              : 'bg-white border-[#E3DDEA]'
                           }`}
                         >
                           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                             <div className="flex items-center gap-3.5 min-w-0">
-                              <div className="w-14 h-16 rounded-lg bg-[#F0F2F2] border border-[#E3E6E6] relative overflow-hidden shrink-0">
+                              <div className="w-14 h-16 rounded-lg bg-[#F1EDF6] border border-[#E3DDEA] relative overflow-hidden shrink-0">
                                 {item.product?.images?.[0]?.url ? (
                                   <Image
                                     src={item.product.images[0].url}
@@ -513,7 +512,7 @@ export function AdminReturnDetailsModal({
               {/* ------------------------------------------------------------- */}
               {activeTab === 'financials' && (
                 <div className="space-y-5 animate-in fade-in">
-                  <div className="bg-white p-5 rounded-xl border border-[#D5D9D9] shadow-sm space-y-4">
+                  <div className="bg-white p-5 rounded-xl border border-[#E3DDEA] shadow-sm space-y-4">
                     <div className="border-b border-[#F0F2F2] pb-3 flex items-center justify-between">
                       <div>
                         <h3 className="font-bold text-base text-[#0F1111]">Transparent Order Financial Breakdown</h3>
@@ -521,7 +520,7 @@ export function AdminReturnDetailsModal({
                           Complete audit of subtotal, applied discounts, recorded fees, taxes, and cumulative refunds.
                         </p>
                       </div>
-                      <span className="text-xs tabular-nums font-bold bg-[#F0F2F2] text-[#0F1111] px-3 py-1 rounded">
+                      <span className="text-xs tabular-nums font-bold bg-[#F1EDF6] text-[#0F1111] px-3 py-1 rounded">
                         Invoice Total: {formatINR(orderTotal)}
                       </span>
                     </div>
@@ -561,14 +560,14 @@ export function AdminReturnDetailsModal({
                           {orderTax > 0 ? formatINR(orderTax) : 'Included in product price'}
                         </span>
                       </div>
-                      <div className="py-3 flex justify-between items-center text-sm font-bold bg-[#F7F8F8] px-3 rounded-lg border border-[#E3E6E6] mt-2">
+                      <div className="py-3 flex justify-between items-center text-sm font-bold bg-[#F8F6FB] px-3 rounded-lg border border-[#E3DDEA] mt-2">
                         <span className="text-[#0F1111]">Total Order Amount (Gross Invoice)</span>
-                        <span className="tabular-nums text-base text-[#007185]">{formatINR(orderTotal)}</span>
+                        <span className="tabular-nums text-base text-[#6A35A8]">{formatINR(orderTotal)}</span>
                       </div>
                     </div>
 
                     {/* Settlement & Refund Reconciliations */}
-                    <div className="mt-4 pt-4 border-t border-[#E3E6E6] grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div className="mt-4 pt-4 border-t border-[#E3DDEA] grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
                       <div className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200">
                         <span className="text-[10px] font-bold text-emerald-800 block">Amount Collected</span>
                         <span className="text-base font-bold text-emerald-950 tabular-nums">
@@ -589,13 +588,13 @@ export function AdminReturnDetailsModal({
                         </span>
                       </div>
 
-                      <div className="p-3.5 rounded-lg bg-[#F0F2F2] border border-[#D5D9D9]">
+                      <div className="p-3.5 rounded-lg bg-[#F1EDF6] border border-[#E3DDEA]">
                         <span className="text-[10px] font-bold text-[#565959] block">Remaining Balance</span>
                         <span className="text-base font-bold text-[#0F1111] tabular-nums">
                           {formatINR(orderRemainingBalance)}
                         </span>
                         <span className="text-[10px] text-[#565959] block mt-0.5">
-                          Item Refund Ceiling: {formatINR(maxRefundable)}
+                          Most you can refund for this item: {formatINR(maxRefundable)}
                         </span>
                       </div>
                     </div>
@@ -609,14 +608,14 @@ export function AdminReturnDetailsModal({
               {activeTab === 'timeline' && (
                 <div className="space-y-6 animate-in fade-in">
                   {/* Refund Transactions Table */}
-                  <div className="bg-white p-5 rounded-xl border border-[#D5D9D9] shadow-sm space-y-3">
+                  <div className="bg-white p-5 rounded-xl border border-[#E3DDEA] shadow-sm space-y-3">
                     <div className="flex items-center justify-between border-b border-[#F0F2F2] pb-3">
                       <div>
                         <h3 className="font-bold text-sm text-[#0F1111]">
                           Refund Transactions History ({refundTransactions.length})
                         </h3>
                         <p className="text-xs text-[#565959]">
-                          Immutable ledger of all refund disbursements for this return.
+                          Every refund sent for this return.
                         </p>
                       </div>
                       <span className="text-xs tabular-nums font-bold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1 rounded">
@@ -631,10 +630,10 @@ export function AdminReturnDetailsModal({
                     ) : (
                       <div className="overflow-x-auto">
                         <table className="w-full text-xs text-left">
-                          <thead className="bg-[#F7F8F8] text-[#565959] font-semibold text-[10px] border-y border-[#E3E6E6]">
+                          <thead className="bg-[#F8F6FB] text-[#565959] font-semibold text-[10px] border-y border-[#E3DDEA]">
                             <tr>
                               <th className="py-2.5 px-3">Transaction ID / Seq</th>
-                              <th className="py-2.5 px-3">Disbursed Date</th>
+                              <th className="py-2.5 px-3">Sent on</th>
                               <th className="py-2.5 px-3">Mode / Destination</th>
                               <th className="py-2.5 px-3">Reference / UTR</th>
                               <th className="py-2.5 px-3 text-right">Amount</th>
@@ -644,7 +643,7 @@ export function AdminReturnDetailsModal({
                           </thead>
                           <tbody className="divide-y divide-[#F0F2F2] tabular-nums">
                             {refundTransactions.map((tx: any) => (
-                              <tr key={tx.id} className="hover:bg-[#F7F8F8]/60">
+                              <tr key={tx.id} className="hover:bg-[#F8F6FB]/60">
                                 <td className="py-2.5 px-3 font-bold text-[#0F1111]">
                                   <div>{tx.id.slice(-8)}</div>
                                   <div className="text-[10px] text-[#8A8F8F] font-normal">Seq #{tx.requestSequence}</div>
@@ -668,7 +667,7 @@ export function AdminReturnDetailsModal({
                                     ? 'Original Payment Source'
                                     : 'Refund destination not recorded'}
                                 </td>
-                                <td className="py-2.5 px-3 text-[#007185] font-bold">
+                                <td className="py-2.5 px-3 text-[#6A35A8] font-bold">
                                   {tx.gatewayReference || tx.referenceNumber || 'Reference not recorded'}
                                 </td>
                                 <td className="py-2.5 px-3 text-right font-bold text-rose-700">
@@ -699,9 +698,9 @@ export function AdminReturnDetailsModal({
                   </div>
 
                   {/* Return & QC Timeline */}
-                  <div className="bg-white p-5 rounded-xl border border-[#D5D9D9] shadow-sm space-y-4">
+                  <div className="bg-white p-5 rounded-xl border border-[#E3DDEA] shadow-sm space-y-4">
                     <h3 className="font-bold text-sm text-[#0F1111]">Chronological Return &amp; QC Event Timeline</h3>
-                    <div className="space-y-4 pl-2 border-l-2 border-[#E3E6E6] text-xs">
+                    <div className="space-y-4 pl-2 border-l-2 border-[#E3DDEA] text-xs">
                       {/* Event 1 */}
                       <div className="relative pl-5">
                         <div className="absolute -left-[11px] top-0 w-4 h-4 rounded-full bg-emerald-600 flex items-center justify-center text-white text-[9px]">
@@ -815,7 +814,7 @@ export function AdminReturnDetailsModal({
               {/* ------------------------------------------------------------- */}
               {activeTab === 'impact' && (
                 <div className="space-y-5 animate-in fade-in">
-                  <div className="bg-white p-5 rounded-xl border border-[#D5D9D9] shadow-sm space-y-4">
+                  <div className="bg-white p-5 rounded-xl border border-[#E3DDEA] shadow-sm space-y-4">
                     <div className="border-b border-[#F0F2F2] pb-3">
                       <h3 className="font-bold text-sm text-[#0F1111]">
                         Vendor Financial Accounting &amp; Payout Linkage
@@ -826,27 +825,27 @@ export function AdminReturnDetailsModal({
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-                      <div className="p-3 bg-[#F7F8F8] rounded-lg border border-[#E3E6E6]">
+                      <div className="p-3 bg-[#F8F6FB] rounded-lg border border-[#E3DDEA]">
                         <span className="text-[10px] font-bold text-[#8A8F8F] block">Item Gross</span>
                         <span className="text-sm font-bold text-[#0F1111] tabular-nums">
                           {formatINR(Number(orderItem?.totalPrice || 0))}
                         </span>
                       </div>
-                      <div className="p-3 bg-[#F7F8F8] rounded-lg border border-[#E3E6E6]">
+                      <div className="p-3 bg-[#F8F6FB] rounded-lg border border-[#E3DDEA]">
                         <span className="text-[10px] font-bold text-[#8A8F8F] block">
                           Commission ({Number(orderItem?.commissionRate || 0)}%)
                         </span>
-                        <span className="text-sm font-bold text-[#007185] tabular-nums">
+                        <span className="text-sm font-bold text-[#6A35A8] tabular-nums">
                           {formatINR(Number(orderItem?.commissionAmount || 0))}
                         </span>
                       </div>
-                      <div className="p-3 bg-[#F7F8F8] rounded-lg border border-[#E3E6E6]">
+                      <div className="p-3 bg-[#F8F6FB] rounded-lg border border-[#E3DDEA]">
                         <span className="text-[10px] font-bold text-[#8A8F8F] block">Vendor Net Earnings</span>
                         <span className="text-sm font-bold text-emerald-700 tabular-nums">
                           {formatINR(Number(orderItem?.netEarnings || 0))}
                         </span>
                       </div>
-                      <div className="p-3 bg-[#F7F8F8] rounded-lg border border-[#E3E6E6]">
+                      <div className="p-3 bg-[#F8F6FB] rounded-lg border border-[#E3DDEA]">
                         <span className="text-[10px] font-bold text-[#8A8F8F] block">Payout State</span>
                         <span className="text-xs font-bold text-[#0F1111]">
                           {orderItem?.vendorPayoutId ? 'Settled in Payout' : orderItem?.payoutStatus || 'Pending Payout'}
@@ -857,10 +856,10 @@ export function AdminReturnDetailsModal({
                     {/* Vendor Adjustments List */}
                     <div className="pt-2">
                       <h4 className="font-bold text-xs text-[#0F1111] mb-2">
-                        Recorded Vendor Adjustments &amp; Offset Ledger ({vendorAdjustments.length})
+                        Seller deductions ({vendorAdjustments.length})
                       </h4>
                       {vendorAdjustments.length === 0 ? (
-                        <div className="p-4 text-center text-[#8A8F8F] text-xs italic bg-[#F7F8F8] rounded-lg border border-[#E3E6E6]">
+                        <div className="p-4 text-center text-[#8A8F8F] text-xs italic bg-[#F8F6FB] rounded-lg border border-[#E3DDEA]">
                           No vendor debit adjustments have been created for this return.
                         </div>
                       ) : (
@@ -873,7 +872,7 @@ export function AdminReturnDetailsModal({
                             const remainingAdj = Math.max(0, Number(adj.amount) - totalAllocated);
 
                             return (
-                              <div key={adj.id} className="p-4 rounded-xl bg-[#F7F8F8] border border-[#E3E6E6] text-xs space-y-2">
+                              <div key={adj.id} className="p-4 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA] text-xs space-y-2">
                                 <div className="flex justify-between items-center">
                                   <div className="flex items-center gap-2">
                                     <span className="font-bold text-[#0F1111]">Debit Adjustment #{adj.id.slice(-8)}</span>
@@ -886,14 +885,14 @@ export function AdminReturnDetailsModal({
                                   </span>
                                 </div>
                                 <p className="text-[#565959] text-[11px]">{adj.description}</p>
-                                <div className="flex items-center gap-4 text-[11px] text-[#565959] pt-1 border-t border-[#E3E6E6]/60 tabular-nums">
+                                <div className="flex items-center gap-4 text-[11px] text-[#565959] pt-1 border-t border-[#E3DDEA]/60 tabular-nums">
                                   <span>Allocated to Payouts: {formatINR(totalAllocated)}</span>
                                   <span>Remaining Balance: {formatINR(remainingAdj)}</span>
                                 </div>
 
                                 {/* Allocations Table */}
                                 {adj.allocations?.length > 0 && (
-                                  <div className="mt-2 pt-2 border-t border-[#E3E6E6] text-[11px]">
+                                  <div className="mt-2 pt-2 border-t border-[#E3DDEA] text-[11px]">
                                     <span className="font-bold text-[#333333] block mb-1">Deduction Allocations:</span>
                                     <div className="space-y-1">
                                       {adj.allocations.map((alloc: any) => (
@@ -925,19 +924,16 @@ export function AdminReturnDetailsModal({
         {/* ============================================================= */}
         {/* MODAL FOOTER: CONTEXTUAL ADMIN ACTIONS */}
         {/* ============================================================= */}
-        <div className="bg-white px-6 py-4 border-t border-[#D5D9D9] flex flex-wrap items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-2 text-xs text-[#565959]">
-            <ShieldCheck className="h-4 w-4 text-emerald-600" />
-            <span>Strict Role-Protected Financial Ledger</span>
-          </div>
+        <div className="bg-white px-6 py-4 border-t border-[#E3DDEA] flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div />
 
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg border border-[#D5D9D9] text-[#333333] hover:bg-[#F7F8F8] text-xs font-semibold"
+              className="px-4 py-2 rounded-lg border border-[#E3DDEA] text-[#333333] hover:bg-[#F8F6FB] text-xs font-semibold"
             >
-              Close Ledger
+              Close
             </button>
 
             {returnRequest?.type === 'REPLACEMENT' && returnRequest?.status === 'QC_PASSED' && returnRequest?.replacementDispatchedAt && !returnRequest?.replacementDeliveredAt && (
@@ -947,7 +943,7 @@ export function AdminReturnDetailsModal({
                   onClose();
                   onConfirmDeliveryAction(returnRequest);
                 }}
-                className="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5"
+                className="px-4 py-2 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5"
               >
                 <CheckCircle2 className="h-4 w-4" />
                 <span>Confirm Delivery</span>
@@ -961,7 +957,7 @@ export function AdminReturnDetailsModal({
                   onClose();
                   onOpenRefundAction(returnRequest);
                 }}
-                className="px-4 py-2 rounded-lg bg-[#FFD814] hover:bg-[#F7CA00] text-[#0F1111] text-xs font-bold shadow-sm transition-all flex items-center gap-1.5"
+                className="px-4 py-2 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5"
               >
                 <DollarSign className="h-4 w-4" />
                 <span>Process Refund (Up to {formatINR(maxRefundable)})</span>

@@ -30,8 +30,8 @@ export default async function AdminLayout({
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen bg-[#F7F8F8] flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white rounded-xl shadow-xl border border-[#D5D9D9] p-8 text-center space-y-4">
+      <div className="min-h-screen bg-[#F8F6FB] flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white rounded-xl shadow-xl border border-[#E3DDEA] p-8 text-center space-y-4">
           <div className="w-16 h-16 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
             <ShieldAlert className="h-8 w-8" />
           </div>
@@ -46,14 +46,14 @@ export default async function AdminLayout({
           <div className="pt-2 flex flex-col gap-2">
             <Link
               href="/"
-              className="w-full py-2.5 rounded-lg bg-[#0F1111] text-white text-xs font-bold hover:bg-[#232F3E] transition-all"
+              className="w-full py-2.5 rounded-full bg-[#3B1F5C] text-white text-xs font-bold hover:bg-[#2C1745] transition-all"
             >
               Return to Storefront
             </Link>
             {auth.role === UserRole.VENDOR && (
               <Link
                 href="/vendor/products"
-                className="w-full py-2.5 rounded-lg bg-[#F7F8F8] border border-[#D5D9D9] text-[#007185] text-xs font-bold hover:bg-[#EAEDED] transition-all"
+                className="w-full py-2.5 rounded-lg bg-[#F8F6FB] border border-[#E3DDEA] text-[#6A35A8] text-xs font-bold hover:bg-[#F1EDF6] transition-all"
               >
                 Go to Seller Central
               </Link>

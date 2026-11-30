@@ -124,7 +124,7 @@ const COMMON_COLORS = [
 
 /** Text inputs across the form. */
 const inputClass =
-  'w-full rounded-lg border border-[#D5D9D9] bg-white px-3 py-2 text-sm focus:border-[#007185] focus:outline-none focus:ring-1 focus:ring-[#007185]';
+  'w-full rounded-lg border border-[#E3DDEA] bg-white px-3 py-2 text-sm focus:border-[#6A35A8] focus:outline-none focus:ring-1 focus:ring-[#6A35A8]';
 
 export function ProductForm({ mode, productId, initialData, embedded = false }: ProductFormProps) {
   const router = useRouter();
@@ -1845,9 +1845,9 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
     <div className="space-y-8 max-w-6xl mx-auto pb-24">
       {/* Header: back link, title and the save actions */}
       {!embedded && (
-      <div className="flex flex-col gap-4 border-b border-[#D5D9D9] pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-[#E3DDEA] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <Link href="/vendor/products" className="inline-flex items-center gap-1 text-sm text-[#565959] hover:text-[#007185]">
+          <Link href="/vendor/products" className="inline-flex items-center gap-1 text-sm text-[#565959] hover:text-[#6A35A8]">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Products
           </Link>
@@ -1916,9 +1916,9 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
       {/* ===================================================================== */}
       {/* SECTION 1: BASIC INFORMATION                                         */}
       {/* ===================================================================== */}
-      <section className="bg-white rounded-xl border border-[#D5D9D9] p-6 shadow-sm space-y-6">
-        <div className="flex items-center gap-2 pb-3 border-b border-[#D5D9D9]">
-          <Tag className="h-4 w-4 text-[#007185]" />
+      <section className="bg-white rounded-xl border border-[#E3DDEA] p-6 shadow-sm space-y-6">
+        <div className="flex items-center gap-2 pb-3 border-b border-[#E3DDEA]">
+          <Tag className="h-4 w-4 text-[#6A35A8]" />
           <h2 className="text-base font-semibold text-[#0F1111]">Basic details</h2>
         </div>
 
@@ -1961,7 +1961,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                 Brand <span className="text-[#B12704]">*</span>
               </label>
               {vendorStoreName && (
-                <button type="button" onClick={() => setBrand(vendorStoreName)} className="text-xs text-[#007185] hover:underline">
+                <button type="button" onClick={() => setBrand(vendorStoreName)} className="text-xs text-[#6A35A8] hover:underline">
                   Use my store name
                 </button>
               )}
@@ -1998,7 +1998,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                     const fashion = rootCategories.find((r) => r.slug === 'fashion') || rootCategories[0];
                     setSelectedPath(fashion ? [fashion.id] : []);
                   }}
-                  className="inline-flex items-center gap-1 self-start text-sm font-medium text-[#007185] hover:underline sm:self-auto"
+                  className="inline-flex items-center gap-1 self-start text-sm font-medium text-[#6A35A8] hover:underline sm:self-auto"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   Change category
@@ -2014,10 +2014,10 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                 value={categorySearchQuery}
                 onChange={(e) => setCategorySearchQuery(e.target.value)}
                 placeholder="Search categories, for example kurtas, sneakers or laptops"
-                className="w-full rounded-lg border border-[#D5D9D9] bg-white py-2 pl-9 pr-3 text-sm focus:border-[#007185] focus:outline-none focus:ring-1 focus:ring-[#007185]"
+                className="w-full rounded-lg border border-[#E3DDEA] bg-white py-2 pl-9 pr-3 text-sm focus:border-[#6A35A8] focus:outline-none focus:ring-1 focus:ring-[#6A35A8]"
               />
               {categorySearchQuery.trim().length >= 2 && (
-                <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-lg border border-[#D5D9D9] bg-white shadow-lg divide-y divide-[#F0F2F2]">
+                <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-lg border border-[#E3DDEA] bg-white shadow-lg divide-y divide-[#F0F2F2]">
                   {searchResults.length === 0 ? (
                     <p className="p-4 text-center text-sm text-[#565959]">
                       No category matches &ldquo;{categorySearchQuery.trim()}&rdquo;. Browse the columns below instead.
@@ -2032,13 +2032,13 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                           setSelectedPath(res.trail.map((t) => t.id));
                           setCategorySearchQuery('');
                         }}
-                        className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left hover:bg-[#F7F8F8]"
+                        className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left hover:bg-[#F8F6FB]"
                       >
                         <span className="min-w-0">
                           <span className="block truncate text-sm font-semibold text-[#0F1111]">{res.category.name}</span>
                           <span className="block truncate text-xs text-[#565959]">{res.pathString}</span>
                         </span>
-                        <span className="shrink-0 text-sm font-medium text-[#007185]">Choose</span>
+                        <span className="shrink-0 text-sm font-medium text-[#6A35A8]">Choose</span>
                       </button>
                     ))
                   )}
@@ -2047,18 +2047,18 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
             </div>
 
             {isLoadingCategories ? (
-              <div className="flex h-64 flex-col items-center justify-center gap-3 rounded-xl border border-[#D5D9D9] bg-[#F7F8F8]" aria-live="polite">
+              <div className="flex h-64 flex-col items-center justify-center gap-3 rounded-xl border border-[#E3DDEA] bg-[#F8F6FB]" aria-live="polite">
                 <CometSpinner className="h-12 w-12" decorative />
                 <span className="text-sm text-[#565959]">Loading categories…</span>
               </div>
             ) : (
-              <div className="overflow-hidden rounded-xl border border-[#D5D9D9] bg-white">
-                <div className="flex divide-x divide-[#D5D9D9] overflow-x-auto">
+              <div className="overflow-hidden rounded-xl border border-[#E3DDEA] bg-white">
+                <div className="flex divide-x divide-[#E3DDEA] overflow-x-auto">
                   {pathfinderColumns.map((col) => {
                     const parent = col.levelIndex > 0 ? byId.get(selectedPath[col.levelIndex - 1]) : undefined;
                     return (
                       <div key={`col-${col.levelIndex}`} className="flex min-w-[200px] max-w-[260px] flex-1 flex-shrink-0 flex-col">
-                        <div className="truncate border-b border-[#D5D9D9] bg-[#F7F8F8] px-3 py-2 text-xs font-semibold text-[#565959]">
+                        <div className="truncate border-b border-[#E3DDEA] bg-[#F8F6FB] px-3 py-2 text-xs font-semibold text-[#565959]">
                           {parent ? parent.name : 'Department'}
                         </div>
                         <ul className="h-64 overflow-y-auto p-1" role="list">
@@ -2080,10 +2080,10 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                                   }}
                                   className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm ${
                                     chosen
-                                      ? 'bg-[#007185] font-semibold text-white'
+                                      ? 'bg-[#6A35A8] font-semibold text-white'
                                       : inPath
-                                      ? 'bg-[#007185]/10 font-semibold text-[#005B6B]'
-                                      : 'text-[#0F1111] hover:bg-[#F7F8F8]'
+                                      ? 'bg-[#6A35A8]/10 font-semibold text-[#4F2585]'
+                                      : 'text-[#0F1111] hover:bg-[#F8F6FB]'
                                   }`}
                                 >
                                   <span className="truncate">{cat.name}</span>
@@ -2102,7 +2102,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                   })}
                 </div>
 
-                <div className="border-t border-[#D5D9D9] bg-[#F7F8F8] px-4 py-3 text-sm" aria-live="polite">
+                <div className="border-t border-[#E3DDEA] bg-[#F8F6FB] px-4 py-3 text-sm" aria-live="polite">
                   {activeCategory && isFinalCategory ? (
                     <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                       <p className="text-[#0F1111]">
@@ -2113,7 +2113,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                         href={categoryPageFor(activeCategory.trail.map((t) => t.slug))}
                         target="_blank"
                         rel="noreferrer"
-                        className="shrink-0 font-medium text-[#007185] hover:underline"
+                        className="shrink-0 font-medium text-[#6A35A8] hover:underline"
                       >
                         See where shoppers find it ↗
                       </a>
@@ -2144,7 +2144,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                 <label
                   key={opt.label}
                   className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${
-                    isCustomized === opt.value ? 'border-[#007185] bg-[#007185]/5' : 'border-[#D5D9D9] bg-white hover:border-[#8A8F8F]'
+                    isCustomized === opt.value ? 'border-[#6A35A8] bg-[#6A35A8]/5' : 'border-[#E3DDEA] bg-white hover:border-[#8A8F8F]'
                   }`}
                 >
                   <input
@@ -2152,7 +2152,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                     name="made-how"
                     checked={isCustomized === opt.value}
                     onChange={() => setIsCustomized(opt.value)}
-                    className="mt-0.5 h-4 w-4 accent-[#007185]"
+                    className="mt-0.5 h-4 w-4 accent-[#6A35A8]"
                   />
                   <span>
                     <span className="block text-sm font-semibold text-[#0F1111]">{opt.label}</span>
@@ -2188,10 +2188,10 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
       {/* ===================================================================== */}
       {/* SECTION 3: MEDIA & MULTI-IMAGE MANAGEMENT                             */}
       {/* ===================================================================== */}
-      <section className="bg-white rounded-xl border border-[#D5D9D9] p-6 shadow-sm space-y-6">
-        <div className="border-b border-[#D5D9D9] pb-3">
+      <section className="bg-white rounded-xl border border-[#E3DDEA] p-6 shadow-sm space-y-6">
+        <div className="border-b border-[#E3DDEA] pb-3">
           <h2 className="flex items-center gap-2 text-base font-semibold text-[#0F1111]">
-            <ImageIcon className="h-4 w-4 text-[#007185]" aria-hidden="true" />
+            <ImageIcon className="h-4 w-4 text-[#6A35A8]" aria-hidden="true" />
             Photos
           </h2>
           <p className="mt-1 text-sm text-[#565959]">
@@ -2209,13 +2209,13 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
               onChange={(e) => setImageUrlInput(e.target.value)}
               placeholder="Paste a photo link starting with https://"
               aria-label="Photo link"
-              className="w-full rounded-lg border border-[#D5D9D9] bg-white py-2 pl-9 pr-3 text-sm focus:border-[#007185] focus:outline-none focus:ring-1 focus:ring-[#007185]"
+              className="w-full rounded-lg border border-[#E3DDEA] bg-white py-2 pl-9 pr-3 text-sm focus:border-[#6A35A8] focus:outline-none focus:ring-1 focus:ring-[#6A35A8]"
             />
           </div>
           <button
             type="button"
             onClick={handleAddImageUrl}
-            className="w-full sm:w-auto px-4 py-2 rounded-lg bg-[#007185] hover:bg-[#004B57] text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm"
+            className="w-full sm:w-auto px-4 py-2 rounded-lg bg-[#6A35A8] hover:bg-[#4F2585] text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add link</span>
@@ -2226,16 +2226,16 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
               setMediaTarget('gallery');
               setIsMediaModalOpen(true);
             }}
-            className="w-full sm:w-auto px-4 py-2 rounded-lg bg-white border border-[#D5D9D9] hover:border-[#007185] text-[#0F1111] text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm"
+            className="w-full sm:w-auto px-4 py-2 rounded-lg bg-white border border-[#E3DDEA] hover:border-[#6A35A8] text-[#0F1111] text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm"
           >
-            <FolderOpen className="h-3.5 w-3.5 text-[#007185]" />
+            <FolderOpen className="h-3.5 w-3.5 text-[#6A35A8]" />
             <span>Choose from my photos</span>
           </button>
         </div>
 
         {/* Image Grid with Thumbnails, Reordering & Primary Selector */}
         {images.length === 0 ? (
-          <div className="py-12 border-2 border-dashed border-[#D5D9D9] rounded-xl text-center space-y-2 bg-[#F7F8F8]">
+          <div className="py-12 border-2 border-dashed border-[#E3DDEA] rounded-xl text-center space-y-2 bg-[#F8F6FB]">
             <ImageIcon className="h-8 w-8 text-[#565959]/50 mx-auto" />
             <p className="text-sm font-semibold text-[#0F1111]">No photos yet</p>
             <p className="text-sm text-[#565959]">Add at least one photo to publish.</p>
@@ -2254,13 +2254,13 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                     key={img.id}
                     className={`flex items-center justify-between p-2.5 rounded-xl border transition-all ${
                       img.isPrimary
-                        ? 'border-[#FFD814] bg-[#FFFBE6] shadow-sm'
-                        : 'border-[#D5D9D9] bg-white hover:border-[#565959]'
+                        ? 'border-[#6A35A8] bg-[#F4EEFA] shadow-sm'
+                        : 'border-[#E3DDEA] bg-white hover:border-[#565959]'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       {/* Thumbnail */}
-                      <div className="relative w-12 h-14 rounded-lg overflow-hidden bg-[#F7F8F8] border border-[#D5D9D9] shrink-0">
+                      <div className="relative w-12 h-14 rounded-lg overflow-hidden bg-[#F8F6FB] border border-[#E3DDEA] shrink-0">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={img.url} alt={`Photo ${idx + 1}`} className="w-full h-full object-cover" />
                       </div>
@@ -2269,12 +2269,12 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                         <div className="flex items-center gap-2">
                           <span className="text-sm font-semibold text-[#0F1111]">Photo {idx + 1}</span>
                           {img.isPrimary ? (
-                            <span className="rounded bg-[#FFD814] px-1.5 py-0.5 text-xs font-semibold text-[#0F1111]">Cover</span>
+                            <span className="rounded bg-[#3B1F5C] px-1.5 py-0.5 text-xs font-semibold text-white">Cover</span>
                           ) : (
                             <button
                               type="button"
                               onClick={() => handleSetPrimaryImage(idx)}
-                              className="text-xs text-[#007185] hover:underline font-semibold"
+                              className="text-xs text-[#6A35A8] hover:underline font-semibold"
                             >
                               Make cover
                             </button>
@@ -2323,7 +2323,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
               <span className="text-xs font-bold text-[#565959]">
                 Preview
               </span>
-              <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-[#F7F8F8] border border-[#D5D9D9] shadow-inner flex items-center justify-center">
+              <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-[#F8F6FB] border border-[#E3DDEA] shadow-inner flex items-center justify-center">
                 {images[activePreviewIndex] ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -2335,7 +2335,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                   <ImageIcon className="h-12 w-12 text-[#565959]/30" />
                 )}
                 {images[activePreviewIndex]?.isPrimary && (
-                  <div className="absolute left-3 top-3 rounded bg-[#FFD814] px-2 py-0.5 text-xs font-semibold text-[#0F1111]">Cover</div>
+                  <div className="absolute left-3 top-3 rounded bg-[#3B1F5C] px-2 py-0.5 text-xs font-semibold text-white">Cover</div>
                 )}
               </div>
             </div>
@@ -2346,10 +2346,10 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
       {/* ===================================================================== */}
       {/* SECTION 4: PRODUCT VARIANTS & WAREHOUSE INVENTORY                     */}
       {/* ===================================================================== */}
-      <section className="bg-white rounded-xl border border-[#D5D9D9] p-6 shadow-sm space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#D5D9D9]">
+      <section className="bg-white rounded-xl border border-[#E3DDEA] p-6 shadow-sm space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E3DDEA]">
           <div className="flex items-center gap-2">
-            <Boxes className="h-4 w-4 text-[#007185]" />
+            <Boxes className="h-4 w-4 text-[#6A35A8]" />
             <div>
               <h2 className="text-base font-semibold text-[#0F1111]">Variants and stock</h2>
               <p className="text-sm text-[#565959]">
@@ -2359,7 +2359,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
           </div>
 
           {/* Toggle: Single Variant vs Multi-Variant */}
-          <div className="flex items-center gap-2 bg-[#F7F8F8] p-1 rounded-xl border border-[#D5D9D9]">
+          <div className="flex items-center gap-2 bg-[#F8F6FB] p-1 rounded-xl border border-[#E3DDEA]">
             <button
               type="button"
               onClick={() => setHasVariants(false)}
@@ -2373,7 +2373,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
               type="button"
               onClick={() => setHasVariants(true)}
               className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
-                hasVariants ? 'bg-[#007185] text-white shadow-sm' : 'text-[#565959] hover:text-[#0F1111]'
+                hasVariants ? 'bg-[#6A35A8] text-white shadow-sm' : 'text-[#565959] hover:text-[#0F1111]'
               }`}
             >
               Several variants
@@ -2383,7 +2383,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
 
         {!hasVariants ? (
           /* Single Standard Variant Stock */
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 p-4 bg-[#F7F8F8] rounded-xl border border-[#D5D9D9]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 p-4 bg-[#F8F6FB] rounded-xl border border-[#E3DDEA]">
             <div className="space-y-1">
               <label className="block text-xs font-bold text-[#0F1111]">
                 Stock <span className="text-[#B12704]">*</span>
@@ -2398,7 +2398,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                   if (stockErrorIndex === -1) setStockErrorIndex(null);
                 }}
                 aria-invalid={stockErrorIndex === -1}
-                className={`w-full px-3.5 py-2 text-xs tabular-nums font-bold rounded-lg border focus:outline-none focus:border-[#007185] bg-white ${stockErrorIndex === -1 ? 'border-[#B12704] ring-1 ring-[#B12704]' : 'border-[#D5D9D9]'}`}
+                className={`w-full px-3.5 py-2 text-xs tabular-nums font-bold rounded-lg border focus:outline-none focus:border-[#6A35A8] bg-white ${stockErrorIndex === -1 ? 'border-[#B12704] ring-1 ring-[#B12704]' : 'border-[#E3DDEA]'}`}
               />
               <p className="text-xs text-[#565959]">Pieces you have ready to ship. 0 shows the product as out of stock.</p>
             </div>
@@ -2409,7 +2409,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                 type="text"
                 readOnly
                 value={`${skuPrefix}-STD`}
-                className="w-full px-3.5 py-2 text-xs tabular-nums rounded-lg border border-[#D5D9D9] bg-[#EAEDED] text-[#565959]"
+                className="w-full px-3.5 py-2 text-xs tabular-nums rounded-lg border border-[#E3DDEA] bg-[#F1EDF6] text-[#565959]"
               />
               <p className="text-xs text-[#565959]">Created for you; it identifies this item in your orders.</p>
             </div>
@@ -2418,10 +2418,10 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
           /* Multi-Variant Matrix Table */
           <div className="space-y-5">
             {/* Amazon-Style Variation Creator */}
-            <div className="p-4 sm:p-5 rounded-xl bg-[#F7F8F8] border border-[#D5D9D9] space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-[#D5D9D9]">
+            <div className="p-4 sm:p-5 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA] space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-[#E3DDEA]">
                 <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#007185]" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#6A35A8]" />
                   <h3 className="text-sm font-semibold text-[#0F1111]">Add variants</h3>
                 </div>
                 {variants.length > 0 && (
@@ -2456,7 +2456,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                     value={builderColor}
                     onChange={(e) => setBuilderColor(e.target.value)}
                     placeholder={isFootwearCategory ? 'e.g. Black White, Grey Pink, Navy Blue...' : 'e.g. Green, Royal Blue, Black...'}
-                    className="w-full px-3 py-2 text-xs border border-[#D5D9D9] rounded-lg focus:outline-none focus:border-[#007185] bg-white font-semibold"
+                    className="w-full px-3 py-2 text-xs border border-[#E3DDEA] rounded-lg focus:outline-none focus:border-[#6A35A8] bg-white font-semibold"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         e.preventDefault();
@@ -2472,51 +2472,51 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                   <div className="flex items-center justify-between">
                     <label className="block text-xs font-bold text-[#0F1111]">
                       {isBookCategory ? (
-                        <span className="text-[#007185] font-extrabold">2. Choose Book Binding / Format</span>
+                        <span className="text-[#6A35A8] font-extrabold">2. Choose Book Binding / Format</span>
                       ) : isMobileCategory ? (
-                        <span className="text-[#007185] font-extrabold">2. Choose Storage / RAM Capacity</span>
+                        <span className="text-[#6A35A8] font-extrabold">2. Choose Storage / RAM Capacity</span>
                       ) : isCameraCategory ? (
-                        <span className="text-[#007185] font-extrabold">2. Choose Camera Kit / Lens Configuration</span>
+                        <span className="text-[#6A35A8] font-extrabold">2. Choose Camera Kit / Lens Configuration</span>
                       ) : isRefrigeratorCategory ? (
-                        <span className="text-[#007185] font-extrabold">2. Refrigerator Capacity & BEE Star Rating</span>
+                        <span className="text-[#6A35A8] font-extrabold">2. Refrigerator Capacity & BEE Star Rating</span>
                       ) : isWashingMachineCategory ? (
-                        <span className="text-[#007185] font-extrabold">2. Washing Machine Load Capacity & Star Rating</span>
+                        <span className="text-[#6A35A8] font-extrabold">2. Washing Machine Load Capacity & Star Rating</span>
                       ) : isAirConditionerCategory ? (
-                        <span className="text-[#007185] font-extrabold">2. AC Tonnage & BEE Energy Star Rating</span>
+                        <span className="text-[#6A35A8] font-extrabold">2. AC Tonnage & BEE Energy Star Rating</span>
                       ) : isAirCoolerCategory ? (
-                        <span className="text-[#007185] font-extrabold">2. Air Cooler Water Tank Capacity & Type</span>
+                        <span className="text-[#6A35A8] font-extrabold">2. Air Cooler Water Tank Capacity & Type</span>
                       ) : isWaterPurifierCategory ? (
-                        <span className="text-[#007185] font-extrabold">2. Water Purifier Storage Tank & Tech</span>
+                        <span className="text-[#6A35A8] font-extrabold">2. Water Purifier Storage Tank & Tech</span>
                       ) : isGeyserCategory ? (
-                        <span className="text-[#007185] font-extrabold">2. Geyser Tank Capacity & Wattage</span>
+                        <span className="text-[#6A35A8] font-extrabold">2. Geyser Tank Capacity & Wattage</span>
                       ) : isDryerCategory ? (
-                        <span className="text-[#007185] font-extrabold">2. Dryer Power Wattage & Settings</span>
+                        <span className="text-[#6A35A8] font-extrabold">2. Dryer Power Wattage & Settings</span>
                       ) : isMicrowaveCategory ? (
-                        <span className="text-[#007185] font-extrabold">2. Microwave Cavity Capacity & Type</span>
+                        <span className="text-[#6A35A8] font-extrabold">2. Microwave Cavity Capacity & Type</span>
                       ) : isAirFryerCategory ? (
-                        <span className="text-[#007185] font-extrabold">2. Air Fryer Basket Capacity</span>
+                        <span className="text-[#6A35A8] font-extrabold">2. Air Fryer Basket Capacity</span>
                       ) : isChimneyCategory ? (
-                        <span className="text-[#007185] font-extrabold">2. Chimney Suction Power & Width</span>
+                        <span className="text-[#6A35A8] font-extrabold">2. Chimney Suction Power & Width</span>
                       ) : isMixerInductionCategory ? (
-                        <span className="text-[#007185] font-extrabold">2. Motor / Heating Wattage</span>
+                        <span className="text-[#6A35A8] font-extrabold">2. Motor / Heating Wattage</span>
                       ) : isDishwasherCategory ? (
-                        <span className="text-[#007185] font-extrabold">2. Dishwasher Place Settings</span>
+                        <span className="text-[#6A35A8] font-extrabold">2. Dishwasher Place Settings</span>
                       ) : isVacuumCleanerCategory ? (
-                        <span className="text-[#007185] font-extrabold">2. Vacuum Cleaner Suction Power</span>
+                        <span className="text-[#6A35A8] font-extrabold">2. Vacuum Cleaner Suction Power</span>
                       ) : isApplianceCategory ? (
-                        <span className="text-[#007185] font-extrabold">2. Choose Capacity / Energy Star Rating</span>
+                        <span className="text-[#6A35A8] font-extrabold">2. Choose Capacity / Energy Star Rating</span>
                       ) : isAudioCategory ? (
-                        <span className="text-[#007185] font-extrabold">2. Headphone Variation (Color-Only / Edition)</span>
+                        <span className="text-[#6A35A8] font-extrabold">2. Headphone Variation (Color-Only / Edition)</span>
                       ) : isLaptopCategory ? (
-                        <span className="text-[#007185] font-extrabold">2. Choose RAM + SSD Configuration</span>
+                        <span className="text-[#6A35A8] font-extrabold">2. Choose RAM + SSD Configuration</span>
                       ) : isSmartwatchCategory ? (
-                        <span className="text-[#007185] font-extrabold">2. Choose Dial / Case Size</span>
+                        <span className="text-[#6A35A8] font-extrabold">2. Choose Dial / Case Size</span>
                       ) : isTabletCategory ? (
-                        <span className="text-[#007185] font-extrabold">2. Choose Storage Capacity</span>
+                        <span className="text-[#6A35A8] font-extrabold">2. Choose Storage Capacity</span>
                       ) : isElectronicsCategory ? (
-                        <span className="text-[#007185] font-extrabold">2. Choose Configuration / Storage / Spec</span>
+                        <span className="text-[#6A35A8] font-extrabold">2. Choose Configuration / Storage / Spec</span>
                       ) : isFootwearCategory ? (
-                        <span className="text-[#007185] font-extrabold">2. UK / India shoe sizes</span>
+                        <span className="text-[#6A35A8] font-extrabold">2. UK / India shoe sizes</span>
                       ) : (
                         <span>2. Sizes</span>
                       )}
@@ -2528,7 +2528,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                           selectedSizes.length === AVAILABLE_SIZES.length ? [] : [...AVAILABLE_SIZES]
                         )
                       }
-                      className="text-xs text-[#007185] font-bold hover:underline"
+                      className="text-xs text-[#6A35A8] font-bold hover:underline"
                     >
                       {selectedSizes.length === AVAILABLE_SIZES.length ? 'Clear' : 'Select all'}
                     </button>
@@ -2538,8 +2538,8 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                   {isApplianceCategory && (
                     <div className="bg-[#F0F8FF] border border-[#BCE1EB] rounded-xl p-2.5 space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[#007185] flex items-center gap-1">
-                          <Sparkles className="h-3 w-3 text-[#007185]" />
+                        <span className="text-xs font-bold text-[#6A35A8] flex items-center gap-1">
+                          <Sparkles className="h-3 w-3 text-[#6A35A8]" />
                           {isRefrigeratorCategory
                             ? 'Specify Custom Refrigerator Capacity & Star Rating:'
                             : isWashingMachineCategory
@@ -2571,7 +2571,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
 
                       <div className="flex flex-wrap items-center gap-2">
                         {/* Numeric input with unit badge */}
-                        <div className="flex items-center bg-white border border-[#D5D9D9] rounded-lg overflow-hidden shadow-2xs">
+                        <div className="flex items-center bg-white border border-[#E3DDEA] rounded-lg overflow-hidden shadow-2xs">
                           <input
                             type="text"
                             value={customCapacityValue}
@@ -2611,7 +2611,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                               }
                             }}
                           />
-                          <span className="bg-stone-100 px-2 py-1 text-xs font-bold text-[#565959] border-l border-[#D5D9D9]">
+                          <span className="bg-stone-100 px-2 py-1 text-xs font-bold text-[#565959] border-l border-[#E3DDEA]">
                             {isRefrigeratorCategory || isAirCoolerCategory || isWaterPurifierCategory || isGeyserCategory || isMicrowaveCategory || isAirFryerCategory
                               ? 'Litres (L)'
                               : isWashingMachineCategory
@@ -2630,7 +2630,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
 
                         {/* BEE Star Rating Selector */}
                         {(isRefrigeratorCategory || isWashingMachineCategory || isAirConditionerCategory) && (
-                          <div className="flex items-center gap-1 bg-white border border-[#D5D9D9] p-0.5 rounded-lg shadow-2xs">
+                          <div className="flex items-center gap-1 bg-white border border-[#E3DDEA] p-0.5 rounded-lg shadow-2xs">
                             <span className="text-xs font-bold text-[#565959] px-1.5">BEE Star:</span>
                             {(isRefrigeratorCategory
                               ? ['1 Star', '2 Star', '3 Star', '4 Star', '5 Star']
@@ -2656,14 +2656,14 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
 
                         {/* Extra Feature / Type Pills */}
                         {isAirCoolerCategory && (
-                          <div className="flex items-center gap-1 bg-white border border-[#D5D9D9] p-0.5 rounded-lg">
+                          <div className="flex items-center gap-1 bg-white border border-[#E3DDEA] p-0.5 rounded-lg">
                             {['Desert Cooler', 'Personal Cooler', 'Tower Cooler', 'Window Cooler'].map((type) => (
                               <button
                                 key={type}
                                 type="button"
                                 onClick={() => setCustomExtraSpec(type)}
                                 className={`px-1.5 py-0.5 text-[10px] font-bold rounded ${
-                                  customExtraSpec === type ? 'bg-[#007185] text-white' : 'text-[#0F1111] hover:bg-stone-100'
+                                  customExtraSpec === type ? 'bg-[#6A35A8] text-white' : 'text-[#0F1111] hover:bg-stone-100'
                                 }`}
                               >
                                 {type}
@@ -2673,14 +2673,14 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                         )}
 
                         {isWaterPurifierCategory && (
-                          <div className="flex items-center gap-1 bg-white border border-[#D5D9D9] p-0.5 rounded-lg">
+                          <div className="flex items-center gap-1 bg-white border border-[#E3DDEA] p-0.5 rounded-lg">
                             {['RO+UV', 'RO+UV+UF', 'RO+UV+Copper', 'Alkaline+TDS'].map((tech) => (
                               <button
                                 key={tech}
                                 type="button"
                                 onClick={() => setCustomExtraSpec(tech)}
                                 className={`px-1.5 py-0.5 text-[10px] font-bold rounded ${
-                                  customExtraSpec === tech ? 'bg-[#007185] text-white' : 'text-[#0F1111] hover:bg-stone-100'
+                                  customExtraSpec === tech ? 'bg-[#6A35A8] text-white' : 'text-[#0F1111] hover:bg-stone-100'
                                 }`}
                               >
                                 {tech}
@@ -2690,14 +2690,14 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                         )}
 
                         {isDryerCategory && (
-                          <div className="flex items-center gap-1 bg-white border border-[#D5D9D9] p-0.5 rounded-lg">
+                          <div className="flex items-center gap-1 bg-white border border-[#E3DDEA] p-0.5 rounded-lg">
                             {['Professional', 'Ionic Care', 'Fast Dry', 'Salon AC Motor'].map((dr) => (
                               <button
                                 key={dr}
                                 type="button"
                                 onClick={() => setCustomExtraSpec(dr)}
                                 className={`px-1.5 py-0.5 text-[10px] font-bold rounded ${
-                                  customExtraSpec === dr ? 'bg-[#007185] text-white' : 'text-[#0F1111] hover:bg-stone-100'
+                                  customExtraSpec === dr ? 'bg-[#6A35A8] text-white' : 'text-[#0F1111] hover:bg-stone-100'
                                 }`}
                               >
                                 {dr}
@@ -2710,7 +2710,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                         <button
                           type="button"
                           onClick={handleAddCustomApplianceVariant}
-                          className="px-3 py-1.5 rounded-lg bg-[#007185] hover:bg-[#005a6a] text-white text-xs font-bold shadow-xs flex items-center gap-1 transition-all"
+                          className="px-3 py-1.5 rounded-lg bg-[#6A35A8] hover:bg-[#4F2585] text-white text-xs font-bold shadow-xs flex items-center gap-1 transition-all"
                         >
                           <Plus className="h-3 w-3" />
                           <span>Add Capacity</span>
@@ -2932,8 +2932,8 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                           onClick={() => toggleSize(sz)}
                           className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-all ${
                             isSelected
-                              ? 'bg-[#007185] text-white border-[#007185] shadow-2xs'
-                              : 'bg-white text-[#565959] border-[#D5D9D9] hover:border-stone-400 hover:text-[#0F1111]'
+                              ? 'bg-[#6A35A8] text-white border-[#6A35A8] shadow-2xs'
+                              : 'bg-white text-[#565959] border-[#E3DDEA] hover:border-stone-400 hover:text-[#0F1111]'
                           }`}
                         >
                           {sz}
@@ -2945,7 +2945,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                   {/* Universal Custom Variant Tag Input */}
                   <div className="pt-2 flex flex-wrap items-center gap-1.5">
                     <span className="text-xs text-[#565959] font-medium whitespace-nowrap">Can&apos;t find your variant?</span>
-                    <div className="flex items-center flex-1 min-w-[200px] max-w-sm bg-white border border-[#D5D9D9] rounded-lg overflow-hidden shadow-2xs">
+                    <div className="flex items-center flex-1 min-w-[200px] max-w-sm bg-white border border-[#E3DDEA] rounded-lg overflow-hidden shadow-2xs">
                       <input
                         type="text"
                         value={universalCustomVariant}
@@ -2962,7 +2962,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                       <button
                         type="button"
                         onClick={handleAddUniversalCustomVariant}
-                        className="bg-stone-100 hover:bg-stone-200 px-2.5 py-1 text-xs font-bold text-[#0F1111] border-l border-[#D5D9D9] transition-all"
+                        className="bg-stone-100 hover:bg-stone-200 px-2.5 py-1 text-xs font-bold text-[#0F1111] border-l border-[#E3DDEA] transition-all"
                       >
                         + Add
                       </button>
@@ -2975,7 +2975,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                   <button
                     type="button"
                     onClick={handleGenerateAmazonVariants}
-                    className="w-full py-2.5 px-4 rounded-xl bg-[#FFD814] hover:bg-[#F7CA00] text-[#0F1111] text-xs font-extrabold shadow-sm transition-all border border-[#FCD200] flex items-center justify-center gap-1.5"
+                    className="w-full py-2.5 px-4 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white text-xs font-extrabold shadow-sm transition-all border border-[#3B1F5C] flex items-center justify-center gap-1.5"
                   >
                     <span>Add variants</span>
                   </button>
@@ -2987,7 +2987,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
 
             {/* Empty State vs Matrix Table */}
             {variants.length === 0 ? (
-              <div className="rounded-xl border-2 border-dashed border-[#D5D9D9] bg-[#FAFAFA] p-8 text-center space-y-2">
+              <div className="rounded-xl border-2 border-dashed border-[#E3DDEA] bg-[#F8F6FB] p-8 text-center space-y-2">
                 <Layers className="w-8 h-8 text-[#565959]/40 mx-auto" />
                 <p className="text-sm font-bold text-[#0F1111]">No Variants Added Yet</p>
                 <p className="text-xs text-[#565959] max-w-md mx-auto">
@@ -2996,9 +2996,9 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="overflow-x-auto border border-[#D5D9D9] rounded-xl">
+                <div className="overflow-x-auto border border-[#E3DDEA] rounded-xl">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#F7F8F8] border-b border-[#D5D9D9] text-[#565959] text-xs">
+                    <thead className="bg-[#F8F6FB] border-b border-[#E3DDEA] text-[#565959] text-xs">
                       <tr>
                         <th className="py-2.5 px-3 font-bold">
                           {isBookCategory
@@ -3027,9 +3027,9 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                         <th className="py-2.5 px-3 font-bold text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#D5D9D9]/60">
+                    <tbody className="divide-y divide-[#E3DDEA]/60">
                   {variants.map((v, idx) => (
-                    <tr key={idx} className="hover:bg-[#F7F8F8]/50">
+                    <tr key={idx} className="hover:bg-[#F8F6FB]/50">
                       {/* Size */}
                       <td className="py-2 px-3 align-top">
                         <input
@@ -3051,7 +3051,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                               ? 'e.g. 16GB + 512GB'
                               : 'e.g. S, M, Free Size'
                           }
-                          className="w-24 px-2 py-1.5 text-xs border border-[#D5D9D9] rounded focus:outline-none focus:border-[#007185] bg-white font-semibold"
+                          className="w-24 px-2 py-1.5 text-xs border border-[#E3DDEA] rounded focus:outline-none focus:border-[#6A35A8] bg-white font-semibold"
                         />
                       </td>
 
@@ -3074,14 +3074,14 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                               ? 'e.g. Black White, Grey'
                               : 'e.g. Royal Navy'
                           }
-                          className="w-32 px-2 py-1.5 text-xs border border-[#D5D9D9] rounded focus:outline-none focus:border-[#007185] bg-white"
+                          className="w-32 px-2 py-1.5 text-xs border border-[#E3DDEA] rounded focus:outline-none focus:border-[#6A35A8] bg-white"
                         />
                       </td>
 
                       {/* Swatch Image */}
                       <td className="py-2 px-3 align-top">
                         <div className="flex items-start gap-2">
-                          <div className="w-9 h-9 rounded-md border border-[#D5D9D9] bg-[#F7F8F8] flex items-center justify-center overflow-hidden shrink-0 mt-0.5">
+                          <div className="w-9 h-9 rounded-md border border-[#E3DDEA] bg-[#F8F6FB] flex items-center justify-center overflow-hidden shrink-0 mt-0.5">
                             {v.imageUrl ? (
                               // eslint-disable-next-line @next/next/no-img-element
                               <img src={v.imageUrl} alt={v.color} className="w-full h-full object-cover" />
@@ -3095,7 +3095,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                               value={v.imageUrl || ''}
                               onChange={(e) => handleUpdateVariant(idx, 'imageUrl', e.target.value)}
                               placeholder="Swatch Image HTTPS URL..."
-                              className="w-full px-2 py-1 text-xs border border-[#D5D9D9] rounded focus:outline-none focus:border-[#007185] bg-white tabular-nums"
+                              className="w-full px-2 py-1 text-xs border border-[#E3DDEA] rounded focus:outline-none focus:border-[#6A35A8] bg-white tabular-nums"
                             />
                             <div className="flex items-center gap-1.5 overflow-x-auto py-0.5">
                               <button
@@ -3104,7 +3104,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                                   setMediaTarget({ type: 'variant', index: idx });
                                   setIsMediaModalOpen(true);
                                 }}
-                                className="text-[9px] text-[#007185] hover:underline shrink-0 font-bold flex items-center gap-0.5 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200"
+                                className="text-[9px] text-[#6A35A8] hover:underline shrink-0 font-bold flex items-center gap-0.5 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200"
                                 title="Choose Swatch from Media Library"
                               >
                                 <FolderOpen className="w-2.5 h-2.5" />
@@ -3118,7 +3118,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                                       key={img.id || i}
                                       type="button"
                                       onClick={() => handleUpdateVariant(idx, 'imageUrl', img.url)}
-                                      className="w-4 h-4 rounded border border-[#D5D9D9] overflow-hidden shrink-0 hover:border-[#007185] hover:scale-110 transition-transform"
+                                      className="w-4 h-4 rounded border border-[#E3DDEA] overflow-hidden shrink-0 hover:border-[#6A35A8] hover:scale-110 transition-transform"
                                       title={`Use uploaded image #${i + 1}`}
                                     >
                                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -3140,7 +3140,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                                   <button
                                     type="button"
                                     onClick={() => handleSyncSwatchForColor(v.color, v.imageUrl!)}
-                                    className="text-[9px] text-[#007185] hover:bg-[#E7F4F5] shrink-0 ml-1 font-bold px-1.5 py-0.5 rounded border border-[#007185]/30 transition-colors"
+                                    className="text-[9px] text-[#6A35A8] hover:bg-[#F4EEFA] shrink-0 ml-1 font-bold px-1.5 py-0.5 rounded border border-[#6A35A8]/30 transition-colors"
                                     title={`Copy this photo to all ${v.color || 'matching'} sizes`}
                                   >
                                     Sync to all {v.color || 'same color'}
@@ -3158,7 +3158,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                           type="text"
                           value={v.sku || `${skuPrefix}-${v.size || idx + 1}`}
                           onChange={(e) => handleUpdateVariant(idx, 'sku', e.target.value)}
-                          className="w-32 px-2 py-1.5 text-xs border border-[#D5D9D9] rounded focus:outline-none focus:border-[#007185] bg-white tabular-nums"
+                          className="w-32 px-2 py-1.5 text-xs border border-[#E3DDEA] rounded focus:outline-none focus:border-[#6A35A8] bg-white tabular-nums"
                         />
                       </td>
 
@@ -3169,7 +3169,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                           value={v.price}
                           placeholder={price || 'Default'}
                           onChange={(e) => handleUpdateVariant(idx, 'price', e.target.value)}
-                          className="w-24 px-2 py-1.5 text-xs border border-[#D5D9D9] rounded focus:outline-none focus:border-[#007185] bg-white tabular-nums"
+                          className="w-24 px-2 py-1.5 text-xs border border-[#E3DDEA] rounded focus:outline-none focus:border-[#6A35A8] bg-white tabular-nums"
                         />
                       </td>
 
@@ -3186,7 +3186,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                           }}
                           aria-invalid={stockErrorIndex === idx}
                           aria-label={`Stock for ${[v.size, v.color].filter(Boolean).join(' / ') || `option ${idx + 1}`}`}
-                          className={`w-20 px-2 py-1.5 text-xs border rounded focus:outline-none focus:border-[#007185] bg-white tabular-nums font-bold ${stockErrorIndex === idx ? 'border-[#B12704] ring-1 ring-[#B12704]' : 'border-[#D5D9D9]'}`}
+                          className={`w-20 px-2 py-1.5 text-xs border rounded focus:outline-none focus:border-[#6A35A8] bg-white tabular-nums font-bold ${stockErrorIndex === idx ? 'border-[#B12704] ring-1 ring-[#B12704]' : 'border-[#E3DDEA]'}`}
                         />
                       </td>
 
@@ -3211,7 +3211,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                   <button
                     type="button"
                     onClick={handleAddVariant}
-                    className="px-3.5 py-1.5 rounded-lg bg-white border border-[#D5D9D9] hover:bg-[#F7F8F8] text-xs font-bold text-[#007185] transition-all flex items-center gap-1.5"
+                    className="px-3.5 py-1.5 rounded-lg bg-white border border-[#E3DDEA] hover:bg-[#F8F6FB] text-xs font-bold text-[#6A35A8] transition-all flex items-center gap-1.5"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Add one row</span>
@@ -3229,9 +3229,9 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
       {/* ===================================================================== */}
       {/* SECTION 5: ATTRIBUTES, SPECIFICATIONS & SIZE CHART                     */}
       {/* ===================================================================== */}
-      <section className="bg-white rounded-xl border border-[#D5D9D9] p-6 shadow-sm space-y-6">
-        <div className="flex items-center gap-2 pb-3 border-b border-[#D5D9D9]">
-          <Ruler className="h-4 w-4 text-[#007185]" />
+      <section className="bg-white rounded-xl border border-[#E3DDEA] p-6 shadow-sm space-y-6">
+        <div className="flex items-center gap-2 pb-3 border-b border-[#E3DDEA]">
+          <Ruler className="h-4 w-4 text-[#6A35A8]" />
           <h2 className="text-base font-semibold text-[#0F1111]">Specifications and size chart</h2>
         </div>
 
@@ -3494,7 +3494,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
               <button
                 type="button"
                 onClick={handleAddSpec}
-                className="text-xs font-bold text-[#007185] hover:underline flex items-center gap-1"
+                className="text-xs font-bold text-[#6A35A8] hover:underline flex items-center gap-1"
               >
                 <Plus className="h-3 w-3" />
                 <span>Add a row</span>
@@ -3504,7 +3504,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {specs.map((item, idx) => (
-              <div key={idx} className="flex items-center gap-2 p-2 rounded-xl bg-[#F7F8F8] border border-[#D5D9D9]">
+              <div key={idx} className="flex items-center gap-2 p-2 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA]">
                 <input
                   type="text"
                   value={item.label}
@@ -3513,7 +3513,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                     copy[idx].label = e.target.value;
                     setSpecs(copy);
                   }}
-                  className="w-1/3 px-2 py-1 text-xs font-bold bg-white border border-[#D5D9D9] rounded"
+                  className="w-1/3 px-2 py-1 text-xs font-bold bg-white border border-[#E3DDEA] rounded"
                   placeholder="Name, e.g. Material"
                   aria-label={`Specification ${idx + 1} name`}
                 />
@@ -3525,7 +3525,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                     copy[idx].value = e.target.value;
                     setSpecs(copy);
                   }}
-                  className="w-2/3 px-2 py-1 text-xs bg-white border border-[#D5D9D9] rounded"
+                  className="w-2/3 px-2 py-1 text-xs bg-white border border-[#E3DDEA] rounded"
                   placeholder="Value, e.g. 100% cotton"
                   aria-label={`Specification ${idx + 1} value`}
                 />
@@ -3544,7 +3544,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
 
         {/* Size chart (clothing and shoes): one row per size sold, shown to shoppers as entered */}
         {chartKind !== 'none' && (
-          <div className="border-t border-[#D5D9D9] pt-4">
+          <div className="border-t border-[#E3DDEA] pt-4">
             <SizeChartEditor kind={chartKind} fit={chartFit} sizes={chartSizes} values={chartValues} onChange={setChartValues} />
           </div>
         )}
@@ -3553,9 +3553,9 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
       {/* ===================================================================== */}
       {/* SECTION 6: RICH DESCRIPTION & HIGHLIGHTS                              */}
       {/* ===================================================================== */}
-      <section className="bg-white rounded-xl border border-[#D5D9D9] p-6 shadow-sm space-y-6">
-        <div className="flex items-center gap-2 pb-3 border-b border-[#D5D9D9]">
-          <Sparkles className="h-4 w-4 text-[#007185]" />
+      <section className="bg-white rounded-xl border border-[#E3DDEA] p-6 shadow-sm space-y-6">
+        <div className="flex items-center gap-2 pb-3 border-b border-[#E3DDEA]">
+          <Sparkles className="h-4 w-4 text-[#6A35A8]" />
           <h2 className="text-base font-semibold text-[#0F1111]">Highlights and description</h2>
         </div>
 
@@ -3578,7 +3578,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                     copy[idx] = e.target.value;
                     setHighlights(copy);
                   }}
-                  className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-[#D5D9D9] focus:outline-none focus:border-[#007185] bg-white"
+                  className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-[#E3DDEA] focus:outline-none focus:border-[#6A35A8] bg-white"
                 />
                 <button
                   type="button"
@@ -3604,12 +3604,12 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                     handleAddHighlight();
                   }
                 }}
-                className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-[#D5D9D9] focus:outline-none focus:border-[#007185] bg-white"
+                className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-[#E3DDEA] focus:outline-none focus:border-[#6A35A8] bg-white"
               />
               <button
                 type="button"
                 onClick={handleAddHighlight}
-                className="px-3.5 py-1.5 rounded-lg bg-[#007185] text-white text-xs font-bold hover:bg-[#004B57] transition-all"
+                className="px-3.5 py-1.5 rounded-lg bg-[#6A35A8] text-white text-xs font-bold hover:bg-[#4F2585] transition-all"
               >
                 Add
               </button>
@@ -3618,7 +3618,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
         </div>
 
         {/* Full Markdown / Text Narrative */}
-        <div className="space-y-1 pt-3 border-t border-[#D5D9D9]">
+        <div className="space-y-1 pt-3 border-t border-[#E3DDEA]">
           <label htmlFor="product-description" className="block text-sm font-semibold text-[#0F1111]">
             Description
           </label>
@@ -3639,10 +3639,10 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
       {/* ===================================================================== */}
       {/* SECTION 7: AMAZON A+ RICH PRODUCT DESCRIPTION (EDITORIAL MODULES)    */}
       {/* ===================================================================== */}
-      <section className="bg-white rounded-xl border border-[#D5D9D9] p-6 shadow-sm space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#D5D9D9]">
+      <section className="bg-white rounded-xl border border-[#E3DDEA] p-6 shadow-sm space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E3DDEA]">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-[#007185]" />
+            <Sparkles className="h-5 w-5 text-[#6A35A8]" />
             <div>
               <h2 className="text-base font-semibold text-[#0F1111]">
                 Brand story <span className="font-normal text-[#565959]">(optional)</span>
@@ -3664,7 +3664,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
       {/* ===================================================================== */}
       {/* BOTTOM STICKY BAR: DRAFT & PUBLISH ACTIONS                            */}
       {/* ===================================================================== */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#D5D9D9] bg-white px-4 py-3 sm:px-8">
+      <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#E3DDEA] bg-white px-4 py-3 sm:px-8">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3 text-sm">
             <span className="hidden max-w-[16rem] truncate font-semibold text-[#0F1111] sm:inline">{title || 'Untitled product'}</span>
@@ -3708,18 +3708,18 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
       {/* ===================================================================== */}
       {showDraftModal && existingDraft && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div role="dialog" aria-modal="true" aria-labelledby="restore-draft-title" className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl border border-[#D5D9D9] bg-white p-5 shadow-xl">
+          <div role="dialog" aria-modal="true" aria-labelledby="restore-draft-title" className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl border border-[#E3DDEA] bg-white p-5 shadow-xl">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 id="restore-draft-title" className="text-lg font-semibold text-[#0F1111]">Continue where you left off?</h3>
                 <p className="mt-1 text-sm text-[#565959]">This browser kept a product you hadn&apos;t saved.</p>
               </div>
-              <button type="button" onClick={() => setShowDraftModal(false)} className="rounded-lg p-1 text-[#565959] hover:bg-[#F7F8F8]" aria-label="Close">
+              <button type="button" onClick={() => setShowDraftModal(false)} className="rounded-lg p-1 text-[#565959] hover:bg-[#F8F6FB]" aria-label="Close">
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 rounded-xl border border-[#D5D9D9] bg-[#F7F8F8] p-3.5 text-sm">
+            <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 rounded-xl border border-[#E3DDEA] bg-[#F8F6FB] p-3.5 text-sm">
               <dt className="text-[#565959]">Title</dt>
               <dd className="truncate font-medium text-[#0F1111]">{existingDraft.title || 'Untitled product'}</dd>
               <dt className="text-[#565959]">Price</dt>
@@ -3742,7 +3742,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
               <button
                 type="button"
                 onClick={handleRestoreDraft}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#FCD200] bg-[#FFD814] px-4 py-2 text-sm font-semibold text-[#0F1111] hover:bg-[#F7CA00]"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#3B1F5C] bg-[#3B1F5C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2C1745]"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 Continue it
@@ -3750,7 +3750,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
               <button
                 type="button"
                 onClick={handleDiscardDraft}
-                className="rounded-lg border border-[#D5D9D9] bg-white px-4 py-2 text-sm font-medium text-[#0F1111] hover:bg-[#F7F8F8]"
+                className="rounded-lg border border-[#E3DDEA] bg-white px-4 py-2 text-sm font-medium text-[#0F1111] hover:bg-[#F8F6FB]"
               >
                 Start a new one
               </button>

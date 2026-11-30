@@ -215,13 +215,13 @@ export default function AdminShipmentsPage() {
           title:
             noticeReason === 'SLA_DISPATCH_BREACH'
               ? `SLA Dispatch Breach Warning - Order #${noticeShipment.orderNumber}`
-              : `Compliance Alert - Order #${noticeShipment.orderNumber}`,
+              : `Notice about order #${noticeShipment.orderNumber}`,
         }),
       });
 
       const json = await res.json();
       if (res.ok && json.success) {
-        setNoticeSuccess(`Official notice issued to ${noticeShipment.vendorStoreName} successfully.`);
+        setNoticeSuccess(`Notice sent to ${noticeShipment.vendorStoreName}.`);
         await fetchShipments();
         setTimeout(() => {
           setNoticeShipment(null);
@@ -289,7 +289,7 @@ export default function AdminShipmentsPage() {
       )}
 
       {/* Filter and Search Bar */}
-      <div className="bg-white border border-[#D5D9D9] rounded-xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
+      <div className="bg-white border border-[#E3DDEA] rounded-xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
         <div className="flex min-w-0 max-w-full items-center gap-1.5 overflow-x-auto [&>button]:shrink-0 [&>button]:whitespace-nowrap">
           {['ALL', 'PENDING', 'CONFIRMED', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED'].map((st) => (
             <button
@@ -297,8 +297,8 @@ export default function AdminShipmentsPage() {
               onClick={() => setStatusFilter(st)}
               className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-colors whitespace-nowrap ${
                 statusFilter === st
-                  ? 'bg-[#007185] text-white'
-                  : 'bg-[#F7F8F8] text-[#565959] hover:bg-[#E3E6E6] hover:text-[#0F1111]'
+                  ? 'bg-[#6A35A8] text-white'
+                  : 'bg-[#F8F6FB] text-[#565959] hover:bg-[#E3E6E6] hover:text-[#0F1111]'
               }`}
             >
               {st === 'ALL' ? 'All' : humanize(st)}
@@ -313,16 +313,16 @@ export default function AdminShipmentsPage() {
             placeholder="Search order #, vendor, AWB or customer..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 text-xs border border-[#D5D9D9] rounded-lg bg-white focus:outline-none focus:border-[#007185]"
+            className="w-full pl-8 pr-3 py-1.5 text-xs border border-[#E3DDEA] rounded-lg bg-white focus:outline-none focus:border-[#6A35A8]"
           />
         </div>
       </div>
 
       {/* Shipments Table */}
-      <div className="bg-white border border-[#D5D9D9] rounded-xl shadow-sm overflow-hidden">
+      <div className="bg-white border border-[#E3DDEA] rounded-xl shadow-sm overflow-hidden">
         {loading ? (
           <div className="py-24 text-center space-y-2">
-            <CometSpinner className="h-12 w-12 mx-auto block text-[#007185]" />
+            <CometSpinner className="h-12 w-12 mx-auto block text-[#6A35A8]" />
             <p className="text-xs text-[#565959]">Loading vendor shipments...</p>
           </div>
         ) : filtered.length === 0 ? (
@@ -334,7 +334,7 @@ export default function AdminShipmentsPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[960px] text-left text-xs border-collapse">
-              <thead className="bg-[#F7F8F8] text-[#565959] border-b border-[#D5D9D9] font-bold">
+              <thead className="bg-[#F8F6FB] text-[#565959] border-b border-[#E3DDEA] font-bold">
                 <tr>
                   <th className="py-3 px-4">Order</th>
                   <th className="py-3 px-4">Seller</th>
@@ -346,18 +346,18 @@ export default function AdminShipmentsPage() {
                   <th className="py-3 px-4 text-right">Notice</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D5D9D9]">
+              <tbody className="divide-y divide-[#E3DDEA]">
                 {filtered.map((s) => (
-                  <tr key={s.id} className="hover:bg-[#F7F8F8]/80 transition-colors">
+                  <tr key={s.id} className="hover:bg-[#F8F6FB]/80 transition-colors">
                     {/* Order */}
                     <td className="py-3 px-4">
                       <Link
                         href={`/admin/orders/${s.orderId}`}
-                        className="font-bold text-[#0F1111] hover:text-[#007185] hover:underline inline-flex items-center gap-1 group"
+                        className="font-bold text-[#0F1111] hover:text-[#6A35A8] hover:underline inline-flex items-center gap-1 group"
                         title="View Full Order Details"
                       >
                         <span>{s.orderNumber}</span>
-                        <Eye className="w-3 h-3 text-[#565959] group-hover:text-[#007185]" />
+                        <Eye className="w-3 h-3 text-[#565959] group-hover:text-[#6A35A8]" />
                       </Link>
                       <p className="text-[10px] text-[#565959] mt-0.5">{s.itemsCount} item{s.itemsCount === 1 ? '' : 's'}</p>
                     </td>
@@ -378,7 +378,7 @@ export default function AdminShipmentsPage() {
                     <td className="py-3 px-4">
                       <p className="font-semibold text-[#0F1111]">{s.carrierName}</p>
                       {s.trackingNumber ? (
-                        <p className="tabular-nums text-[10px] text-[#007185] font-bold">{s.trackingNumber}</p>
+                        <p className="tabular-nums text-[10px] text-[#6A35A8] font-bold">{s.trackingNumber}</p>
                       ) : (
                         <span className="text-[10px] text-[#8A8F8F]">No AWB yet</span>
                       )}
@@ -410,7 +410,7 @@ export default function AdminShipmentsPage() {
                             : s.status === 'SHIPPED'
                             ? 'bg-blue-50 text-blue-700 border border-blue-200'
                             : s.status === 'CANCELLED'
-                            ? 'bg-[#F0F2F2] text-[#333333] border border-[#D5D9D9]'
+                            ? 'bg-[#F1EDF6] text-[#333333] border border-[#E3DDEA]'
                             : 'bg-amber-50 text-amber-700 border border-amber-200'
                         }`}
                       >
@@ -424,9 +424,9 @@ export default function AdminShipmentsPage() {
                         <button
                           type="button"
                           onClick={() => openManageModal(s)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg border border-[#D5D9D9] bg-white hover:bg-[#F7F8F8] text-[#007185] shadow-2xs transition-all hover:border-[#007185]"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg border border-[#E3DDEA] bg-white hover:bg-[#F8F6FB] text-[#6A35A8] shadow-2xs transition-all hover:border-[#6A35A8]"
                         >
-                          <Edit2 className="w-3.5 h-3.5 text-[#007185]" />
+                          <Edit2 className="w-3.5 h-3.5 text-[#6A35A8]" />
                           <span>Manage</span>
                         </button>
                       )}
@@ -449,7 +449,7 @@ export default function AdminShipmentsPage() {
                           )}
                           <button
                             onClick={() => handleOpenNoticeModal(s)}
-                            className="text-[10px] text-[#007185] hover:underline font-semibold"
+                            className="text-[10px] text-[#6A35A8] hover:underline font-semibold"
                           >
                             Re-issue
                           </button>
@@ -478,14 +478,14 @@ export default function AdminShipmentsPage() {
       {/* Issue SLA / Compliance Notice Modal */}
       {noticeShipment && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50">
-          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl border border-[#D5D9D9] animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl border border-[#E3DDEA] animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
             <div className="flex items-start justify-between pb-4 border-b border-[#F0F2F2]">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 bg-rose-50 border border-rose-200 rounded-xl text-rose-600">
                   <ShieldAlert className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-[#0F1111]">Issue Official Notice</h3>
+                  <h3 className="font-bold text-sm text-[#0F1111]">Send a notice to the seller</h3>
                   <p className="text-xs text-[#565959]">
                     To: <span className="font-semibold text-[#0F1111]">{noticeShipment.vendorStoreName}</span> (Order #{noticeShipment.orderNumber})
                   </p>
@@ -493,7 +493,7 @@ export default function AdminShipmentsPage() {
               </div>
               <button
                 onClick={() => setNoticeShipment(null)}
-                className="text-[#8A8F8F] hover:text-[#565959] p-1 rounded-lg hover:bg-[#F0F2F2]"
+                className="text-[#8A8F8F] hover:text-[#565959] p-1 rounded-lg hover:bg-[#F1EDF6]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -517,7 +517,7 @@ export default function AdminShipmentsPage() {
                     <select
                       value={noticeReason}
                       onChange={(e) => setNoticeReason(e.target.value)}
-                      className="w-full text-xs border border-[#D5D9D9] rounded-lg p-2 bg-white focus:outline-none focus:border-[#007185]"
+                      className="w-full text-xs border border-[#E3DDEA] rounded-lg p-2 bg-white focus:outline-none focus:border-[#6A35A8]"
                     >
                       <option value="SLA_DISPATCH_BREACH">SLA Dispatch Breach (&gt;48h Delay)</option>
                       <option value="INVENTORY_STOCKOUT">Inventory Stockout / Unfulfilled</option>
@@ -533,7 +533,7 @@ export default function AdminShipmentsPage() {
                     <select
                       value={noticeSeverity}
                       onChange={(e) => setNoticeSeverity(e.target.value as any)}
-                      className="w-full text-xs border border-[#D5D9D9] rounded-lg p-2 bg-white focus:outline-none focus:border-[#007185]"
+                      className="w-full text-xs border border-[#E3DDEA] rounded-lg p-2 bg-white focus:outline-none focus:border-[#6A35A8]"
                     >
                       <option value="WARNING">Level 1: Warning Notice</option>
                       <option value="CRITICAL">Level 2: Critical (Suspension Risk)</option>
@@ -553,8 +553,8 @@ export default function AdminShipmentsPage() {
                         onClick={() => setNoticeDeadline(hours)}
                         className={`py-1.5 text-xs font-bold rounded-lg border text-center transition-colors ${
                           noticeDeadline === hours
-                            ? 'bg-[#007185] text-white border-[#007185]'
-                            : 'bg-white border-[#D5D9D9] text-[#565959] hover:bg-[#F7F8F8]'
+                            ? 'bg-[#6A35A8] text-white border-[#6A35A8]'
+                            : 'bg-white border-[#E3DDEA] text-[#565959] hover:bg-[#F8F6FB]'
                         }`}
                       >
                         {hours} Hours
@@ -565,14 +565,14 @@ export default function AdminShipmentsPage() {
 
                 <div>
                   <label className="block text-[11px] font-bold text-[#565959] mb-1">
-                    Official Notice Message
+                    Message
                   </label>
                   <textarea
                     rows={4}
                     value={noticeMessage}
                     onChange={(e) => setNoticeMessage(e.target.value)}
                     placeholder="Enter explicit instructions and requirements for the vendor..."
-                    className="w-full text-xs border border-[#D5D9D9] rounded-lg p-2.5 bg-white focus:outline-none focus:border-[#007185] resize-none"
+                    className="w-full text-xs border border-[#E3DDEA] rounded-lg p-2.5 bg-white focus:outline-none focus:border-[#6A35A8] resize-none"
                     required
                   />
                   <p className="text-[10px] text-[#565959] mt-1">
@@ -591,7 +591,7 @@ export default function AdminShipmentsPage() {
                   <button
                     type="submit"
                     disabled={isSubmittingNotice}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold rounded-lg shadow-sm transition-all disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#B12704] hover:bg-[#8F1F03] text-white text-xs font-bold rounded-full shadow-sm transition-all disabled:opacity-50"
                   >
                     {isSubmittingNotice ? (
                       <>
@@ -601,7 +601,7 @@ export default function AdminShipmentsPage() {
                     ) : (
                       <>
                         <Send className="w-3.5 h-3.5" />
-                        <span>Send Official Notice</span>
+                        <span>Send notice</span>
                       </>
                     )}
                   </button>
@@ -615,10 +615,10 @@ export default function AdminShipmentsPage() {
       {/* Status & Shipment Management Modal */}
       {editingShipment && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50">
-          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl border border-[#D5D9D9] space-y-4 animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-[#EAEDED]">
+          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl border border-[#E3DDEA] space-y-4 animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E3DDEA]">
               <div>
-                <span className="text-[10px] font-bold text-[#007185]">
+                <span className="text-[10px] font-bold text-[#6A35A8]">
                   Logistics &amp; Consignment Control
                 </span>
                 <h3 className="font-bold text-base text-[#0F1111]">
@@ -628,7 +628,7 @@ export default function AdminShipmentsPage() {
               <button
                 type="button"
                 onClick={() => setEditingShipment(null)}
-                className="p-1 rounded-lg hover:bg-[#EAEDED] text-[#565959]"
+                className="p-1 rounded-lg hover:bg-[#F1EDF6] text-[#565959]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -641,7 +641,7 @@ export default function AdminShipmentsPage() {
               </div>
             )}
 
-            <div className="bg-[#F7F8F8] p-3 rounded-xl border border-[#D5D9D9] text-xs space-y-1">
+            <div className="bg-[#F8F6FB] p-3 rounded-xl border border-[#E3DDEA] text-xs space-y-1">
               <div className="flex justify-between">
                 <span className="text-[#565959]">Vendor:</span>
                 <span className="font-bold text-[#0F1111]">{editingShipment.vendorStoreName}</span>
@@ -662,7 +662,7 @@ export default function AdminShipmentsPage() {
                 <select
                   value={targetStatus}
                   onChange={(e) => setTargetStatus(e.target.value)}
-                  className="w-full py-2.5 px-3 rounded-lg border border-[#D5D9D9] text-[#0F1111] font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-[#FF9900]/30"
+                  className="w-full py-2.5 px-3 rounded-lg border border-[#E3DDEA] text-[#0F1111] font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-[#6A35A8]/30"
                 >
                   <option value="CONFIRMED">CONFIRMED</option>
                   <option value="PROCESSING">PROCESSING</option>
@@ -685,7 +685,7 @@ export default function AdminShipmentsPage() {
                   value={courierPartnerInput}
                   onChange={(e) => setCourierPartnerInput(e.target.value)}
                   placeholder="e.g. Delhivery, Blue Dart, Ekart, DTDC, Shadowfax"
-                  className="w-full py-2.5 px-3 rounded-lg border border-[#D5D9D9] text-[#0F1111] focus:outline-none focus:ring-2 focus:ring-[#FF9900]/30"
+                  className="w-full py-2.5 px-3 rounded-lg border border-[#E3DDEA] text-[#0F1111] focus:outline-none focus:ring-2 focus:ring-[#6A35A8]/30"
                 />
               </div>
 
@@ -698,14 +698,14 @@ export default function AdminShipmentsPage() {
                   value={trackingNumberInput}
                   onChange={(e) => setTrackingNumberInput(e.target.value)}
                   placeholder="e.g. DEL-7729183921"
-                  className="w-full py-2.5 px-3 rounded-lg border border-[#D5D9D9] text-[#0F1111] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#FF9900]/30"
+                  className="w-full py-2.5 px-3 rounded-lg border border-[#E3DDEA] text-[#0F1111] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#6A35A8]/30"
                 />
               </div>
 
-              <div className="pt-3 border-t border-[#EAEDED] flex items-center justify-between">
+              <div className="pt-3 border-t border-[#E3DDEA] flex items-center justify-between">
                 <Link
                   href={`/admin/orders/${editingShipment.orderId}`}
-                  className="text-xs text-[#007185] hover:underline font-bold inline-flex items-center gap-1"
+                  className="text-xs text-[#6A35A8] hover:underline font-bold inline-flex items-center gap-1"
                 >
                   <Eye className="w-3.5 h-3.5" />
                   <span>Full Order Details</span>
@@ -714,14 +714,14 @@ export default function AdminShipmentsPage() {
                   <button
                     type="button"
                     onClick={() => setEditingShipment(null)}
-                    className="px-4 py-2 rounded-lg bg-[#F7F8F8] border border-[#D5D9D9] font-bold text-[#0F1111] hover:bg-[#EAEDED]"
+                    className="px-4 py-2 rounded-lg bg-[#F8F6FB] border border-[#E3DDEA] font-bold text-[#0F1111] hover:bg-[#F1EDF6]"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isUpdating}
-                    className="px-5 py-2 rounded-lg bg-[#FFD814] hover:bg-[#F7CA00] text-[#0F1111] font-bold border border-[#FCD200] shadow-sm disabled:opacity-50"
+                    className="px-5 py-2 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white font-bold border border-[#3B1F5C] shadow-sm disabled:opacity-50"
                   >
                     {isUpdating ? 'Saving...' : 'Save Changes'}
                   </button>

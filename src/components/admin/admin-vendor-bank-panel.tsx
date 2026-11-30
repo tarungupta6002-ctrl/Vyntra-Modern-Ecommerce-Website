@@ -80,8 +80,8 @@ export function AdminVendorBankPanel({ vendorId }: { vendorId: string }) {
   };
 
   return (
-    <div className="bg-white rounded-xl border border-[#D5D9D9] p-6 shadow-xs space-y-4 text-[#0F1111]">
-      <div className="flex items-center gap-2 pb-3 border-b border-[#D5D9D9]">
+    <div className="bg-white rounded-xl border border-[#E3DDEA] p-6 shadow-xs space-y-4 text-[#0F1111]">
+      <div className="flex items-center gap-2 pb-3 border-b border-[#E3DDEA]">
         <CreditCard className="h-5 w-5 text-[#565959]" />
         <h2 className="text-base font-bold">Payout bank account</h2>
       </div>
@@ -130,7 +130,7 @@ export function AdminVendorBankPanel({ vendorId }: { vendorId: string }) {
             />
           </label>
           {confirming ? (
-            <div className="space-y-2 rounded-lg border border-[#D5D9D9] bg-white p-3" role="group" aria-label="Confirm approval">
+            <div className="space-y-2 rounded-lg border border-[#E3DDEA] bg-white p-3" role="group" aria-label="Confirm approval">
               <p className="text-sm font-semibold">Approve this account? Future payouts will be sent to it.</p>
               <div className="flex flex-wrap gap-2">
                 <button
@@ -138,7 +138,7 @@ export function AdminVendorBankPanel({ vendorId }: { vendorId: string }) {
                   disabled={busy}
                   autoFocus
                   onClick={() => review('approve')}
-                  className="rounded-full border border-[#FCD200] bg-[#FFD814] px-4 py-2 text-sm font-semibold hover:bg-[#F7CA00] disabled:opacity-60"
+                  className="rounded-full border border-[#3B1F5C] bg-[#3B1F5C] px-4 py-2 text-sm font-semibold hover:bg-[#2C1745] disabled:opacity-60 text-white"
                 >
                   {busy ? 'Approving…' : 'Yes, approve'}
                 </button>
@@ -146,7 +146,7 @@ export function AdminVendorBankPanel({ vendorId }: { vendorId: string }) {
                   type="button"
                   disabled={busy}
                   onClick={() => setConfirming(false)}
-                  className="rounded-full border border-[#D5D9D9] bg-white px-4 py-2 text-sm font-semibold hover:bg-[#F7F8F8] disabled:opacity-60"
+                  className="rounded-full border border-[#E3DDEA] bg-white px-4 py-2 text-sm font-semibold hover:bg-[#F8F6FB] disabled:opacity-60"
                 >
                   Cancel
                 </button>
@@ -158,7 +158,7 @@ export function AdminVendorBankPanel({ vendorId }: { vendorId: string }) {
                 type="button"
                 disabled={busy}
                 onClick={() => setConfirming(true)}
-                className="rounded-full border border-[#FCD200] bg-[#FFD814] px-4 py-2 text-sm font-semibold hover:bg-[#F7CA00] disabled:opacity-60"
+                className="rounded-full border border-[#3B1F5C] bg-[#3B1F5C] px-4 py-2 text-sm font-semibold hover:bg-[#2C1745] disabled:opacity-60 text-white"
               >
                 Approve
               </button>
@@ -166,7 +166,7 @@ export function AdminVendorBankPanel({ vendorId }: { vendorId: string }) {
                 type="button"
                 disabled={busy}
                 onClick={() => review('reject')}
-                className="rounded-full border border-[#D5D9D9] bg-white px-4 py-2 text-sm font-semibold text-[#B12704] hover:bg-rose-50 disabled:opacity-60"
+                className="rounded-full border border-[#E3DDEA] bg-white px-4 py-2 text-sm font-semibold text-[#B12704] hover:bg-rose-50 disabled:opacity-60"
               >
                 {busy ? 'Saving…' : 'Reject'}
               </button>

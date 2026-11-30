@@ -103,12 +103,12 @@ export default function AdminBuyBoxPage() {
 
       {/* Monitored Products List */}
       {loading ? (
-        <div className="bg-white border border-[#D5D9D9] rounded-xl p-16 text-center space-y-2">
-          <CometSpinner className="h-12 w-12 mx-auto block text-[#007185]" />
+        <div className="bg-white border border-[#E3DDEA] rounded-xl p-16 text-center space-y-2">
+          <CometSpinner className="h-12 w-12 mx-auto block text-[#6A35A8]" />
           <p className="text-xs text-[#565959]">Evaluating Buy Box rankings...</p>
         </div>
       ) : products.length === 0 ? (
-        <div className="bg-white border border-[#D5D9D9] rounded-xl p-16 text-center space-y-2">
+        <div className="bg-white border border-[#E3DDEA] rounded-xl p-16 text-center space-y-2">
           <Trophy className="w-10 h-10 text-[#D5D9D9] mx-auto" />
           <p className="text-sm font-bold text-[#0F1111]">No active multi-seller products</p>
           <p className="text-xs text-[#565959]">Attach seller offers to catalog listings to observe competition.</p>
@@ -116,14 +116,14 @@ export default function AdminBuyBoxPage() {
       ) : (
         <div className="space-y-4">
           {products.map((prod) => (
-            <div key={prod.productId} className="bg-white border border-[#D5D9D9] rounded-xl shadow-sm overflow-hidden">
+            <div key={prod.productId} className="bg-white border border-[#E3DDEA] rounded-xl shadow-sm overflow-hidden">
               {/* Product Header */}
-              <div className="p-4 bg-[#F7F8F8] border-b border-[#D5D9D9] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="p-4 bg-[#F8F6FB] border-b border-[#E3DDEA] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <Link
                     href={`/products/${prod.slug}`}
                     target="_blank"
-                    className="font-bold text-sm text-[#0F1111] hover:text-[#007185] flex items-center gap-1.5 group"
+                    className="font-bold text-sm text-[#0F1111] hover:text-[#6A35A8] flex items-center gap-1.5 group"
                   >
                     <span>{prod.title}</span>
                     <ExternalLink className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -144,7 +144,7 @@ export default function AdminBuyBoxPage() {
               {/* Competing Offers Breakdown Table */}
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-white text-[#565959] border-b border-[#D5D9D9] text-[11px]">
+                  <thead className="bg-white text-[#565959] border-b border-[#E3DDEA] text-[11px]">
                     <tr>
                       <th className="py-2.5 px-4 font-bold">Seller Store</th>
                       <th className="py-2.5 px-4 font-bold">Selling Price</th>
@@ -157,11 +157,11 @@ export default function AdminBuyBoxPage() {
                       <th className="py-2.5 px-4 font-bold">Result</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#D5D9D9]">
+                  <tbody className="divide-y divide-[#E3DDEA]">
                     {prod.competingOffers.map((offer) => (
                       <tr
                         key={offer.offerId}
-                        className={offer.isBuyBoxWinner ? 'bg-amber-50/50 font-medium' : 'hover:bg-[#F7F8F8]'}
+                        className={offer.isBuyBoxWinner ? 'bg-amber-50/50 font-medium' : 'hover:bg-[#F8F6FB]'}
                       >
                         <td className="py-3 px-4">
                           <span className="font-bold text-[#0F1111]">{offer.vendorStoreName}</span>

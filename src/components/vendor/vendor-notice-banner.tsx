@@ -118,7 +118,7 @@ export function VendorNoticeBanner() {
 
                     {notice.productTitle && (
                       <span className="text-xs font-medium px-2 py-0.5 bg-white/90 border border-gray-300 rounded text-gray-900 flex items-center gap-1 max-w-[280px] sm:max-w-md truncate" title={notice.productTitle}>
-                        <Package className="w-3 h-3 text-[#007185] shrink-0" />
+                        <Package className="w-3 h-3 text-[#6A35A8] shrink-0" />
                         <span className="truncate">Product: {notice.productTitle}</span>
                       </span>
                     )}
@@ -171,7 +171,7 @@ export function VendorNoticeBanner() {
                   className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg text-white transition-all shadow-sm ${
                     isCritical
                       ? 'bg-rose-700 hover:bg-rose-800'
-                      : 'bg-[#007185] hover:bg-[#005a6a]'
+                      : 'bg-[#6A35A8] hover:bg-[#4F2585]'
                   } disabled:opacity-50`}
                 >
                   {acknowledgingId === notice.id ? (

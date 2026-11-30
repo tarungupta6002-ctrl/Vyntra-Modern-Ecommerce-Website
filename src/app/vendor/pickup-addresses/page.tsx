@@ -26,7 +26,7 @@ type FormState = Omit<PickupAddress, 'id' | 'isDefault' | 'stockUnits' | 'stockR
 const EMPTY: FormState = { facilityName: '', streetAddress: '', city: '', state: '', postalCode: '', contactPhone: '', makeDefault: false };
 
 const inputClass =
-  'mt-1 w-full rounded-lg border border-[#888C8C] bg-white px-3 py-2 text-sm focus:border-[#007185] focus:outline-none focus:ring-2 focus:ring-[#007185]/20';
+  'mt-1 w-full rounded-lg border border-[#888C8C] bg-white px-3 py-2 text-sm focus:border-[#6A35A8] focus:outline-none focus:ring-2 focus:ring-[#6A35A8]/20';
 
 async function readJson(res: Response) {
   const json = await res.json().catch(() => null);
@@ -129,7 +129,7 @@ export default function VendorPickupAddressesPage() {
   };
 
   const form_ = (
-    <form onSubmit={save} className="rounded-xl border border-[#D5D9D9] bg-white p-5 space-y-4" noValidate id="pickup-address-form">
+    <form onSubmit={save} className="rounded-xl border border-[#E3DDEA] bg-white p-5 space-y-4" noValidate id="pickup-address-form">
       <h2 className="text-base font-bold text-[#0F1111]">{editing === 'new' ? 'Add a pickup address' : 'Edit pickup address'}</h2>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
@@ -170,11 +170,11 @@ export default function VendorPickupAddressesPage() {
       )}
       {formError && <p className="text-sm text-[#B12704]">{formError}</p>}
       <div className="flex gap-2">
-        <button type="submit" disabled={saving} className="inline-flex items-center gap-1.5 rounded-full bg-[#FFD814] px-5 py-2 text-sm font-semibold hover:bg-[#F7CA00] disabled:opacity-60">
+        <button type="submit" disabled={saving} className="inline-flex items-center gap-1.5 rounded-full bg-[#3B1F5C] px-5 py-2 text-sm font-semibold hover:bg-[#2C1745] disabled:opacity-60 text-white">
           {saving && <CometSpinner className="h-4 w-4 text-current" decorative />} Save address
         </button>
         {(addresses?.length ?? 0) > 0 && (
-          <button type="button" onClick={() => setEditing(null)} className="rounded-full border border-[#D5D9D9] px-5 py-2 text-sm font-semibold hover:bg-[#F7F8F8]">
+          <button type="button" onClick={() => setEditing(null)} className="rounded-full border border-[#E3DDEA] px-5 py-2 text-sm font-semibold hover:bg-[#F8F6FB]">
             Cancel
           </button>
         )}
@@ -202,7 +202,7 @@ export default function VendorPickupAddressesPage() {
         </div>
       )}
 
-      {loadError && <p className="rounded-xl border border-[#D5D9D9] bg-white p-5 text-sm text-[#B12704]">{loadError}</p>}
+      {loadError && <p className="rounded-xl border border-[#E3DDEA] bg-white p-5 text-sm text-[#B12704]">{loadError}</p>}
 
       {!addresses && !loadError && (
         <p className="flex items-center gap-2 text-sm text-[#565959]">
@@ -225,7 +225,7 @@ export default function VendorPickupAddressesPage() {
             editing === a.id ? (
               <li key={a.id}>{form_}</li>
             ) : (
-              <li key={a.id} className="rounded-xl border border-[#D5D9D9] bg-white p-5">
+              <li key={a.id} className="rounded-xl border border-[#E3DDEA] bg-white p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -249,7 +249,7 @@ export default function VendorPickupAddressesPage() {
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <button type="button" onClick={() => startEdit(a)} className="rounded-full border border-[#D5D9D9] px-4 py-1.5 text-sm font-semibold hover:bg-[#F7F8F8]">
+                    <button type="button" onClick={() => startEdit(a)} className="rounded-full border border-[#E3DDEA] px-4 py-1.5 text-sm font-semibold hover:bg-[#F8F6FB]">
                       Edit
                     </button>
                     {!a.isDefault && (
@@ -258,7 +258,7 @@ export default function VendorPickupAddressesPage() {
                           type="button"
                           disabled={busyId === a.id}
                           onClick={() => rowAction(a, 'default')}
-                          className="rounded-full border border-[#D5D9D9] px-4 py-1.5 text-sm font-semibold hover:bg-[#F7F8F8] disabled:opacity-60"
+                          className="rounded-full border border-[#E3DDEA] px-4 py-1.5 text-sm font-semibold hover:bg-[#F8F6FB] disabled:opacity-60"
                         >
                           Make default
                         </button>

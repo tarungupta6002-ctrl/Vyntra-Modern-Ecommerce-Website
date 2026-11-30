@@ -231,9 +231,9 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
   return (
     <div className="space-y-6">
       {/* 1. Header Banner Styling Settings */}
-      <div className="p-5 rounded-xl bg-[#F7F8F8] border border-[#D5D9D9] space-y-4">
-        <div className="flex items-center gap-2 pb-2 border-b border-[#D5D9D9]">
-          <Sliders className="h-4 w-4 text-[#007185]" />
+      <div className="p-5 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA] space-y-4">
+        <div className="flex items-center gap-2 pb-2 border-b border-[#E3DDEA]">
+          <Sliders className="h-4 w-4 text-[#6A35A8]" />
           <h4 className="text-xs font-bold text-[#0F1111]">
             Section heading
           </h4>
@@ -246,7 +246,7 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
             <select
               value={aplusData.headerTitle || 'FROM THE BRAND'}
               onChange={(e) => handleUpdateHeader('headerTitle', e.target.value)}
-              className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#D5D9D9] bg-white font-bold text-[#0F1111]"
+              className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#E3DDEA] bg-white font-bold text-[#0F1111]"
             >
               <option value="FROM THE BRAND">FROM THE BRAND</option>
               <option value="FROM THE MAKER">FROM THE MAKER</option>
@@ -260,7 +260,7 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
             <select
               value={aplusData.headerStyle || 'clean_minimal'}
               onChange={(e) => handleUpdateHeader('headerStyle', e.target.value as APlusHeaderStyle)}
-              className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#D5D9D9] bg-white font-bold text-[#0F1111]"
+              className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#E3DDEA] bg-white font-bold text-[#0F1111]"
             >
               <option value="clean_minimal">Plain, light</option>
               <option value="midnight_navy">Dark blue</option>
@@ -278,7 +278,7 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
               value={aplusData.headerSubtitle || ''}
               onChange={(e) => handleUpdateHeader('headerSubtitle', e.target.value)}
               placeholder="For example: Made in Jaipur since 1998"
-              className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#D5D9D9] bg-white text-[#0F1111]"
+              className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#E3DDEA] bg-white text-[#0F1111]"
             />
           </div>
         </div>
@@ -305,7 +305,7 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
           <button
             type="button"
             onClick={() => setShowAddMenu(true)}
-            className="px-3.5 py-1.5 rounded-lg bg-[#007185] hover:bg-[#004B57] text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5"
+            className="px-3.5 py-1.5 rounded-lg bg-[#6A35A8] hover:bg-[#4F2585] text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add a section</span>
@@ -313,7 +313,7 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
         </div>
 
         {(!aplusData.modules || aplusData.modules.length === 0) ? (
-          <div className="py-10 border-2 border-dashed border-[#D5D9D9] rounded-xl text-center space-y-2 bg-[#F7F8F8]">
+          <div className="py-10 border-2 border-dashed border-[#E3DDEA] rounded-xl text-center space-y-2 bg-[#F8F6FB]">
             <Layout className="h-8 w-8 text-[#565959]/40 mx-auto" />
             <p className="text-sm font-semibold text-[#0F1111]">No sections yet</p>
             <p className="text-sm text-[#565959]">Optional. Add a banner, a photo with text, or feature cards using your own photos.</p>
@@ -321,7 +321,7 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
               <button
                 type="button"
                 onClick={() => setShowAddMenu(true)}
-                className="px-4 py-2 bg-[#FFD814] hover:bg-[#F7CA00] text-[#0F1111] text-xs font-bold rounded-lg shadow-sm flex items-center gap-1.5"
+                className="px-4 py-2 bg-[#3B1F5C] hover:bg-[#2C1745] text-white text-xs font-bold rounded-full shadow-sm flex items-center gap-1.5"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add a section</span>
@@ -344,15 +344,15 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
                   id={mod.id}
                   className={`rounded-xl border shadow-sm p-4 space-y-3.5 transition-all duration-500 ${
                     isHighlighted
-                      ? 'bg-amber-50/50 border-[#007185] ring-2 ring-[#007185]/40 shadow-md scale-[1.01]'
-                      : 'bg-white border-[#D5D9D9]'
+                      ? 'bg-amber-50/50 border-[#6A35A8] ring-2 ring-[#6A35A8]/40 shadow-md scale-[1.01]'
+                      : 'bg-white border-[#E3DDEA]'
                   }`}
                 >
                   {/* Module Bar: Type Title & Reorder / Delete */}
-                  <div className="flex items-center justify-between pb-2 border-b border-[#EAEDED]">
+                  <div className="flex items-center justify-between pb-2 border-b border-[#E3DDEA]">
                     <div className="flex items-center gap-2">
                       <span className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] ${
-                        isHighlighted ? 'bg-[#007185] text-white' : 'bg-[#007185]/10 text-[#007185]'
+                        isHighlighted ? 'bg-[#6A35A8] text-white' : 'bg-[#6A35A8]/10 text-[#6A35A8]'
                       }`}>
                         {idx + 1}
                       </span>
@@ -360,7 +360,7 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
                         {mod.type.replace(/_/g, ' ')}
                       </span>
                       {isHighlighted && (
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-[#007185] text-white font-extrabold animate-pulse">
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-[#6A35A8] text-white font-extrabold animate-pulse">
                           Newly Added
                         </span>
                       )}
@@ -411,7 +411,7 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
                       value={mod.title || ''}
                       onChange={(e) => handleUpdateModule(idx, { title: e.target.value })}
                       placeholder="e.g. Master Weave Provenance"
-                      className="w-full px-2.5 py-1.5 border border-[#D5D9D9] rounded-lg font-semibold bg-white"
+                      className="w-full px-2.5 py-1.5 border border-[#E3DDEA] rounded-lg font-semibold bg-white"
                     />
                   </div>
 
@@ -422,7 +422,7 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
                       <button
                         type="button"
                         onClick={() => openPickerForModule(idx, 'imageUrl')}
-                        className="text-xs text-[#007185] hover:underline font-bold flex items-center gap-1"
+                        className="text-xs text-[#6A35A8] hover:underline font-bold flex items-center gap-1"
                       >
                         <FolderOpen className="w-3 h-3" />
                         <span>Media Library</span>
@@ -433,7 +433,7 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
                       value={mod.imageUrl || ''}
                       onChange={(e) => handleUpdateModule(idx, { imageUrl: e.target.value })}
                       placeholder="https://images.unsplash.com/..."
-                      className="w-full px-2.5 py-1.5 border border-[#D5D9D9] rounded-lg tabular-nums text-xs bg-white"
+                      className="w-full px-2.5 py-1.5 border border-[#E3DDEA] rounded-lg tabular-nums text-xs bg-white"
                     />
                   </div>
 
@@ -447,7 +447,7 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
                           value={mod.subtitle || ''}
                           onChange={(e) => handleUpdateModule(idx, { subtitle: e.target.value })}
                           placeholder="Optional"
-                          className="w-full px-2.5 py-1.5 border border-[#D5D9D9] rounded-lg bg-white"
+                          className="w-full px-2.5 py-1.5 border border-[#E3DDEA] rounded-lg bg-white"
                         />
                       </div>
                       <div className="space-y-1">
@@ -457,7 +457,7 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
                           value={mod.badgeText || ''}
                           onChange={(e) => handleUpdateModule(idx, { badgeText: e.target.value })}
                           placeholder="e.g. 100% PURE SILK"
-                          className="w-full px-2.5 py-1.5 border border-[#D5D9D9] rounded-lg bg-white"
+                          className="w-full px-2.5 py-1.5 border border-[#E3DDEA] rounded-lg bg-white"
                         />
                       </div>
                     </>
@@ -470,7 +470,7 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
                       <select
                         value={mod.imagePosition || 'left'}
                         onChange={(e) => handleUpdateModule(idx, { imagePosition: e.target.value as 'left' | 'right' })}
-                        className="w-full px-2.5 py-1.5 border border-[#D5D9D9] rounded-lg bg-white"
+                        className="w-full px-2.5 py-1.5 border border-[#E3DDEA] rounded-lg bg-white"
                       >
                         <option value="left">Image on Left, Text on Right</option>
                         <option value="right">Text on Left, Image on Right</option>
@@ -495,7 +495,7 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
                         value={mod.description || ''}
                         onChange={(e) => handleUpdateModule(idx, { description: e.target.value })}
                         placeholder="e.g. Auto-cleans the outdoor unit every 8 hours for steady cooling."
-                        className="w-full px-2.5 py-1.5 border border-[#D5D9D9] rounded-lg bg-white"
+                        className="w-full px-2.5 py-1.5 border border-[#E3DDEA] rounded-lg bg-white"
                       />
                     </div>
                   )}
@@ -523,7 +523,7 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
                               onChange={(e) => setStat({ label: e.target.value })}
                               placeholder="Label, e.g. Weaving time"
                               aria-label={`Fact ${i + 1} label`}
-                              className="w-full px-2.5 py-1.5 border border-[#D5D9D9] rounded-lg bg-white"
+                              className="w-full px-2.5 py-1.5 border border-[#E3DDEA] rounded-lg bg-white"
                             />
                             <input
                               type="text"
@@ -532,7 +532,7 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
                               onChange={(e) => setStat({ value: e.target.value })}
                               placeholder="Value, e.g. 4 days"
                               aria-label={`Fact ${i + 1} value`}
-                              className="w-full px-2.5 py-1.5 border border-[#D5D9D9] rounded-lg bg-white"
+                              className="w-full px-2.5 py-1.5 border border-[#E3DDEA] rounded-lg bg-white"
                             />
                           </div>
                         );
@@ -551,7 +551,7 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
                           value={mod.since || ''}
                           onChange={(e) => handleUpdateModule(idx, { since: e.target.value })}
                           placeholder="e.g. 2015"
-                          className="w-full px-2.5 py-1.5 border border-[#D5D9D9] rounded-lg bg-white"
+                          className="w-full px-2.5 py-1.5 border border-[#E3DDEA] rounded-lg bg-white"
                         />
                       </div>
                       <div className="space-y-1">
@@ -562,7 +562,7 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
                           value={mod.location || ''}
                           onChange={(e) => handleUpdateModule(idx, { location: e.target.value })}
                           placeholder="e.g. Jaipur, Rajasthan"
-                          className="w-full px-2.5 py-1.5 border border-[#D5D9D9] rounded-lg bg-white"
+                          className="w-full px-2.5 py-1.5 border border-[#E3DDEA] rounded-lg bg-white"
                         />
                       </div>
                       <div className="md:col-span-2 space-y-1">
@@ -573,7 +573,7 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
                           value={mod.quote || ''}
                           onChange={(e) => handleUpdateModule(idx, { quote: e.target.value })}
                           placeholder="Something you or your founder actually says about the work"
-                          className="w-full px-2.5 py-1.5 border border-[#D5D9D9] rounded-lg bg-white italic"
+                          className="w-full px-2.5 py-1.5 border border-[#E3DDEA] rounded-lg bg-white italic"
                         />
                       </div>
                       <div className="space-y-1">
@@ -584,7 +584,7 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
                           value={mod.author || ''}
                           onChange={(e) => handleUpdateModule(idx, { author: e.target.value })}
                           placeholder="e.g. Meera Singh, founder"
-                          className="w-full px-2.5 py-1.5 border border-[#D5D9D9] rounded-lg bg-white"
+                          className="w-full px-2.5 py-1.5 border border-[#E3DDEA] rounded-lg bg-white"
                         />
                       </div>
                     </>
@@ -600,8 +600,8 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
       {/* 3. Add Module Dialog / Menu */}
       {showAddMenu && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl max-w-xl w-full p-6 shadow-2xl border border-[#D5D9D9] space-y-4 max-h-[85vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-[#D5D9D9]">
+          <div className="bg-white rounded-xl max-w-xl w-full p-6 shadow-2xl border border-[#E3DDEA] space-y-4 max-h-[85vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E3DDEA]">
               <div>
                 <h3 className="font-headline font-bold text-base text-[#0F1111]">
                   Add a section
@@ -627,13 +627,13 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
                     key={def.type}
                     type="button"
                     onClick={() => handleAddModule(def.type)}
-                    className="p-3 rounded-xl border border-[#D5D9D9] hover:border-[#007185] hover:bg-[#007185]/5 text-left transition-all group flex flex-col justify-between"
+                    className="p-3 rounded-xl border border-[#E3DDEA] hover:border-[#6A35A8] hover:bg-[#6A35A8]/5 text-left transition-all group flex flex-col justify-between"
                   >
                     <div>
-                      <div className="w-8 h-8 rounded-lg bg-[#007185]/10 text-[#007185] flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+                      <div className="w-8 h-8 rounded-lg bg-[#6A35A8]/10 text-[#6A35A8] flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
                         <IconComponent className="h-4 w-4" />
                       </div>
-                      <h4 className="font-bold text-xs text-[#0F1111] group-hover:text-[#007185]">
+                      <h4 className="font-bold text-xs text-[#0F1111] group-hover:text-[#6A35A8]">
                         {def.title}
                       </h4>
                       <p className="text-xs text-[#565959] mt-0.5 line-clamp-2">

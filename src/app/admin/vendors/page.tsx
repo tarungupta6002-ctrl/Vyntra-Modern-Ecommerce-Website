@@ -403,13 +403,13 @@ export default function AdminVendorsPage() {
       <PendingBankAccounts />
 
       {/* Primary Top Tab Switcher: Verified Vendors vs Onboarding Applications */}
-      <div className="flex overflow-x-auto border-b border-[#D5D9D9] gap-4">
+      <div className="flex overflow-x-auto border-b border-[#E3DDEA] gap-4">
         <button
           type="button"
           onClick={() => switchTab('verified')}
           className={`pb-3 px-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-all ${
             activeTab === 'verified'
-              ? 'border-[#F2B705] text-[#0F1111]'
+              ? 'border-[#6A35A8] text-[#0F1111]'
               : 'border-transparent text-[#565959] hover:text-[#0F1111]'
           }`}
         >
@@ -427,7 +427,7 @@ export default function AdminVendorsPage() {
           onClick={() => switchTab('applications')}
           className={`pb-3 px-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-all ${
             activeTab === 'applications'
-              ? 'border-[#F2B705] text-[#0F1111]'
+              ? 'border-[#6A35A8] text-[#0F1111]'
               : 'border-transparent text-[#565959] hover:text-[#0F1111]'
           }`}
         >
@@ -447,7 +447,7 @@ export default function AdminVendorsPage() {
       {activeTab === 'verified' && (
         <div className="space-y-4 animate-in fade-in duration-150">
           {/* Search Bar & Actions */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-[#D5D9D9] shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-[#E3DDEA] shadow-sm">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#565959]">
               <ShieldCheck className="h-4 w-4 text-emerald-600" />
               <span>Sellers who can list and sell on Vyntra</span>
@@ -461,12 +461,12 @@ export default function AdminVendorsPage() {
                   value={verifiedSearchQuery}
                   onChange={(e) => setVerifiedSearchQuery(e.target.value)}
                   placeholder="Search store name, slug, owner..."
-                  className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-[#D5D9D9] focus:outline-none focus:border-[#007185] bg-white"
+                  className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-[#E3DDEA] focus:outline-none focus:border-[#6A35A8] bg-white"
                 />
               </div>
               <button
                 type="submit"
-                className="px-3.5 py-1.5 rounded-lg bg-[#007185] text-white text-xs font-bold hover:bg-[#004B57] transition-all whitespace-nowrap"
+                className="px-3.5 py-1.5 rounded-lg bg-[#6A35A8] text-white text-xs font-bold hover:bg-[#4F2585] transition-all whitespace-nowrap"
               >
                 Search
               </button>
@@ -474,7 +474,7 @@ export default function AdminVendorsPage() {
           </div>
 
           {/* Verified Vendors Table */}
-          <div className="bg-white rounded-xl border border-[#D5D9D9] shadow-sm overflow-hidden">
+          <div className="bg-white rounded-xl border border-[#E3DDEA] shadow-sm overflow-hidden">
             {isLoadingVerified ? (
               <div className="flex flex-col items-center justify-center gap-3 py-12" aria-live="polite">
                 <CometSpinner className="h-12 w-12" decorative />
@@ -486,7 +486,7 @@ export default function AdminVendorsPage() {
                 <p className="text-xs text-rose-700 font-semibold">{verifiedError}</p>
                 <button
                   onClick={fetchVerifiedVendors}
-                  className="px-4 py-2 bg-[#007185] text-white text-xs font-bold rounded-lg"
+                  className="px-4 py-2 bg-[#6A35A8] text-white text-xs font-bold rounded-lg"
                 >
                   Retry
                 </button>
@@ -506,7 +506,7 @@ export default function AdminVendorsPage() {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#F7F8F8] border-b border-[#D5D9D9] text-[#565959] text-[10px]">
+                  <thead className="bg-[#F8F6FB] border-b border-[#E3DDEA] text-[#565959] text-[10px]">
                     <tr>
                       <th className="py-3.5 px-4 font-bold">Store</th>
                       <th className="py-3.5 px-4 font-bold">Owner</th>
@@ -517,13 +517,13 @@ export default function AdminVendorsPage() {
                       <th className="py-3.5 px-4 font-bold text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#D5D9D9]/60">
+                  <tbody className="divide-y divide-[#E3DDEA]/60">
                     {verifiedVendors.map((vendor) => (
-                      <tr key={vendor.id} className="hover:bg-[#F7F8F8]/50 transition-colors">
+                      <tr key={vendor.id} className="hover:bg-[#F8F6FB]/50 transition-colors">
                         {/* Storefront Info */}
                         <td className="py-4 px-4">
                           <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#007185] to-[#007185] text-[#FFD814] flex items-center justify-center font-bold text-xs shrink-0 shadow-sm border border-rose-400/30">
+                            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#6A35A8] to-[#6A35A8] text-[#6A35A8] flex items-center justify-center font-bold text-xs shrink-0 shadow-sm border border-rose-400/30">
                               {vendor.storeName.slice(0, 2).toUpperCase()}
                             </div>
                             <div>
@@ -591,8 +591,8 @@ export default function AdminVendorsPage() {
 
                         {/* Live Catalog Stock */}
                         <td className="py-4 px-4 text-center">
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-[#F7F8F8] border border-[#D5D9D9] text-[#0F1111]">
-                            <Package className="h-3.5 w-3.5 text-[#007185]" />
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-[#F8F6FB] border border-[#E3DDEA] text-[#0F1111]">
+                            <Package className="h-3.5 w-3.5 text-[#6A35A8]" />
                             <span>{vendor.productsCount}</span>
                           </span>
                         </td>
@@ -613,7 +613,7 @@ export default function AdminVendorsPage() {
                           <div className="flex items-center justify-end gap-2">
                             <Link
                               href={`/admin/vendors/${vendor.id}`}
-                              className="px-3 py-1.5 rounded-lg bg-[#007185] hover:bg-[#004B57] text-white text-xs font-bold shadow-sm transition-all inline-flex items-center gap-1.5 whitespace-nowrap"
+                              className="px-3 py-1.5 rounded-lg bg-[#6A35A8] hover:bg-[#4F2585] text-white text-xs font-bold shadow-sm transition-all inline-flex items-center gap-1.5 whitespace-nowrap"
                               title="Seller details"
                             >
                               <FileText className="h-3.5 w-3.5" />
@@ -622,7 +622,7 @@ export default function AdminVendorsPage() {
 
                             <Link
                               href={`/admin/products?vendor=${encodeURIComponent(vendor.id)}`}
-                              className="px-3 py-1.5 rounded-lg bg-[#F7F8F8] hover:bg-[#EAEDED] text-[#007185] border border-[#D5D9D9] text-xs font-bold transition-all inline-flex items-center gap-1 whitespace-nowrap"
+                              className="px-3 py-1.5 rounded-lg bg-[#F8F6FB] hover:bg-[#F1EDF6] text-[#6A35A8] border border-[#E3DDEA] text-xs font-bold transition-all inline-flex items-center gap-1 whitespace-nowrap"
                               title="Manage Vendor Catalog"
                             >
                               <Package className="h-3.5 w-3.5" />
@@ -672,7 +672,7 @@ export default function AdminVendorsPage() {
       {activeTab === 'applications' && (
         <div className="space-y-4 animate-in fade-in duration-150">
           {/* Status Filter Tabs & Search Bar */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-[#D5D9D9] shadow-sm">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-[#E3DDEA] shadow-sm">
             {/* Status Filter Tabs */}
             <div className="flex flex-wrap items-center gap-2">
               {[
@@ -691,8 +691,8 @@ export default function AdminVendorsPage() {
                   }}
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
                     appStatusFilter === tab.id
-                      ? 'bg-[#007185] text-white shadow-sm'
-                      : 'bg-[#F7F8F8] text-[#565959] hover:bg-[#EAEDED] hover:text-[#0F1111]'
+                      ? 'bg-[#6A35A8] text-white shadow-sm'
+                      : 'bg-[#F8F6FB] text-[#565959] hover:bg-[#F1EDF6] hover:text-[#0F1111]'
                   }`}
                 >
                   {tab.label}
@@ -709,12 +709,12 @@ export default function AdminVendorsPage() {
                   value={appSearchQuery}
                   onChange={(e) => setAppSearchQuery(e.target.value)}
                   placeholder="Search boutique, name, email..."
-                  className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-[#D5D9D9] focus:outline-none focus:border-[#007185] bg-white"
+                  className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-[#E3DDEA] focus:outline-none focus:border-[#6A35A8] bg-white"
                 />
               </div>
               <button
                 type="submit"
-                className="px-3 py-1.5 rounded-lg bg-[#007185] text-white text-xs font-bold hover:bg-[#004B57] transition-all whitespace-nowrap"
+                className="px-3 py-1.5 rounded-lg bg-[#6A35A8] text-white text-xs font-bold hover:bg-[#4F2585] transition-all whitespace-nowrap"
               >
                 Filter
               </button>
@@ -722,7 +722,7 @@ export default function AdminVendorsPage() {
           </div>
 
           {/* Applications Table */}
-          <div className="bg-white rounded-xl border border-[#D5D9D9] shadow-sm overflow-hidden">
+          <div className="bg-white rounded-xl border border-[#E3DDEA] shadow-sm overflow-hidden">
             {isLoadingApps ? (
               <div className="flex flex-col items-center justify-center gap-3 py-12" aria-live="polite">
                 <CometSpinner className="h-12 w-12" decorative />
@@ -734,7 +734,7 @@ export default function AdminVendorsPage() {
                 <p className="text-xs text-rose-700 font-semibold">{appError}</p>
                 <button
                   onClick={fetchApplications}
-                  className="px-4 py-2 bg-[#007185] text-white text-xs font-bold rounded-lg"
+                  className="px-4 py-2 bg-[#6A35A8] text-white text-xs font-bold rounded-lg"
                 >
                   Retry
                 </button>
@@ -754,7 +754,7 @@ export default function AdminVendorsPage() {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#F7F8F8] border-b border-[#D5D9D9] text-[#565959] text-[10px]">
+                  <thead className="bg-[#F8F6FB] border-b border-[#E3DDEA] text-[#565959] text-[10px]">
                     <tr>
                       <th className="py-3 px-4 font-bold">Store / Boutique</th>
                       <th className="py-3 px-4 font-bold">Applicant Details</th>
@@ -764,9 +764,9 @@ export default function AdminVendorsPage() {
                       <th className="py-3 px-4 font-bold text-right">Administrative Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#D5D9D9]/60">
+                  <tbody className="divide-y divide-[#E3DDEA]/60">
                     {applications.map((app) => (
-                      <tr key={app.id} className="hover:bg-[#F7F8F8]/50 transition-colors">
+                      <tr key={app.id} className="hover:bg-[#F8F6FB]/50 transition-colors">
                         <td className="py-4 px-4">
                           <div className="font-bold text-[#0F1111]">{app.storeName}</div>
                           <div className="flex items-center gap-1.5 mt-0.5">
@@ -849,7 +849,7 @@ export default function AdminVendorsPage() {
                                 setSelectedApp(app);
                                 setDetailModalOpen(true);
                               }}
-                              className="px-2.5 py-1.5 rounded-lg bg-white border border-[#D5D9D9] hover:bg-[#F7F8F8] text-[#007185] text-xs font-bold transition-all shadow-sm whitespace-nowrap"
+                              className="px-2.5 py-1.5 rounded-lg bg-white border border-[#E3DDEA] hover:bg-[#F8F6FB] text-[#6A35A8] text-xs font-bold transition-all shadow-sm whitespace-nowrap"
                             >
                               Details
                             </button>
@@ -859,7 +859,7 @@ export default function AdminVendorsPage() {
                                 type="button"
                                 onClick={() => openApproveModal(app)}
                                 disabled={isSubmittingAction}
-                                className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1 whitespace-nowrap"
+                                className="px-3 py-1.5 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1 whitespace-nowrap"
                               >
                                 <Check className="h-3 w-3 stroke-[3]" />
                                 <span>Approve</span>
@@ -875,7 +875,7 @@ export default function AdminVendorsPage() {
                                   setRejectModalOpen(true);
                                 }}
                                 disabled={isSubmittingAction}
-                                className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1 whitespace-nowrap"
+                                className="px-3 py-1.5 rounded-full bg-[#B12704] hover:bg-[#8F1F03] text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1 whitespace-nowrap"
                               >
                                 <X className="h-3 w-3 stroke-[3]" />
                                 <span>Reject</span>
@@ -901,14 +901,14 @@ export default function AdminVendorsPage() {
                 <button
                   onClick={() => setAppCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={appCurrentPage === 1}
-                  className="px-3 py-1.5 rounded-lg bg-white border border-[#D5D9D9] disabled:opacity-50 font-bold"
+                  className="px-3 py-1.5 rounded-lg bg-white border border-[#E3DDEA] disabled:opacity-50 font-bold"
                 >
                   Previous
                 </button>
                 <button
                   onClick={() => setAppCurrentPage((p) => Math.min(appTotalPages, p + 1))}
                   disabled={appCurrentPage === appTotalPages}
-                  className="px-3 py-1.5 rounded-lg bg-white border border-[#D5D9D9] disabled:opacity-50 font-bold"
+                  className="px-3 py-1.5 rounded-lg bg-white border border-[#E3DDEA] disabled:opacity-50 font-bold"
                 >
                   Next
                 </button>
@@ -921,11 +921,11 @@ export default function AdminVendorsPage() {
       {/* MODAL 1: APPLICATION DETAILS MODAL */}
       {detailModalOpen && selectedApp && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 animate-in fade-in">
-          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl border border-[#D5D9D9] space-y-5 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-[#D5D9D9]">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl border border-[#E3DDEA] space-y-5 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E3DDEA]">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold text-[#007185]">
+                  <span className="text-[10px] font-bold text-[#6A35A8]">
                     Vendor Onboarding Application
                   </span>
                   {selectedApp.documents?.applicationRef && (
@@ -940,7 +940,7 @@ export default function AdminVendorsPage() {
               </div>
               <button
                 onClick={() => setDetailModalOpen(false)}
-                className="p-1 rounded-lg hover:bg-[#F7F8F8] text-[#565959]"
+                className="p-1 rounded-lg hover:bg-[#F8F6FB] text-[#565959]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -951,14 +951,14 @@ export default function AdminVendorsPage() {
                 <span className="text-[11px] font-bold text-[#565959] block mb-1">
                   Boutique Description
                 </span>
-                <p className="bg-[#F7F8F8] p-3 rounded-xl border border-[#D5D9D9] text-[#0F1111] leading-relaxed">
+                <p className="bg-[#F8F6FB] p-3 rounded-xl border border-[#E3DDEA] text-[#0F1111] leading-relaxed">
                   {selectedApp.storeDescription || 'No description provided by applicant.'}
                 </p>
               </div>
 
               {/* Contact Information */}
               <div className="grid grid-cols-2 gap-3">
-                <div className="p-3 rounded-xl bg-[#F7F8F8] border border-[#D5D9D9]">
+                <div className="p-3 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA]">
                   <span className="text-[10px] font-bold text-[#565959] block">
                     Business Email
                   </span>
@@ -966,7 +966,7 @@ export default function AdminVendorsPage() {
                     {selectedApp.businessEmail}
                   </span>
                 </div>
-                <div className="p-3 rounded-xl bg-[#F7F8F8] border border-[#D5D9D9]">
+                <div className="p-3 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA]">
                   <span className="text-[10px] font-bold text-[#565959] block">
                     Business Phone
                   </span>
@@ -978,7 +978,7 @@ export default function AdminVendorsPage() {
 
               {/* Tax Information */}
               <div className="grid grid-cols-2 gap-3 tabular-nums">
-                <div className="p-3 rounded-xl bg-[#F7F8F8] border border-[#D5D9D9]">
+                <div className="p-3 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA]">
                   <span className="text-[10px] font-bold text-[#565959] block font-sans">
                     GSTIN
                   </span>
@@ -986,7 +986,7 @@ export default function AdminVendorsPage() {
                     {selectedApp.gstNumber || 'Not provided'}
                   </span>
                 </div>
-                <div className="p-3 rounded-xl bg-[#F7F8F8] border border-[#D5D9D9]">
+                <div className="p-3 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA]">
                   <span className="text-[10px] font-bold text-[#565959] block font-sans">
                     PAN Identifier
                   </span>
@@ -1036,9 +1036,9 @@ export default function AdminVendorsPage() {
 
               {/* Pickup & Dispatch Address */}
               {selectedApp.documents?.address && (
-                <div className="p-3.5 rounded-xl bg-[#F7F8F8] border border-[#D5D9D9] space-y-1">
+                <div className="p-3.5 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA] space-y-1">
                   <div className="flex items-center gap-1.5 text-[#0F1111] font-bold text-[11px]">
-                    <MapPin className="h-3.5 w-3.5 text-[#007185]" />
+                    <MapPin className="h-3.5 w-3.5 text-[#6A35A8]" />
                     <span>Pickup &amp; Warehouse Location</span>
                   </div>
                   <p className="text-[11px] text-[#565959]">
@@ -1051,7 +1051,7 @@ export default function AdminVendorsPage() {
 
               {/* Notice on Approval */}
               <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900">
-                <span className="font-bold block text-[11px]">Approval Milestone</span>
+                <span className="font-bold block text-[11px]">What approval does</span>
                 <p className="text-[11px] mt-0.5 text-blue-800">
                   Approving gives the seller a Vyntra seller ID (e.g. <span className="tabular-nums font-bold">VYN-SELLER-XXXXX</span>) and lets them list products. The bank account in this application becomes their payout account; you send payouts from the Payouts page.
                 </p>
@@ -1075,11 +1075,11 @@ export default function AdminVendorsPage() {
               )}
             </div>
 
-            <div className="pt-3 border-t border-[#D5D9D9] flex items-center justify-end gap-2">
+            <div className="pt-3 border-t border-[#E3DDEA] flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setDetailModalOpen(false)}
-                className="px-4 py-2 rounded-lg bg-[#F7F8F8] text-[#565959] text-xs font-bold hover:bg-[#EAEDED] whitespace-nowrap"
+                className="px-4 py-2 rounded-lg bg-[#F8F6FB] text-[#565959] text-xs font-bold hover:bg-[#F1EDF6] whitespace-nowrap"
               >
                 Close
               </button>
@@ -1089,7 +1089,7 @@ export default function AdminVendorsPage() {
                   type="button"
                   onClick={() => openApproveModal(selectedApp)}
                   disabled={isSubmittingAction}
-                  className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm whitespace-nowrap"
+                  className="px-4 py-2 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white text-xs font-bold shadow-sm whitespace-nowrap"
                 >
                   Approve &amp; Assign ID
                 </button>
@@ -1104,7 +1104,7 @@ export default function AdminVendorsPage() {
                     setRejectModalOpen(true);
                   }}
                   disabled={isSubmittingAction}
-                  className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm whitespace-nowrap"
+                  className="px-4 py-2 rounded-full bg-[#B12704] hover:bg-[#8F1F03] text-white text-xs font-bold shadow-sm whitespace-nowrap"
                 >
                   Reject Application
                 </button>
@@ -1117,8 +1117,8 @@ export default function AdminVendorsPage() {
       {/* MODAL 2: REJECTION REASON MODAL */}
       {rejectModalOpen && selectedApp && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 animate-in fade-in">
-          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl border border-[#D5D9D9] space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-2 border-b border-[#D5D9D9]">
+          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl border border-[#E3DDEA] space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-2 border-b border-[#E3DDEA]">
               <div className="flex items-center gap-2 text-rose-700">
                 <XCircle className="h-5 w-5" />
                 <h3 className="font-headline font-bold text-base text-[#0F1111]">
@@ -1127,7 +1127,7 @@ export default function AdminVendorsPage() {
               </div>
               <button
                 onClick={() => setRejectModalOpen(false)}
-                className="p-1 rounded-lg hover:bg-[#F7F8F8] text-[#565959]"
+                className="p-1 rounded-lg hover:bg-[#F8F6FB] text-[#565959]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1144,21 +1144,21 @@ export default function AdminVendorsPage() {
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
                 placeholder="e.g. GST number does not match the business name"
-                className="w-full text-xs p-3 rounded-xl border border-[#D5D9D9] focus:outline-none focus:border-rose-600"
+                className="w-full text-xs p-3 rounded-xl border border-[#E3DDEA] focus:outline-none focus:border-rose-600"
               />
 
               <div className="flex items-center justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setRejectModalOpen(false)}
-                  className="px-4 py-2 rounded-lg bg-[#F7F8F8] text-[#565959] text-xs font-bold hover:bg-[#EAEDED] whitespace-nowrap"
+                  className="px-4 py-2 rounded-lg bg-[#F8F6FB] text-[#565959] text-xs font-bold hover:bg-[#F1EDF6] whitespace-nowrap"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingAction || !rejectionReason.trim()}
-                  className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-bold shadow-sm whitespace-nowrap"
+                  className="px-4 py-2 rounded-full bg-[#B12704] hover:bg-[#8F1F03] disabled:opacity-50 text-white text-xs font-bold shadow-sm whitespace-nowrap"
                 >
                   {isSubmittingAction ? 'Recording...' : 'Confirm Rejection'}
                 </button>
@@ -1171,12 +1171,12 @@ export default function AdminVendorsPage() {
       {/* MODAL 3: VERIFIED VENDOR DOSSIER MODAL */}
       {selectedVendorDossier && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 animate-in fade-in">
-          <div className="bg-white rounded-xl max-w-xl w-full p-6 shadow-2xl border border-[#D5D9D9] space-y-5 max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-xl max-w-xl w-full p-6 shadow-2xl border border-[#E3DDEA] space-y-5 max-h-[90vh] overflow-y-auto">
             {/* Header */}
-            <div className="flex items-start justify-between pb-3 border-b border-[#D5D9D9]">
+            <div className="flex items-start justify-between pb-3 border-b border-[#E3DDEA]">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold text-[#007185] flex items-center gap-1">
+                  <span className="text-[10px] font-bold text-[#6A35A8] flex items-center gap-1">
                     <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
                     Seller details
                   </span>
@@ -1213,7 +1213,7 @@ export default function AdminVendorsPage() {
               </div>
               <button
                 onClick={() => setSelectedVendorDossier(null)}
-                className="p-1 rounded-lg hover:bg-[#F7F8F8] text-[#565959]"
+                className="p-1 rounded-lg hover:bg-[#F8F6FB] text-[#565959]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1227,14 +1227,14 @@ export default function AdminVendorsPage() {
                   <span className="text-[10px] font-bold text-[#565959] block mb-1">
                     Store Description
                   </span>
-                  <p className="bg-[#F7F8F8] p-3 rounded-xl border border-[#D5D9D9] text-[#0F1111] leading-relaxed">
+                  <p className="bg-[#F8F6FB] p-3 rounded-xl border border-[#E3DDEA] text-[#0F1111] leading-relaxed">
                     {selectedVendorDossier.storeDescription}
                   </p>
                 </div>
               )}
 
               {/* Owner & Legal Identity */}
-              <div className="p-3.5 rounded-xl bg-[#F7F8F8] border border-[#D5D9D9] space-y-2">
+              <div className="p-3.5 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA] space-y-2">
                 <span className="text-[10px] font-bold text-[#565959] block">
                   Owner &amp; Authorised Contact
                 </span>
@@ -1268,7 +1268,7 @@ export default function AdminVendorsPage() {
 
               {/* Tax & Compliance Identifiers */}
               <div className="grid grid-cols-2 gap-3 tabular-nums">
-                <div className="p-3 rounded-xl bg-[#F7F8F8] border border-[#D5D9D9]">
+                <div className="p-3 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA]">
                   <span className="text-[10px] font-bold text-[#565959] block font-sans">
                     GSTIN
                   </span>
@@ -1276,7 +1276,7 @@ export default function AdminVendorsPage() {
                     {selectedVendorDossier.gstNumber || 'Not provided'}
                   </span>
                 </div>
-                <div className="p-3 rounded-xl bg-[#F7F8F8] border border-[#D5D9D9]">
+                <div className="p-3 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA]">
                   <span className="text-[10px] font-bold text-[#565959] block font-sans">
                     PAN Card
                   </span>
@@ -1327,7 +1327,7 @@ export default function AdminVendorsPage() {
 
               {/* Commercial Metrics */}
               <div className="grid grid-cols-3 gap-3 text-center">
-                <div className="p-3 rounded-xl bg-[#F7F8F8] border border-[#D5D9D9]">
+                <div className="p-3 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA]">
                   <span className="text-[10px] font-bold text-[#565959] block">
                     Commission
                   </span>
@@ -1335,7 +1335,7 @@ export default function AdminVendorsPage() {
                     {selectedVendorDossier.commissionRate}%
                   </span>
                 </div>
-                <div className="p-3 rounded-xl bg-[#F7F8F8] border border-[#D5D9D9]">
+                <div className="p-3 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA]">
                   <span className="text-[10px] font-bold text-[#565959] block">
                     Active Catalog
                   </span>
@@ -1343,7 +1343,7 @@ export default function AdminVendorsPage() {
                     {selectedVendorDossier.productsCount} items
                   </span>
                 </div>
-                <div className="p-3 rounded-xl bg-[#F7F8F8] border border-[#D5D9D9]">
+                <div className="p-3 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA]">
                   <span className="text-[10px] font-bold text-[#565959] block">
                     Total Orders
                   </span>
@@ -1355,7 +1355,7 @@ export default function AdminVendorsPage() {
             </div>
 
             {/* Footer Actions */}
-            <div className="pt-3 border-t border-[#D5D9D9] flex items-center justify-between gap-2">
+            <div className="pt-3 border-t border-[#E3DDEA] flex items-center justify-between gap-2">
               <div className="text-[11px] text-[#565959]">
                 Verified since{' '}
                 {new Date(selectedVendorDossier.createdAt).toLocaleDateString('en-IN', {
@@ -1368,7 +1368,7 @@ export default function AdminVendorsPage() {
               <div className="flex items-center gap-2">
                 <Link
                   href={`/admin/products?vendor=${encodeURIComponent(selectedVendorDossier.id)}`}
-                  className="px-3.5 py-2 rounded-lg bg-[#F7F8F8] hover:bg-[#EAEDED] text-[#007185] border border-[#D5D9D9] text-xs font-bold transition-all inline-flex items-center gap-1.5 whitespace-nowrap"
+                  className="px-3.5 py-2 rounded-lg bg-[#F8F6FB] hover:bg-[#F1EDF6] text-[#6A35A8] border border-[#E3DDEA] text-xs font-bold transition-all inline-flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <Package className="h-3.5 w-3.5" />
                   <span>Manage Catalog</span>
@@ -1377,7 +1377,7 @@ export default function AdminVendorsPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedVendorDossier(null)}
-                  className="px-4 py-2 rounded-lg bg-[#007185] hover:bg-[#004B57] text-white text-xs font-bold shadow-sm transition-all whitespace-nowrap"
+                  className="px-4 py-2 rounded-lg bg-[#6A35A8] hover:bg-[#4F2585] text-white text-xs font-bold shadow-sm transition-all whitespace-nowrap"
                 >
                   Done
                 </button>
@@ -1390,9 +1390,9 @@ export default function AdminVendorsPage() {
       {/* MODAL 4: VYNTRA CUSTOM APPROVAL CONFIRMATION MODAL */}
       {approveModalOpen && appToApprove && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 animate-in fade-in">
-          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl border border-[#D5D9D9] space-y-5 animate-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl border border-[#E3DDEA] space-y-5 animate-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
             {/* Header */}
-            <div className="flex items-start justify-between pb-3 border-b border-[#D5D9D9]">
+            <div className="flex items-start justify-between pb-3 border-b border-[#E3DDEA]">
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-200 shrink-0 shadow-inner">
                   <ShieldCheck className="h-6 w-6" />
@@ -1411,29 +1411,29 @@ export default function AdminVendorsPage() {
                   setApproveModalOpen(false);
                   setAppToApprove(null);
                 }}
-                className="p-1 rounded-lg hover:bg-[#F7F8F8] text-[#565959]"
+                className="p-1 rounded-lg hover:bg-[#F8F6FB] text-[#565959]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             {/* Merchant Summary Card */}
-            <div className="bg-[#F7F8F8] border border-[#D5D9D9] rounded-xl p-4 space-y-2.5 text-xs">
-              <div className="flex justify-between items-center pb-2 border-b border-[#EAEDED]">
+            <div className="bg-[#F8F6FB] border border-[#E3DDEA] rounded-xl p-4 space-y-2.5 text-xs">
+              <div className="flex justify-between items-center pb-2 border-b border-[#E3DDEA]">
                 <span className="text-[#565959] font-medium">Storefront:</span>
                 <span className="font-bold text-[#0F1111] text-sm">{appToApprove.storeName}</span>
               </div>
-              <div className="flex justify-between items-center pb-2 border-b border-[#EAEDED]">
+              <div className="flex justify-between items-center pb-2 border-b border-[#E3DDEA]">
                 <span className="text-[#565959] font-medium">Applicant:</span>
                 <span className="font-semibold text-[#0F1111]">{appToApprove.user?.name} ({appToApprove.businessEmail || appToApprove.user?.email})</span>
               </div>
-              <div className="flex justify-between items-center pb-2 border-b border-[#EAEDED]">
+              <div className="flex justify-between items-center pb-2 border-b border-[#E3DDEA]">
                 <span className="text-[#565959] font-medium">Application Ref ID:</span>
-                <span className="tabular-nums font-bold text-[#007185] bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                <span className="tabular-nums font-bold text-[#6A35A8] bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
                   {appToApprove.documents?.applicationRef || appToApprove.id.slice(-8).toUpperCase()}
                 </span>
               </div>
-              <div className="flex justify-between items-center pb-2 border-b border-[#EAEDED]">
+              <div className="flex justify-between items-center pb-2 border-b border-[#E3DDEA]">
                 <span className="text-[#565959] font-medium">GSTIN &amp; PAN:</span>
                 <span className="tabular-nums font-semibold text-[#0F1111]">
                   GST: {appToApprove.gstNumber || 'N/A'} • PAN: {appToApprove.panNumber || 'N/A'}
@@ -1462,7 +1462,7 @@ export default function AdminVendorsPage() {
             </div>
 
             {/* Modal Actions */}
-            <div className="pt-3 border-t border-[#D5D9D9] flex items-center justify-end gap-2.5">
+            <div className="pt-3 border-t border-[#E3DDEA] flex items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => {
@@ -1470,7 +1470,7 @@ export default function AdminVendorsPage() {
                   setAppToApprove(null);
                 }}
                 disabled={isSubmittingAction}
-                className="px-4 py-2.5 rounded-xl bg-[#F7F8F8] hover:bg-[#EAEDED] text-[#565959] text-xs font-bold transition-all border border-[#D5D9D9]"
+                className="px-4 py-2.5 rounded-xl bg-[#F8F6FB] hover:bg-[#F1EDF6] text-[#565959] text-xs font-bold transition-all border border-[#E3DDEA]"
               >
                 Cancel
               </button>
@@ -1478,7 +1478,7 @@ export default function AdminVendorsPage() {
                 type="button"
                 onClick={handleConfirmApprove}
                 disabled={isSubmittingAction}
-                className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2"
+                className="px-5 py-2.5 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2"
               >
                 {isSubmittingAction ? (
                   <>
@@ -1501,7 +1501,7 @@ export default function AdminVendorsPage() {
       {revokeModalOpen && vendorToRevoke && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 animate-in fade-in">
           <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl border border-rose-300 space-y-4 animate-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-start justify-between pb-2 border-b border-[#D5D9D9]">
+            <div className="flex items-start justify-between pb-2 border-b border-[#E3DDEA]">
               <div className="flex items-center gap-2.5 text-rose-700">
                 <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center border border-rose-200 shrink-0">
                   <XCircle className="h-6 w-6" />
@@ -1520,7 +1520,7 @@ export default function AdminVendorsPage() {
                   setRevokeModalOpen(false);
                   setVendorToRevoke(null);
                 }}
-                className="p-1 rounded-lg hover:bg-[#F7F8F8] text-[#565959]"
+                className="p-1 rounded-lg hover:bg-[#F8F6FB] text-[#565959]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1549,11 +1549,11 @@ export default function AdminVendorsPage() {
                   value={revokeReason}
                   onChange={(e) => setRevokeReason(e.target.value)}
                   placeholder="e.g. Counterfeit goods policy violation / Severe customer complaints / Regulatory directive..."
-                  className="w-full text-xs p-3 rounded-xl border border-[#D5D9D9] focus:outline-none focus:border-rose-600"
+                  className="w-full text-xs p-3 rounded-xl border border-[#E3DDEA] focus:outline-none focus:border-rose-600"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-1 border-t border-[#D5D9D9]">
+              <div className="flex items-center justify-end gap-2 pt-1 border-t border-[#E3DDEA]">
                 <button
                   type="button"
                   onClick={() => {
@@ -1561,14 +1561,14 @@ export default function AdminVendorsPage() {
                     setVendorToRevoke(null);
                   }}
                   disabled={isSubmittingAction}
-                  className="px-4 py-2 rounded-lg bg-[#F7F8F8] text-[#565959] text-xs font-bold hover:bg-[#EAEDED] whitespace-nowrap"
+                  className="px-4 py-2 rounded-lg bg-[#F8F6FB] text-[#565959] text-xs font-bold hover:bg-[#F1EDF6] whitespace-nowrap"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingAction || !revokeReason.trim()}
-                  className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-bold shadow-sm transition-all whitespace-nowrap"
+                  className="px-4 py-2 rounded-full bg-[#B12704] hover:bg-[#8F1F03] disabled:opacity-50 text-white text-xs font-bold shadow-sm transition-all whitespace-nowrap"
                 >
                   {isSubmittingAction ? 'Revoking License...' : 'Confirm Revocation & Delist Catalog'}
                 </button>

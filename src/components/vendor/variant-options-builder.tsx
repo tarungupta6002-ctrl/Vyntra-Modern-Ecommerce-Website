@@ -83,7 +83,7 @@ export function VariantOptionsBuilder({ defs, onGenerate }: VariantOptionsBuilde
                 value={numberText[def.key] || ''}
                 onChange={(e) => setNumberText((prev) => ({ ...prev, [def.key]: e.target.value }))}
                 placeholder={`Values in ${def.unit}, e.g. ${def.min} – ${def.max}`}
-                className="w-full px-3 py-2 text-xs border border-[#D5D9D9] rounded-lg bg-white focus:outline-none focus:border-[#007185]"
+                className="w-full px-3 py-2 text-xs border border-[#E3DDEA] rounded-lg bg-white focus:outline-none focus:border-[#6A35A8]"
               />
               <p className="text-xs text-[#565959]">Separate several values with commas.</p>
             </div>
@@ -106,8 +106,8 @@ export function VariantOptionsBuilder({ defs, onGenerate }: VariantOptionsBuilde
                       }
                       className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
                         on
-                          ? 'bg-[#007185] text-white border-[#007185]'
-                          : 'bg-white text-[#0F1111] border-[#D5D9D9] hover:border-[#007185]'
+                          ? 'bg-[#6A35A8] text-white border-[#6A35A8]'
+                          : 'bg-white text-[#0F1111] border-[#E3DDEA] hover:border-[#6A35A8]'
                       }`}
                     >
                       {o}
@@ -129,7 +129,7 @@ export function VariantOptionsBuilder({ defs, onGenerate }: VariantOptionsBuilde
             value={color}
             onChange={(e) => setColor(e.target.value)}
             placeholder="Only if this batch has a specific colour, e.g. White"
-            className="w-full px-3 py-2 text-xs border border-[#D5D9D9] rounded-lg bg-white focus:outline-none focus:border-[#007185]"
+            className="w-full px-3 py-2 text-xs border border-[#E3DDEA] rounded-lg bg-white focus:outline-none focus:border-[#6A35A8]"
           />
         </div>
       </div>
@@ -144,7 +144,7 @@ export function VariantOptionsBuilder({ defs, onGenerate }: VariantOptionsBuilde
         <button
           type="button"
           onClick={generate}
-          className="py-2.5 px-4 rounded-xl bg-[#FFD814] hover:bg-[#F7CA00] text-[#0F1111] text-xs font-extrabold shadow-sm border border-[#FCD200] inline-flex items-center gap-1.5"
+          className="py-2.5 px-4 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white text-xs font-extrabold shadow-sm border border-[#3B1F5C] inline-flex items-center gap-1.5"
         >
           <Plus className="h-3.5 w-3.5" />
           {comboCount > 0 ? `Add ${comboCount} variant${comboCount === 1 ? '' : 's'}` : 'Add variants'}

@@ -273,15 +273,15 @@ function VendorProductsContent() {
   // RENDER: Unauthenticated State
   if (!session) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-[#D5D9D9] p-8 max-w-xl mx-auto text-center mt-8">
-        <Store className="h-12 w-12 text-[#FF9900] mx-auto mb-4" />
+      <div className="bg-white rounded-xl shadow-sm border border-[#E3DDEA] p-8 max-w-xl mx-auto text-center mt-8">
+        <Store className="h-12 w-12 text-[#6A35A8] mx-auto mb-4" />
         <h2 className="text-2xl font-bold text-[#0F1111] mb-2">Merchant Sign-In Required</h2>
         <p className="text-sm text-[#565959] mb-6">
           You must be signed in to access the Vyntra Vendor Partner Center and manage your catalog.
         </p>
         <Link
           href="/login?redirect=/vendor/products"
-          className="inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-[#FFD814] hover:bg-[#F7CA00] text-[#0F1111] font-bold text-sm shadow-sm transition-all"
+          className="inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white font-bold text-sm shadow-sm transition-all"
         >
           Sign In as Merchant
         </Link>
@@ -298,33 +298,29 @@ function VendorProductsContent() {
         </div>
         <div className="space-y-1">
           <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300 font-mono">
-            License Revoked &bull; Portal Access Suspended
+            Account suspended
           </span>
           <h2 className="text-2xl font-bold text-[#0F1111] pt-2">
-            Seller Central Privileges Suspended
+            Your seller account is suspended
           </h2>
           <p className="text-xs text-[#565959]">Store: <strong className="text-[#0F1111]">{session.vendorProfile.storeName}</strong> ({session.email})</p>
         </div>
 
         <div className="p-4 rounded-xl bg-rose-50/70 border border-rose-200 text-xs text-rose-900 leading-relaxed text-left space-y-1.5">
-          <span className="font-bold block text-rose-950">Marketplace Administration Notice:</span>
-          <p>
-            Your vendor license to sell on Vyntra Marketplace has been permanently revoked by Enterprise Governance. In accordance with platform compliance policies:
-          </p>
+          <span className="font-bold block text-rose-950">What this means</span>
           <ul className="list-disc list-inside space-y-0.5 text-[11px] text-rose-800 pt-1">
-            <li>All active product listings have been unlisted from the customer storefront.</li>
-            <li>Catalog publishing and inventory management rights are frozen.</li>
-            <li>Payout disbursements are halted pending final reconciliation.</li>
-            <li>New merchant applications under this identity are restricted.</li>
+            <li>Your products are hidden from shoppers.</li>
+            <li>You can&apos;t add or edit products while the account is suspended.</li>
+            <li>Your payouts are on hold while the account is suspended. Contact Vyntra support about money owed to you.</li>
           </ul>
         </div>
 
         <div className="pt-2">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-[#0F1111] text-white text-xs font-bold hover:bg-[#232F3E] transition-all"
+            className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-[#3B1F5C] text-white text-xs font-bold hover:bg-[#2C1745] transition-all"
           >
-            <span>Return to Customer Storefront</span>
+            <span>Go to the store</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -354,8 +350,8 @@ function VendorProductsContent() {
       : 'Recently submitted';
 
     return (
-      <div className="bg-white rounded-2xl shadow-sm border border-[#D5D9D9] p-8 max-w-2xl mx-auto mt-8">
-        <div className="flex items-start justify-between pb-6 border-b border-[#EAEDED] gap-4">
+      <div className="bg-white rounded-2xl shadow-sm border border-[#E3DDEA] p-8 max-w-2xl mx-auto mt-8">
+        <div className="flex items-start justify-between pb-6 border-b border-[#E3DDEA] gap-4">
           <div className="flex items-center gap-3.5">
             <div className="p-3 bg-amber-50 rounded-2xl text-amber-600 border border-amber-200/60 shadow-inner">
               <Clock className="h-7 w-7 animate-pulse" />
@@ -366,7 +362,7 @@ function VendorProductsContent() {
                   Review in Progress
                 </span>
                 {session.vendorApplication?.id && (
-                  <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#F7F8F8] border border-[#D5D9D9] text-[#565959] font-bold">
+                  <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#F8F6FB] border border-[#E3DDEA] text-[#565959] font-bold">
                     Application Ref:{' '}
                     <span className="text-[#0F1111]">
                       {session.vendorApplication.documents?.applicationRef ||
@@ -382,7 +378,7 @@ function VendorProductsContent() {
           <button
             onClick={handleCheckStatus}
             disabled={isCheckingStatus}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D5D9D9] hover:bg-[#F7F8F8] text-xs font-semibold text-[#0F1111] shadow-sm transition-all shrink-0"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E3DDEA] hover:bg-[#F8F6FB] text-xs font-semibold text-[#0F1111] shadow-sm transition-all shrink-0"
           >
             {isCheckingStatus ? <CometSpinner className="h-4 w-4 text-current" decorative /> : <RefreshCw className="h-3.5 w-3.5" />}
             <span>{isCheckingStatus ? 'Checking...' : 'Refresh Status'}</span>
@@ -390,7 +386,7 @@ function VendorProductsContent() {
         </div>
 
         <div className="py-6 space-y-4">
-          <div className="bg-[#F7F8F8] rounded-xl p-4 border border-[#EAEDED] text-xs text-[#0F1111] space-y-2">
+          <div className="bg-[#F8F6FB] rounded-xl p-4 border border-[#E3DDEA] text-xs text-[#0F1111] space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="text-[#565959]">Submission Date:</span>
               <span className="font-semibold">{appDate}</span>
@@ -407,10 +403,10 @@ function VendorProductsContent() {
 
           <div className="text-sm text-[#565959] leading-relaxed space-y-2">
             <p>
-              Your seller dossier for <strong>{storeName}</strong> has been received by Vyntra Marketplace Governance. In accordance with platform luxury curation standards, all merchant applications undergo verification prior to product publishing.
+              We have your application for <strong>{storeName}</strong>. Every seller is checked by the Vyntra team before they can list products.
             </p>
             <p className="text-xs text-[#767676]">
-              Once an administrator reviews and approves your application in Admin Central, your Seller Central product catalog and order fulfillment desk will activate immediately without needing any further action.
+              Once it is approved, you can add products and receive orders here. You don&apos;t need to do anything else.
             </p>
           </div>
 
@@ -429,17 +425,17 @@ function VendorProductsContent() {
           </div>
         </div>
 
-        <div className="pt-4 border-t border-[#EAEDED] flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="pt-4 border-t border-[#E3DDEA] flex flex-col sm:flex-row items-center justify-between gap-3">
           <Link
             href="/"
-            className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#F7F8F8] border border-[#D5D9D9] hover:bg-[#EAEDED] text-xs font-semibold text-[#0F1111] text-center"
+            className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#F8F6FB] border border-[#E3DDEA] hover:bg-[#F1EDF6] text-xs font-semibold text-[#0F1111] text-center"
           >
             &larr; Return to Storefront
           </Link>
           <button
             onClick={handleCheckStatus}
             disabled={isCheckingStatus}
-            className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-[#FFD814] hover:bg-[#F7CA00] text-[#0F1111] font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-2"
+            className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-2"
           >
             {isCheckingStatus ? <CometSpinner className="h-4 w-4 text-current" decorative /> : <RefreshCw className="h-3.5 w-3.5" />}
             <span>Check Application Status</span>
@@ -461,7 +457,7 @@ function VendorProductsContent() {
       'Your store';
     return (
       <div className="bg-white rounded-2xl shadow-sm border border-rose-200 p-8 max-w-2xl mx-auto mt-8">
-        <div className="flex items-center gap-3.5 pb-6 border-b border-[#EAEDED]">
+        <div className="flex items-center gap-3.5 pb-6 border-b border-[#E3DDEA]">
           <div className="p-3 bg-rose-50 rounded-2xl text-rose-600 border border-rose-200">
             <ShieldAlert className="h-7 w-7" />
           </div>
@@ -492,9 +488,9 @@ function VendorProductsContent() {
           <div className="pt-2">
             <Link
               href="/become-seller"
-              className="w-full py-3.5 rounded-full bg-[#FFD814] hover:bg-[#F7CA00] text-[#0F1111] font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2"
+              className="w-full py-3.5 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2"
             >
-              <span>Update Compliance Details &amp; Resubmit</span>
+              <span>Update details and send again</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -549,7 +545,7 @@ function VendorProductsContent() {
         actions={
           <>
             <Link href="/vendor/products/new?mode=sell-existing" className={vendorButton.secondary}>
-              <Search className="h-4 w-4 text-[#007185]" />
+              <Search className="h-4 w-4 text-[#6A35A8]" />
               Sell an existing product
             </Link>
             <Link href="/vendor/products/new?mode=request-new" className={vendorButton.primary}>
@@ -570,9 +566,9 @@ function VendorProductsContent() {
       />
 
       {/* Search & Filter Toolbar */}
-      <div className="bg-white p-4 rounded-xl border border-[#D5D9D9] shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="bg-white p-4 rounded-xl border border-[#E3DDEA] shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
         {/* Status Filter Tabs */}
-        <div className="flex items-center gap-1 bg-[#F0F2F2] p-1 rounded-lg w-full sm:w-auto">
+        <div className="flex items-center gap-1 bg-[#F1EDF6] p-1 rounded-lg w-full sm:w-auto">
           <button
             onClick={() => setStatusFilter('all')}
             className={`px-3 py-1.5 text-xs font-bold rounded-md transition-all flex-1 sm:flex-none ${
@@ -613,7 +609,7 @@ function VendorProductsContent() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by title or SKU..."
-            className="w-full pl-9 pr-8 py-2 text-xs rounded-lg border border-[#D5D9D9] focus:outline-none focus:ring-1 focus:ring-[#FF9900] focus:border-[#FF9900]"
+            className="w-full pl-9 pr-8 py-2 text-xs rounded-lg border border-[#E3DDEA] focus:outline-none focus:ring-1 focus:ring-[#6A35A8] focus:border-[#6A35A8]"
           />
           {searchQuery && (
             <button
@@ -631,7 +627,7 @@ function VendorProductsContent() {
       </div>
 
       {/* Products Table */}
-      <div className="bg-white rounded-xl border border-[#D5D9D9] shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-[#E3DDEA] shadow-sm overflow-hidden">
         {isLoading ? (
           <div className="py-16 text-center">
             <CometSpinner className="h-12 w-12 mx-auto mb-2 block" />
@@ -649,14 +645,14 @@ function VendorProductsContent() {
             <div className="flex items-center justify-center gap-3 flex-wrap">
               <Link
                 href="/vendor/products/new?mode=sell-existing"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#F7F8F8] text-[#0F1111] font-bold text-xs border border-[#D5D9D9] shadow-sm transition-all"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#F8F6FB] text-[#0F1111] font-bold text-xs border border-[#E3DDEA] shadow-sm transition-all"
               >
-                <Search className="h-3.5 w-3.5 text-[#007185]" />
+                <Search className="h-3.5 w-3.5 text-[#6A35A8]" />
                 <span>Sell Existing Product</span>
               </Link>
               <Link
                 href="/vendor/products/new?mode=request-new"
-                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#FFD814] hover:bg-[#F7CA00] text-[#0F1111] font-bold text-xs shadow-sm transition-all border border-[#FCD200]"
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#3B1F5C] hover:bg-[#2C1745] text-white font-bold text-xs shadow-sm transition-all border border-[#3B1F5C]"
               >
                 <Plus className="h-3.5 w-3.5 stroke-[3]" />
                 <span>Request New Listing</span>
@@ -667,7 +663,7 @@ function VendorProductsContent() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-[#F7F8F8] text-[#565959] font-semibold border-b border-[#D5D9D9]">
+                <tr className="bg-[#F8F6FB] text-[#565959] font-semibold border-b border-[#E3DDEA]">
                   <th className="py-3 px-4">Product</th>
                   <th className="py-3 px-4">Category</th>
                   <th className="py-3 px-4">Price</th>
@@ -678,11 +674,11 @@ function VendorProductsContent() {
               </thead>
               <tbody className="divide-y divide-[#E7E7E7]">
                 {products.map((prod) => (
-                  <tr key={prod.id} className="hover:bg-[#F7FAFA] transition-colors">
+                  <tr key={prod.id} className="hover:bg-[#F8F6FB] transition-colors">
                     {/* Details Column */}
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-12 h-14 rounded-md overflow-hidden bg-[#EAEDED] shrink-0 border border-[#D5D9D9] relative">
+                        <div className="w-12 h-14 rounded-md overflow-hidden bg-[#F1EDF6] shrink-0 border border-[#E3DDEA] relative">
                           {prod.image ? (
                             <img src={prod.image} alt="" className="w-full h-full object-cover" />
                           ) : (
@@ -693,21 +689,21 @@ function VendorProductsContent() {
                           <Link
                             href={`/products/${prod.slug}`}
                             target="_blank"
-                            className="font-bold text-sm text-[#0F1111] hover:text-[#007185] line-clamp-1 transition-colors"
+                            className="font-bold text-sm text-[#0F1111] hover:text-[#6A35A8] line-clamp-1 transition-colors"
                           >
                             {prod.title}
                           </Link>
                           <div className="flex items-center gap-2 text-[11px] text-[#565959] mt-0.5 flex-wrap">
                             <span>{prod.brand}</span>
                             <span
-                              className="rounded border border-[#D5D9D9] px-1.5 text-[10px] font-semibold text-[#565959]"
+                              className="rounded border border-[#E3DDEA] px-1.5 text-[10px] font-semibold text-[#565959]"
                               title={prod.isOriginalCreator ? 'You created this product page' : 'You sell on a product page another seller created'}
                             >
                               {prod.isOriginalCreator ? 'Your listing' : 'Your offer'}
                             </span>
                             {prod.isBuyBoxWinner && (
                               <span className="px-1.5 py-0.2 rounded text-[10px] font-extrabold bg-rose-50 text-[#800020] border border-rose-200 flex items-center gap-0.5">
-                                <Sparkles className="h-2.5 w-2.5 text-[#FF9900]" />
+                                <Sparkles className="h-2.5 w-2.5 text-[#6A35A8]" />
                                 Buy Box Winner
                               </span>
                             )}
@@ -774,14 +770,14 @@ function VendorProductsContent() {
                           href={`/products/${prod.slug}`}
                           target="_blank"
                           title="View on Storefront"
-                          className="p-1.5 rounded text-[#565959] hover:text-[#007185] hover:bg-[#F0F2F2] transition-colors"
+                          className="p-1.5 rounded text-[#565959] hover:text-[#6A35A8] hover:bg-[#F1EDF6] transition-colors"
                         >
                           <Eye className="h-4 w-4" />
                         </Link>
                         <Link
                           href={`/vendor/products/${prod.id}/edit`}
                           title="Edit Product"
-                          className="p-1.5 rounded text-[#565959] hover:text-[#0F1111] hover:bg-[#F0F2F2] transition-colors"
+                          className="p-1.5 rounded text-[#565959] hover:text-[#0F1111] hover:bg-[#F1EDF6] transition-colors"
                         >
                           <Edit className="h-4 w-4" />
                         </Link>
@@ -806,7 +802,7 @@ function VendorProductsContent() {
       {/* Delete Confirmation Modal */}
       {deleteConfirmId && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl max-w-sm w-full p-6 shadow-2xl border border-[#D5D9D9]">
+          <div className="bg-white rounded-xl max-w-sm w-full p-6 shadow-2xl border border-[#E3DDEA]">
             <h3 className="text-base font-bold text-[#0F1111] mb-2">Delete Product Listing?</h3>
             <p className="text-xs text-[#565959] mb-5 leading-relaxed">
               This action will remove the product, associated variants, and warehouse inventory records from Vyntra. This action cannot be undone.
@@ -815,7 +811,7 @@ function VendorProductsContent() {
               <button
                 type="button"
                 onClick={() => setDeleteConfirmId(null)}
-                className="px-4 py-2 rounded-md border border-[#D5D9D9] text-xs font-semibold text-[#0F1111] hover:bg-[#F7FAFA]"
+                className="px-4 py-2 rounded-md border border-[#E3DDEA] text-xs font-semibold text-[#0F1111] hover:bg-[#F8F6FB]"
               >
                 Cancel
               </button>
@@ -840,7 +836,7 @@ export default function VendorProductsPage() {
     <Suspense
       fallback={
         <div className="flex flex-col items-center justify-center py-20 text-center">
-          <CometSpinner className="h-12 w-12 mb-4 text-[#007185]" />
+          <CometSpinner className="h-12 w-12 mb-4 text-[#6A35A8]" />
           <p className="text-sm text-[#565959]">Loading products…</p>
         </div>
       }

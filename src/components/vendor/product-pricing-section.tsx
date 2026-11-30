@@ -12,7 +12,7 @@ interface ProductPricingSectionProps {
 }
 
 const priceInput =
-  'w-full rounded-lg border border-[#D5D9D9] bg-white py-2 pl-7 pr-3 text-sm tabular-nums focus:border-[#007185] focus:outline-none focus:ring-1 focus:ring-[#007185]';
+  'w-full rounded-lg border border-[#E3DDEA] bg-white py-2 pl-7 pr-3 text-sm tabular-nums focus:border-[#6A35A8] focus:outline-none focus:ring-1 focus:ring-[#6A35A8]';
 
 export function ProductPricingSection({
   price,
@@ -22,10 +22,10 @@ export function ProductPricingSection({
   discountPercent,
 }: ProductPricingSectionProps) {
   return (
-    <section className="space-y-5 rounded-xl border border-[#D5D9D9] bg-white p-6">
-      <div className="border-b border-[#D5D9D9] pb-3">
+    <section className="space-y-5 rounded-xl border border-[#E3DDEA] bg-white p-6">
+      <div className="border-b border-[#E3DDEA] pb-3">
         <h2 className="flex items-center gap-2 text-base font-semibold text-[#0F1111]">
-          <IndianRupee className="h-4 w-4 text-[#007185]" aria-hidden="true" />
+          <IndianRupee className="h-4 w-4 text-[#6A35A8]" aria-hidden="true" />
           Price
         </h2>
       </div>
@@ -73,7 +73,7 @@ export function ProductPricingSection({
 
         <div className="space-y-1">
           <p className="block text-sm font-semibold text-[#0F1111]">Shoppers see</p>
-          <div className="flex h-[38px] items-center rounded-lg border border-[#D5D9D9] bg-[#F7F8F8] px-3.5 text-sm" aria-live="polite">
+          <div className="flex h-[38px] items-center rounded-lg border border-[#E3DDEA] bg-[#F8F6FB] px-3.5 text-sm" aria-live="polite">
             {discountPercent > 0 ? (
               <span>
                 <strong className="text-[#0F1111]">{discountPercent}% off</strong>{' '}
