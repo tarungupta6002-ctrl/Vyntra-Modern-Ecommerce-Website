@@ -28,6 +28,7 @@ import { PageHeader, StatRow, consoleButton } from '@/components/console/console
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
 import { useEscapeKey } from '@/hooks/use-escape-key';
+import { notify } from '@/components/ui/notify';
 interface SellerOfferSummary {
   id: string;
   vendorId: string;
@@ -149,10 +150,10 @@ export default function AdminProductModerationPage() {
         setModerationReason('');
         fetchProducts();
       } else {
-        alert(json.error?.message || 'Moderation action failed.');
+        notify(json.error?.message || 'Moderation action failed.');
       }
     } catch {
-      alert('Network error while applying product moderation action.');
+      notify('Network error while applying product moderation action.');
     } finally {
       setIsSubmitting(false);
     }

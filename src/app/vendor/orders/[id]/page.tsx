@@ -13,6 +13,7 @@ import { getCourierTrackingUrl } from '@/lib/courier-tracking';
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
 import { useEscapeKey } from '@/hooks/use-escape-key';
+import { notify } from '@/components/ui/notify';
 interface OrderItem {
   id: string;
   productId: string;
@@ -134,10 +135,10 @@ export default function VendorOrderDetailPage({ params }: { params: { id: string
       if (res.ok && json.success) {
         await fetchOrderDetail();
       } else {
-        alert(json.error?.message || 'Could not update the item. Please try again.');
+        notify(json.error?.message || 'Could not update the item. Please try again.');
       }
     } catch (err: any) {
-      alert(err.message || 'Network error');
+      notify(err.message || 'Network error');
     } finally {
       setUpdatingItemId(null);
     }

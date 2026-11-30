@@ -55,6 +55,7 @@ import { ProductPricingSection } from '@/components/vendor/product-pricing-secti
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
 import { useEscapeKey } from '@/hooks/use-escape-key';
+import { askConfirm } from '@/components/ui/notify';
 export interface CategoryOption {
   id: string;
   name: string;
@@ -1579,10 +1580,14 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
   };
 
   // Clear all variants from matrix
-  const handleClearAllVariants = () => {
-    if (confirm('Remove all variants? You can add them again.')) {
-      setVariants([]);
-    }
+  const handleClearAllVariants = async () => {
+    const ok = await askConfirm({
+      title: 'Remove all variants?',
+      message: 'You can add them again.',
+      confirmLabel: 'Remove all',
+      danger: true,
+    });
+    if (ok) setVariants([]);
   };
 
   // Quick sync swatch photo to all sizes of the same color

@@ -21,6 +21,7 @@ import { MediaPickerModal, SelectedMedia } from '@/components/media/media-picker
 import { VendorPageHeader, VendorStats, vendorButton } from '@/components/vendor/vendor-ui';
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
+import { notify } from '@/components/ui/notify';
 export const dynamic = 'force-dynamic';
 
 interface MediaItem {
@@ -104,10 +105,10 @@ export default function VendorMediaPage() {
           refCount: json.referenceCount || 1,
         });
       } else {
-        alert(json.error?.message || 'Unable to delete asset.');
+        notify(json.error?.message || 'Unable to delete asset.');
       }
     } catch {
-      alert('Network error while deleting asset.');
+      notify('Network error while deleting asset.');
     } finally {
       setDeletingId(null);
     }

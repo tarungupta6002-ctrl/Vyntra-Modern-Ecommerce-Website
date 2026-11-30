@@ -19,6 +19,7 @@ import {
 import { ReviewStatus } from '@prisma/client';
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
+import { askConfirm } from '@/components/ui/notify';
 interface ReviewItem {
   id: string;
   productId: string;
@@ -143,7 +144,13 @@ export function CustomerReviewsView() {
   };
 
   const handleDeleteReview = async (reviewId: string) => {
-    if (!window.confirm('Are you sure you want to delete this review?')) return;
+    const ok = await askConfirm({
+      title: 'Delete this review?',
+      message: 'It will be removed from the product page. You cannot undo this.',
+      confirmLabel: 'Delete review',
+      danger: true,
+    });
+    if (!ok) return;
 
     try {
       setDeletingId(reviewId);

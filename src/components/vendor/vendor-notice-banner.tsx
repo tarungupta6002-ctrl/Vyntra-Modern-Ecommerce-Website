@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
+import { notify } from '@/components/ui/notify';
 interface VendorNotice {
   id: string;
   adminEmail: string;
@@ -66,7 +67,7 @@ export function VendorNoticeBanner() {
         await fetchNotices();
       }
     } catch {
-      alert('Network error acknowledging notice');
+      notify('Network error acknowledging notice');
     } finally {
       setAcknowledgingId(null);
     }

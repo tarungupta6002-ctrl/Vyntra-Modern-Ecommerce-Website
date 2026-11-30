@@ -7,6 +7,7 @@ import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { CartDrawer } from '@/components/cart/cart-drawer';
 import { WishlistSignInPromptHost } from '@/components/products/wishlist-sign-in-prompt-host';
+import { NotifyHost } from '@/components/ui/notify';
 import { createClient } from '@/lib/supabase/server';
 import { prisma } from '@/lib/prisma';
 
@@ -37,6 +38,7 @@ export default function RootLayout({
         <WishlistSignInPromptHost />
         <MainContent>{children}</MainContent>
         <Footer />
+        <NotifyHost />
       </body>
     </html>
   );

@@ -32,6 +32,7 @@ import { PageHeader, StatRow, consoleButton, humanize } from '@/components/conso
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
 import { useEscapeKey } from '@/hooks/use-escape-key';
+import { notify, askConfirm } from '@/components/ui/notify';
 interface AdminReturnItem {
   id: string;
   type: string;
@@ -344,25 +345,29 @@ export default function AdminReturnsManagementPage() {
       const json = await res.json();
       if (!res.ok || !json.success) throw new Error(json.error?.message || 'Could not check the refund');
       const o = json.data.outcome;
-      alert(
+      notify(
         o.status === 'initiated'
           ? `Razorpay has the refund (${o.razorpayRefundId}, ${o.gatewayStatus}). It is now recorded.`
           : o.needsReconciliation
           ? `Razorpay could not be reached again (${o.reason}). Try again in a few minutes.`
-          : `Razorpay did not accept the refund: ${o.reason}. You can process the refund again.`
+          : `Razorpay did not accept the refund: ${o.reason}. You can process the refund again.`,
+        o.status === 'initiated' ? 'success' : 'error'
       );
       fetchReturns();
     } catch (err: any) {
-      alert(err.message);
+      notify(err.message);
     } finally {
       setReconcilingId(null);
     }
   };
 
   const handleConfirmDelivery = async (ret: AdminReturnItem) => {
-    if (!confirm(`Confirm delivery for replacement order #${ret.order.orderNumber}? This will mark the request as COMPLETED.`)) {
-      return;
-    }
+    const ok = await askConfirm({
+      title: `Mark replacement order #${ret.order.orderNumber} as delivered?`,
+      message: 'The return request will be marked as completed.',
+      confirmLabel: 'Mark as delivered',
+    });
+    if (!ok) return;
 
     try {
       const res = await fetch(`/api/admin/returns/${ret.id}/delivery`, {
@@ -372,10 +377,10 @@ export default function AdminReturnsManagementPage() {
       if (!res.ok || !json.success) {
         throw new Error(json.error?.message || 'Failed to confirm delivery');
       }
-      alert('Replacement delivery confirmed successfully!');
+      notify('Replacement marked as delivered.', 'success');
       fetchReturns();
     } catch (err: any) {
-      alert(err.message || 'Error confirming delivery');
+      notify(err.message || 'Error confirming delivery');
     }
   };
 

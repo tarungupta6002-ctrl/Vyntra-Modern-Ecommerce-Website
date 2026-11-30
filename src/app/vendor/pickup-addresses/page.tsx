@@ -6,6 +6,7 @@ import { INDIAN_STATES } from '@/lib/vendor/indian-states';
 import { VendorPageHeader, VendorStats, vendorButton } from '@/components/vendor/vendor-ui';
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
+import { askConfirm } from '@/components/ui/notify';
 interface PickupAddress {
   id: string;
   facilityName: string;
@@ -102,7 +103,11 @@ export default function VendorPickupAddressesPage() {
   };
 
   const rowAction = async (a: PickupAddress, action: 'default' | 'delete') => {
-    if (action === 'delete' && !window.confirm(`Remove "${a.facilityName}"?`)) return;
+    if (
+      action === 'delete' &&
+      !(await askConfirm({ title: `Remove "${a.facilityName}"?`, confirmLabel: 'Remove address', danger: true }))
+    )
+      return;
     setBusyId(a.id);
     setRowError(null);
     setNotice(null);

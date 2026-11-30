@@ -23,6 +23,7 @@ import { PageHeader, StatRow, consoleButton, humanize } from '@/components/conso
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
 import { useEscapeKey } from '@/hooks/use-escape-key';
+import { notify } from '@/components/ui/notify';
 export const dynamic = 'force-dynamic';
 
 interface ShipmentItem {
@@ -76,7 +77,7 @@ export default function AdminShipmentsPage() {
 
   const openManageModal = (shipment: ShipmentItem) => {
     if (shipment.status === 'DELIVERED' || shipment.status === 'CANCELLED') {
-      alert(`Consignment #${shipment.orderNumber} is already finalized (${shipment.status}) and cannot be altered.`);
+      notify(`Consignment #${shipment.orderNumber} is already finalized (${shipment.status}) and cannot be altered.`);
       return;
     }
     setEditingShipment(shipment);
@@ -118,10 +119,10 @@ export default function AdminShipmentsPage() {
           fetchShipments();
         }, 1200);
       } else {
-        alert(json.error?.message || 'Failed to update shipment status');
+        notify(json.error?.message || 'Failed to update shipment status');
       }
     } catch (e: any) {
-      alert(e.message || 'Error updating shipment status');
+      notify(e.message || 'Error updating shipment status');
     } finally {
       setIsUpdating(false);
     }
@@ -227,10 +228,10 @@ export default function AdminShipmentsPage() {
           setNoticeSuccess(null);
         }, 1500);
       } else {
-        alert(json.error?.message || 'Failed to issue notice');
+        notify(json.error?.message || 'Failed to issue notice');
       }
     } catch (err: any) {
-      alert(err.message || 'Network error issuing notice');
+      notify(err.message || 'Network error issuing notice');
     } finally {
       setIsSubmittingNotice(false);
     }

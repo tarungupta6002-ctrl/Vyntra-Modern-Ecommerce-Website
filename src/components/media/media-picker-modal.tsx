@@ -19,6 +19,7 @@ import { validateClientImage, CATEGORY_DIMENSION_GUIDELINES } from '@/lib/media/
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
 import { useEscapeKey } from '@/hooks/use-escape-key';
+import { notify } from '@/components/ui/notify';
 export interface SelectedMedia {
   id: string;
   url: string;
@@ -221,10 +222,10 @@ export function MediaPickerModal({
           refCount: json.referenceCount || 1,
         });
       } else {
-        alert(json.error?.message || 'Unable to delete media asset.');
+        notify(json.error?.message || 'Unable to delete media asset.');
       }
     } catch {
-      alert('Network error while deleting media asset.');
+      notify('Network error while deleting media asset.');
     } finally {
       setDeletingId(null);
     }

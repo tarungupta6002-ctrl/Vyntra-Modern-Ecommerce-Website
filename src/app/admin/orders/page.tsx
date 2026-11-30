@@ -26,6 +26,7 @@ import { PageHeader, StatRow, consoleButton, humanize } from '@/components/conso
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
 import { useEscapeKey } from '@/hooks/use-escape-key';
+import { notify } from '@/components/ui/notify';
 interface AdminOrder {
   id: string;
   orderNumber: string;
@@ -100,7 +101,7 @@ export default function AdminOrdersManagementPage() {
     if (!remittanceOrder) return;
 
     if (!remittanceRefInput.trim()) {
-      alert('Please enter a valid courier remittance reference or bank UTR number.');
+      notify('Please enter a valid courier remittance reference or bank UTR number.');
       return;
     }
 
@@ -123,10 +124,10 @@ export default function AdminOrdersManagementPage() {
           fetchOrders();
         }, 1200);
       } else {
-        alert(json.error?.message || 'Failed to confirm COD remittance.');
+        notify(json.error?.message || 'Failed to confirm COD remittance.');
       }
     } catch (e: any) {
-      alert(e.message || 'Error confirming remittance.');
+      notify(e.message || 'Error confirming remittance.');
     } finally {
       setIsSubmittingRemittance(false);
     }

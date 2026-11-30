@@ -20,6 +20,7 @@ import { formatINR } from '@/lib/utils';
 import { PageHeader, StatRow, consoleButton } from '@/components/console/console-ui';
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
+import { notify } from '@/components/ui/notify';
 export const dynamic = 'force-dynamic';
 
 interface SellerOfferItem {
@@ -88,10 +89,10 @@ export default function AdminOffersPage() {
       if (res.ok && json.success) {
         fetchOffers();
       } else {
-        alert(json.error?.message || 'Failed to update offer status.');
+        notify(json.error?.message || 'Failed to update offer status.');
       }
     } catch {
-      alert('Network error while updating offer.');
+      notify('Network error while updating offer.');
     } finally {
       setUpdatingId(null);
     }
