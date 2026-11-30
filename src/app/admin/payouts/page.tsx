@@ -28,6 +28,8 @@ import { PageHeader, StatRow, consoleButton } from '@/components/console/console
 import { CometSpinner } from '@/components/ui/loading-spinner';
 import { useEscapeKey } from '@/hooks/use-escape-key';
 import { notify } from '@/components/ui/notify';
+import { PendingBankAccounts } from '@/components/admin/pending-bank-accounts';
+
 export interface SettledProductItem {
   id: string;
   orderId: string;
@@ -266,7 +268,9 @@ export default function AdminPayoutsPage() {
         }
       />
 
-      <p className="-mt-3 text-xs text-[#565959]">
+      <PendingBankAccounts />
+
+      <p className="text-xs text-[#565959]">
         Tax on commission: <span className="font-semibold text-[#B7791F]">pending CA confirmation</span>. Cash on Delivery items become payable only after the courier remits the cash.
       </p>
 

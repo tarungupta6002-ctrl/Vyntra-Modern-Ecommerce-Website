@@ -160,7 +160,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       }
 
       const result = await prisma.$transaction(async (tx) => {
-        // Generate Unique Official Vyntra Merchant ID (Amazon Seller Token format)
+        // Vyntra's own seller ID, shown to admins. Not a payment provider account.
         const uniqueSellerId = `VYN-SELLER-${Math.floor(10000 + Math.random() * 90000)}`;
 
         // Extract compliance documents (bank & address details)
@@ -184,7 +184,7 @@ export async function PATCH(request: Request, context: RouteContext) {
           },
         });
 
-        // 2. Activate VendorProfile to APPROVED with Unique Merchant ID
+        // 2. Activate VendorProfile to APPROVED with its Vyntra seller ID
         const updatedProfile = await tx.vendorProfile.upsert({
           where: { userId: application.userId },
           create: {

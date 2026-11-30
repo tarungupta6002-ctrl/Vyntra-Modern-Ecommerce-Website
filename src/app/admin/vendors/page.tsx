@@ -38,6 +38,8 @@ import { PageHeader, StatRow, consoleButton } from '@/components/console/console
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
 import { useEscapeKey } from '@/hooks/use-escape-key';
+import { PendingBankAccounts } from '@/components/admin/pending-bank-accounts';
+
 interface VerifiedVendorItem {
   id: string;
   merchantId?: string;
@@ -294,7 +296,7 @@ export default function AdminVendorsPage() {
       const json = await res.json();
       if (json.success) {
         setActionMessage({
-          text: json.message || `"${appToApprove.storeName}" approved and Unique Merchant ID assigned!`,
+          text: json.message || `"${appToApprove.storeName}" approved.`,
           type: 'success',
         });
         setApproveModalOpen(false);
@@ -397,6 +399,8 @@ export default function AdminVendorsPage() {
         title="Vendors"
         description="Approved sellers and new seller applications."
       />
+
+      <PendingBankAccounts />
 
       {/* Primary Top Tab Switcher: Verified Vendors vs Onboarding Applications */}
       <div className="flex overflow-x-auto border-b border-[#D5D9D9] gap-4">
@@ -1049,7 +1053,7 @@ export default function AdminVendorsPage() {
               <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900">
                 <span className="font-bold block text-[11px]">Approval Milestone</span>
                 <p className="text-[11px] mt-0.5 text-blue-800">
-                  Approving this submission generates an official <strong>Unique Merchant ID</strong> (e.g. <span className="tabular-nums font-bold">VYN-SELLER-XXXXX</span>), activates seller privileges, and enables automated payout settlement.
+                  Approving gives the seller a Vyntra seller ID (e.g. <span className="tabular-nums font-bold">VYN-SELLER-XXXXX</span>) and lets them list products. The bank account in this application becomes their payout account; you send payouts from the Payouts page.
                 </p>
               </div>
 
@@ -1187,7 +1191,7 @@ export default function AdminVendorsPage() {
                   <span className="text-[11px] tabular-nums text-[#565959]">
                     /{selectedVendorDossier.storeSlug}
                   </span>
-                  {/* Unique Merchant ID with Copy */}
+                  {/* Vyntra seller ID with copy */}
                   <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-300 tabular-nums text-[11px] font-bold">
                     <span>{selectedVendorDossier.merchantId || `VYN-SELLER-${selectedVendorDossier.id.slice(-5).toUpperCase()}`}</span>
                     <button
@@ -1199,7 +1203,7 @@ export default function AdminVendorsPage() {
                         setTimeout(() => setCopiedId(false), 2000);
                       }}
                       className="p-0.5 hover:text-black transition-colors"
-                      title="Copy Merchant ID"
+                      title="Copy seller ID"
                     >
                       <Copy className="h-3 w-3" />
                     </button>
@@ -1398,7 +1402,7 @@ export default function AdminVendorsPage() {
                     Administrator Authorization
                   </span>
                   <h3 className="font-headline font-bold text-lg text-[#0F1111]">
-                    Approve Merchant Application
+                    Approve seller application
                   </h3>
                 </div>
               </div>
@@ -1450,10 +1454,10 @@ export default function AdminVendorsPage() {
                 <span>Actions Executed Upon Approval:</span>
               </div>
               <ul className="list-disc list-inside space-y-0.5 text-[11px] text-emerald-800 pt-0.5">
-                <li>Official <strong>Unique Merchant ID</strong> (e.g. <span className="tabular-nums font-bold">VYN-SELLER-XXXXX</span>) will be generated.</li>
+                <li>A Vyntra seller ID (e.g. <span className="tabular-nums font-bold">VYN-SELLER-XXXXX</span>) is assigned.</li>
                 <li>Seller status will transition to <strong>APPROVED &amp; ACTIVE</strong>.</li>
                 <li>Storefront product listing &amp; catalog publishing privileges unlock immediately.</li>
-                <li>Automated weekly payout settlements will be enabled.</li>
+                <li>The bank account in the application becomes the payout account. Payouts are sent by hand from the Payouts page.</li>
               </ul>
             </div>
 
@@ -1484,7 +1488,7 @@ export default function AdminVendorsPage() {
                 ) : (
                   <>
                     <Check className="h-3.5 w-3.5 stroke-[3]" />
-                    <span>Confirm Approval &amp; Issue Merchant ID</span>
+                    <span>Approve seller</span>
                   </>
                 )}
               </button>

@@ -303,6 +303,7 @@ export default function AdminVendorDetailPage() {
     );
   }
 
+  // Vyntra's own seller ID (not a payment provider account).
   const merchantId = vendor.payoutBeneficiaryId || `VYN-SELLER-${vendor.id.slice(-5).toUpperCase()}`;
   const masterStock = (vendor.products || []).reduce((acc, p) => {
     return acc + (p.inventories || []).reduce((invAcc, inv) => invAcc + (inv.quantity || 0), 0);
@@ -353,8 +354,8 @@ export default function AdminVendorDetailPage() {
               Seller since{' '}
               {new Date(vendor.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
             </span>
-            <button type="button" onClick={() => copyMerchantId(merchantId)} className="inline-flex items-center gap-1 text-[#007185] hover:underline">
-              {merchantId} {copiedId ? <Check className="h-3.5 w-3.5 text-[#067D62]" /> : <Copy className="h-3.5 w-3.5" />}
+            <button type="button" onClick={() => copyMerchantId(merchantId)} title="Copy seller ID" className="inline-flex items-center gap-1 text-[#007185] hover:underline">
+              Seller ID {merchantId} {copiedId ? <Check className="h-3.5 w-3.5 text-[#067D62]" /> : <Copy className="h-3.5 w-3.5" />}
             </button>
           </span>
         }

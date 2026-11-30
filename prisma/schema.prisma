@@ -287,11 +287,12 @@ model VendorProfile {
   status     VendorStatus @default(PENDING)
   isVerified Boolean      @default(false)
 
-  // Tokenized Payout Details (PCI / RBI Compliant)
-  payoutBeneficiaryId String? // Tokenized contact/fund account ID from payment provider
-  bankName            String? // e.g. "HDFC Bank" for display
-  bankAccountLast4    String? // e.g. "5621" for display only
-  ifscCode            String? // Standard public routing identifier
+  // Payout account, display fields only. The full account is in the approved
+  // VendorBankAccountRequest (or, for older sellers, their seller application).
+  payoutBeneficiaryId String? // Vyntra seller ID shown to admins (VYN-SELLER-XXXXX); not a payment provider token
+  bankName            String? // e.g. "HDFC Bank"
+  bankAccountLast4    String? // e.g. "5621"
+  ifscCode            String?
   payoutsEnabled      Boolean @default(false)
 
   commissionRate Decimal @default(10.00) @db.Decimal(5, 2) // Marketplace commission percentage

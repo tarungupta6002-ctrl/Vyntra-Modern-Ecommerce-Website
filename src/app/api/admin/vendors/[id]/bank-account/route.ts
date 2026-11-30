@@ -3,6 +3,7 @@ import { requireAdmin, handleAuthError } from '@/lib/auth';
 import { apiError, apiSuccess, handleApiError } from '@/lib/api-response';
 import { logAdminAction } from '@/lib/audit';
 import { getPayoutBankForAdmin, last4 } from '@/lib/vendor/bank-account';
+import { sendBankAccountReviewEmail } from '@/lib/email/bank-account-notifications';
 
 export const dynamic = 'force-dynamic';
 
@@ -85,6 +86,9 @@ export async function POST(request: Request, context: RouteContext) {
       action: action === 'approve' ? 'BANK_ACCOUNT_APPROVED' : 'BANK_ACCOUNT_REJECTED',
       details: { requestId: req.id, bankName: req.bankName, last4: last4(req.accountNumber), ifsc: req.ifsc, note: note || null },
     });
+
+    // Tell the seller; email problems never undo the review.
+    await sendBankAccountReviewEmail(req.id);
 
     return apiSuccess(await state(vendorId));
   } catch (err) {

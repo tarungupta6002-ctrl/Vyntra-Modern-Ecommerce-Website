@@ -29,6 +29,8 @@ import { PageHeader, StatRow, consoleButton } from '@/components/console/console
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
 import { useEscapeKey } from '@/hooks/use-escape-key';
+import { PendingBankAccounts } from '@/components/admin/pending-bank-accounts';
+
 interface AdminKPIs {
   totalCustomers: number;
   totalVendors: number;
@@ -123,6 +125,8 @@ export default function AdminOverviewPage() {
           </>
         }
       />
+
+      <PendingBankAccounts />
 
       {/* Pending Application Alert Banner */}
       {kpis && kpis.pendingApplications > 0 && (
@@ -223,7 +227,7 @@ export default function AdminOverviewPage() {
               <thead>
                 <tr className="border-b border-[#D5D9D9] text-[#565959] text-[10px]">
                   <th className="pb-3 font-bold">Storefront Name</th>
-                  <th className="pb-3 font-bold">Owner / Merchant</th>
+                  <th className="pb-3 font-bold">Owner / Seller ID</th>
                   <th className="pb-3 font-bold">Verification Status</th>
                   <th className="pb-3 font-bold text-center">Commission</th>
                   <th className="pb-3 font-bold text-center">Live Products</th>
@@ -488,7 +492,7 @@ export default function AdminOverviewPage() {
                   <span className="text-[11px] tabular-nums text-[#565959]">
                     /{selectedVendor.storeSlug}
                   </span>
-                  {/* Unique Merchant ID with Copy */}
+                  {/* Vyntra seller ID with copy */}
                   <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-300 tabular-nums text-[11px] font-bold">
                     <span>{selectedVendor.merchantId || `VYN-SELLER-${selectedVendor.id.slice(-5).toUpperCase()}`}</span>
                     <button
@@ -500,7 +504,7 @@ export default function AdminOverviewPage() {
                         setTimeout(() => setCopiedId(false), 2000);
                       }}
                       className="p-0.5 hover:text-black transition-colors"
-                      title="Copy Merchant ID"
+                      title="Copy seller ID"
                     >
                       <Copy className="h-3 w-3" />
                     </button>
