@@ -38,7 +38,7 @@ export async function POST(request: Request) {
     // Verify vendor exists
     const vendor = await prisma.vendorProfile.findUnique({
       where: { id: vendorId },
-      select: { id: true, storeName: true },
+      select: { id: true, storeName: true, bankAccountLast4: true },
     });
 
     if (!vendor) {
@@ -177,6 +177,9 @@ export async function POST(request: Request) {
         // Step 5: Determine settlement mode & enforce validation
         const isInternalOffset = payoutNetAmount === 0;
 
+        if (!isInternalOffset && !vendor.bankAccountLast4) {
+          throw new Error('NO_PAYOUT_BANK');
+        }
         if (!isInternalOffset) {
           // Positive payout requires genuine bank settlement reference (UTR >= 6 chars)
           if (!rawRef || rawRef.length < 6 || rawRef.length > 60) {
@@ -302,6 +305,14 @@ export async function POST(request: Request) {
         400,
         null,
         'ZERO_EARNINGS'
+      );
+    }
+    if (error.message === 'NO_PAYOUT_BANK') {
+      return apiError(
+        'This seller has no approved payout bank account. Approve one on the seller page first.',
+        400,
+        null,
+        'NO_PAYOUT_BANK'
       );
     }
     if (error.message === 'INVALID_BANK_UTR') {

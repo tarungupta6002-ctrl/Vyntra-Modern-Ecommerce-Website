@@ -82,6 +82,13 @@ enum AddressType {
 }
 
 
+enum BankAccountRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  WITHDRAWN
+}
+
 enum PayoutSettlementType {
   BANK_TRANSFER
   INTERNAL_OFFSET
@@ -308,11 +315,33 @@ model VendorProfile {
   shipments             VendorShipment[]
   ownedBrands           Brand[]                      @relation("BrandOwner")
   mediaAssets           MediaAsset[]
+  bankAccountRequests   VendorBankAccountRequest[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([storeSlug])
+  @@index([status])
+}
+
+/// A seller's payout bank account, added or changed by the seller and checked by an admin.
+/// The latest APPROVED row is the account payouts are sent to.
+model VendorBankAccountRequest {
+  id                String                   @id @default(cuid())
+  vendorId          String
+  vendor            VendorProfile            @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  accountHolderName String
+  accountNumber     String
+  ifsc              String
+  bankName          String
+  status            BankAccountRequestStatus @default(PENDING)
+  reviewNote        String?
+  reviewedById      String?
+  reviewedAt        DateTime?
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
+
+  @@index([vendorId, status])
   @@index([status])
 }
 

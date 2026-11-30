@@ -37,6 +37,8 @@ import { PageHeader, StatRow, consoleButton, humanize } from '@/components/conso
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
 import { useEscapeKey } from '@/hooks/use-escape-key';
+import { AdminVendorBankPanel } from '@/components/admin/admin-vendor-bank-panel';
+import { notify } from '@/components/ui/notify';
 interface VariantItem {
   id: string;
   sku: string;
@@ -206,10 +208,10 @@ export default function AdminVendorDetailPage() {
           setTargetProduct(null);
         }, 1800);
       } else {
-        alert(json.error?.message || 'Failed to issue notice');
+        notify(json.error?.message || 'Failed to issue notice');
       }
     } catch (err: any) {
-      alert(err.message || 'Network error issuing notice');
+      notify(err.message || 'Network error issuing notice');
     } finally {
       setIsSubmittingNotice(false);
     }
@@ -855,48 +857,7 @@ export default function AdminVendorDetailPage() {
             </div>
           </div>
 
-          {/* Bank Settlement Account */}
-          <div className="bg-white rounded-xl border border-[#D5D9D9] p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#D5D9D9]">
-              <div className="flex items-center gap-2">
-                <CreditCard className="h-5 w-5 text-amber-600" />
-                <h2 className="text-base font-bold font-headline text-[#0F1111]">
-                  Bank Settlement &amp; Payout Account
-                </h2>
-              </div>
-              <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${
-                vendor.payoutsEnabled ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
-              }`}>
-                {vendor.payoutsEnabled ? 'Payouts Active' : 'Setup Required'}
-              </span>
-            </div>
-
-            <div className="space-y-3 text-xs">
-              <div>
-                <span className="text-[#565959] block text-[11px]">Settlement Beneficiary Bank:</span>
-                <span className="font-bold text-sm text-[#0F1111]">{vendor.bankName || 'Not configured'}</span>
-              </div>
-              <div>
-                <span className="text-[#565959] block text-[11px]">IFSC Code:</span>
-                <span className="tabular-nums font-bold text-xs text-[#0F1111]">{vendor.ifscCode || 'N/A'}</span>
-              </div>
-              <div>
-                <span className="text-[#565959] block text-[11px]">Bank Account Number (Tokenized):</span>
-                <span className="tabular-nums font-bold text-xs text-[#0F1111]">
-                  •••• •••• •••• {vendor.bankAccountLast4 || 'XXXX'}
-                </span>
-              </div>
-              <div>
-                <span className="text-[#565959] block text-[11px]">Merchant Beneficiary ID:</span>
-                <span className="tabular-nums font-bold text-xs text-amber-900 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                  {merchantId}
-                </span>
-              </div>
-              <div className="p-3 rounded-xl bg-[#F7F8F8] border border-[#E3E6E6] text-[11px] text-[#565959]">
-                💡 Settlements are credited every Tuesday and Friday directly via automated NEFT to the linked bank account after deducting standard marketplace commission ({vendor.commissionRate}%).
-              </div>
-            </div>
-          </div>
+          <AdminVendorBankPanel vendorId={vendorId} />
         </div>
       )}
 

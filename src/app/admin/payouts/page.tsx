@@ -27,6 +27,7 @@ import { PageHeader, StatRow, consoleButton } from '@/components/console/console
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
 import { useEscapeKey } from '@/hooks/use-escape-key';
+import { notify } from '@/components/ui/notify';
 export interface SettledProductItem {
   id: string;
   orderId: string;
@@ -199,7 +200,7 @@ export default function AdminPayoutsPage() {
         fetchAdminPayouts();
       }, 1200);
     } catch (err: any) {
-      alert(err.message);
+      notify(err.message);
     } finally {
       setIsUpdatingCommission(false);
     }
@@ -620,17 +621,7 @@ export default function AdminPayoutsPage() {
                   <span className="text-[#565959]">Vendor Store:</span>
                   <span className="font-bold text-[#0F1111]">{settlementVendor.storeName}</span>
                 </div>
-                <div className="flex justify-between items-center gap-3">
-                  <span className="text-[#565959]">Pay to:</span>
-                  {settlementVendor.bankAccountLast4 ? (
-                    <span className="text-right font-bold text-[#0F1111]">
-                      {settlementVendor.bankName || 'Bank account'} •••• {settlementVendor.bankAccountLast4}
-                      {settlementVendor.ifscCode ? <span className="ml-1 font-normal text-[#565959]">IFSC {settlementVendor.ifscCode}</span> : null}
-                    </span>
-                  ) : (
-                    <span className="text-right font-bold text-rose-600">No bank account on file</span>
-                  )}
-                </div>
+                <PayToAccount vendorId={settlementVendor.vendorId} />
                 <div className="flex justify-between items-center">
                   <span className="text-[#565959]">Eligible Delivered Items:</span>
                   <span className="font-bold text-[#007185]">{settlementVendor.eligibleItemCount} items</span>
@@ -1127,6 +1118,59 @@ export default function AdminPayoutsPage() {
             </div>
           </div>
         </div>
+      )}
+    </div>
+  );
+}
+
+/** The seller's full approved payout account, fetched only when the payout form is open. */
+function PayToAccount({ vendorId }: { vendorId: string }) {
+  const [state, setState] = useState<
+    | { status: 'loading' }
+    | { status: 'error'; message: string }
+    | { status: 'ready'; current: { accountHolderName: string; accountNumber: string; ifsc: string; bankName: string } | null; pending: boolean }
+  >({ status: 'loading' });
+
+  useEffect(() => {
+    let alive = true;
+    fetch(`/api/admin/vendors/${vendorId}/bank-account`, { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((j) => {
+        if (!alive) return;
+        if (!j?.success) throw new Error(j?.error?.message || 'Could not load the bank account.');
+        setState({ status: 'ready', current: j.data.current, pending: !!j.data.pending });
+      })
+      .catch((e) => alive && setState({ status: 'error', message: e.message }));
+    return () => {
+      alive = false;
+    };
+  }, [vendorId]);
+
+  return (
+    <div className="space-y-1 pt-1 border-t border-[#EAEDED]">
+      <span className="text-[#565959]">Pay to:</span>
+      {state.status === 'loading' && <p className="text-[#565959]">Loading bank account…</p>}
+      {state.status === 'error' && <p className="font-bold text-rose-600">{state.message}</p>}
+      {state.status === 'ready' && state.current && (
+        <p className="font-bold text-[#0F1111] tabular-nums">
+          {state.current.accountHolderName} · {state.current.accountNumber} · IFSC {state.current.ifsc} · {state.current.bankName}
+        </p>
+      )}
+      {state.status === 'ready' && !state.current && (
+        <p className="font-bold text-rose-600">
+          No approved bank account.{' '}
+          <Link href={`/admin/vendors/${vendorId}`} className="underline">
+            {state.pending ? 'Review the account the seller sent' : 'Open seller page'}
+          </Link>
+        </p>
+      )}
+      {state.status === 'ready' && state.current && state.pending && (
+        <p className="text-amber-700">
+          The seller sent a new account that is not approved yet.{' '}
+          <Link href={`/admin/vendors/${vendorId}`} className="underline">
+            Review it
+          </Link>
+        </p>
       )}
     </div>
   );

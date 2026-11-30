@@ -178,10 +178,18 @@ export default function VendorPayoutsPage() {
               <span className="font-semibold text-[#0F1111]">
                 {data.payoutAccount.bankName || 'your bank account'} ending {data.payoutAccount.last4}
               </span>
-              {data.payoutAccount.ifsc ? ` (IFSC ${data.payoutAccount.ifsc})` : ''}. Each payout shows the bank UTR so you can match it in your statement.
+              {data.payoutAccount.ifsc ? ` (IFSC ${data.payoutAccount.ifsc})` : ''}. Each payout shows the bank UTR so you can match it in your statement.{' '}
+              <Link href="/vendor/bank-account" className="font-semibold text-[#007185] hover:underline">
+                Change account
+              </Link>
             </>
           ) : (
-            <span className="font-semibold text-rose-600">No bank account on file for payouts. Contact Vyntra support to add one.</span>
+            <span className="font-semibold text-rose-600">
+              No approved bank account, so payouts can&apos;t be sent yet.{' '}
+              <Link href="/vendor/bank-account" className="text-[#007185] underline">
+                Add your bank account
+              </Link>
+            </span>
           )}
         </p>
       )}

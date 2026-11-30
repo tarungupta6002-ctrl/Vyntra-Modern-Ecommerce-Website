@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Image as ImageIcon, MapPin, Package, RotateCcw, Store, Truck, Wallet } from 'lucide-react';
+import { Image as ImageIcon, Landmark, MapPin, Package, RotateCcw, Store, Truck, Wallet } from 'lucide-react';
 import { ConsoleShell, type ConsoleNavGroup } from '@/components/console/console-shell';
 
 export interface VendorShellIdentity {
@@ -27,7 +27,13 @@ const NAV: ConsoleNavGroup[] = [
     ],
   },
   { label: 'Payments', items: [{ name: 'Earnings & payouts', href: '/vendor/payouts', icon: Wallet }] },
-  { label: 'Settings', items: [{ name: 'Pickup addresses', href: '/vendor/pickup-addresses', icon: MapPin }] },
+  {
+    label: 'Settings',
+    items: [
+      { name: 'Pickup addresses', href: '/vendor/pickup-addresses', icon: MapPin },
+      { name: 'Payout bank account', href: '/vendor/bank-account', icon: Landmark },
+    ],
+  },
 ];
 
 /** Seller Central frame. */
