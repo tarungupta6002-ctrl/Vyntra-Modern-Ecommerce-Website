@@ -121,6 +121,20 @@ export async function GET(request: Request) {
       orderBy: { createdAt: 'desc' },
     });
 
+    // Units sold but not shipped yet: still in the seller's hands, no longer available to sell.
+    // (Stock is reduced when an order is placed, so "in hand" = available + waiting to ship.)
+    const waiting = await prisma.orderItem.groupBy({
+      by: ['productId'],
+      where: {
+        vendorId: auth.vendorProfileId,
+        productId: { in: products.map((p) => p.id) },
+        status: { in: ['PENDING', 'PROCESSING'] },
+        order: { status: { not: 'CANCELLED' }, paymentStatus: { not: 'FAILED' } },
+      },
+      _sum: { quantity: true },
+    });
+    const waitingByProduct = new Map(waiting.map((w) => [w.productId, w._sum.quantity || 0]));
+
     const formatted = products.map((prod) => {
       const isOriginalCreator = prod.vendorId === auth.vendorProfileId;
       const myOffer = prod.sellerOffers?.[0];
@@ -173,6 +187,7 @@ export async function GET(request: Request) {
         image: primaryImage,
         images: prod.images,
         totalStock,
+        waitingToShip: waitingByProduct.get(prod.id) || 0,
         variantsCount: prod.variants.length,
         rating: prod.rating,
         reviewCount: prod.reviewCount,
@@ -223,6 +238,7 @@ export async function GET(request: Request) {
       drafts: summarySource.filter((p) => !p.isPublished && p.reviewStatus !== 'PENDING').length,
       inReview: summarySource.filter((p) => !p.isPublished && p.reviewStatus === 'PENDING').length,
       unitsInStock: summarySource.reduce((sum, p) => sum + p.totalStock, 0),
+      waitingToShip: formatted.reduce((sum, p) => sum + p.waitingToShip, 0),
     };
 
     return apiSuccess(formatted, { summary });

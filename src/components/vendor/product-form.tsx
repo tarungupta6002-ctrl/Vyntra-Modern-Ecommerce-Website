@@ -1804,6 +1804,11 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
           return Boolean(mod.imageUrl?.trim());
         }
 
+        if (mod.type === 'feature_carousel') {
+          mod.cards = (mod.cards || []).filter((c) => Boolean(c.imageUrl?.trim()));
+          return mod.cards.length > 0;
+        }
+
         if (mod.type === 'image_text_split') {
           return Boolean(mod.imageUrl?.trim() || mod.description?.trim());
         }
@@ -3862,7 +3867,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
             <label htmlFor="ld-weight" className="block text-sm font-semibold text-[#0F1111]">
               Package weight (grams) <span className="text-[#B12704]">*</span>
             </label>
-            <input id="ld-weight" type="number" min="1" step="1" inputMode="numeric" value={listingDetails.packageWeightGrams} onChange={setDetail('packageWeightGrams')} placeholder="With the box, e.g. 2600" className={`${inputClass} tabular-nums`} />
+            <input id="ld-weight" type="number" min="1" step="any" inputMode="decimal" value={listingDetails.packageWeightGrams} onChange={setDetail('packageWeightGrams')} placeholder="With the box, e.g. 2600" className={`${inputClass} tabular-nums`} />
           </div>
           <div className="space-y-1">
             <span className="block text-sm font-semibold text-[#0F1111]">

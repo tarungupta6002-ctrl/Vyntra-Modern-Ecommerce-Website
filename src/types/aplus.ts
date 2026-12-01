@@ -15,7 +15,8 @@ export type APlusModuleType =
   | 'product_highlights'
   | 'care_and_size'
   | 'brand_story'
-  | 'promo_banner';
+  | 'promo_banner'
+  | 'feature_carousel';
 
 /**
  * Text the A+ builder used to pre-fill into new modules. Older listings saved it as if the
@@ -45,6 +46,8 @@ export function cleanAplusText(value?: string | null): string {
 
 export interface APlusFeatureCard {
   id: string;
+  /** Feature carousel: the short tab name (falls back to the title). */
+  label?: string;
   title: string;
   description: string;
   imageUrl?: string;

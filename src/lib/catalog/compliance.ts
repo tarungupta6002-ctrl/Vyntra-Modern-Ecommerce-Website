@@ -137,8 +137,12 @@ export function parseCompliance(body: any, submitting: boolean): { data: Complia
   if (data.gstRatePercent !== null && !GST_RATES.includes(data.gstRatePercent as (typeof GST_RATES)[number])) {
     return { data, error: 'Choose a GST rate from the list.' };
   }
-  if (data.packageWeightGrams !== null && (!Number.isInteger(data.packageWeightGrams) || data.packageWeightGrams <= 0 || data.packageWeightGrams > 200000)) {
-    return { data, error: 'Package weight should be in grams, between 1 and 200000.' };
+  // Grams are stored whole: 84.7 g becomes 85 g.
+  if (data.packageWeightGrams !== null && !Number.isNaN(data.packageWeightGrams)) {
+    data.packageWeightGrams = Math.round(data.packageWeightGrams);
+  }
+  if (data.packageWeightGrams !== null && (Number.isNaN(data.packageWeightGrams) || data.packageWeightGrams < 1 || data.packageWeightGrams > 200000)) {
+    return { data, error: 'Package weight should be a number of grams between 1 and 200000 (for example 254 for 254 g, or 2600 for 2.6 kg).' };
   }
   for (const [key, label] of [
     ['packageLengthCm', 'length'],

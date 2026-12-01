@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import {
   Sparkles,
+  GalleryHorizontal,
   Plus,
   Trash2,
   ChevronUp,
@@ -91,6 +92,12 @@ const MODULE_DEFINITIONS: Array<{
     icon: BookOpen,
   },
   {
+    type: 'feature_carousel',
+    title: 'Feature carousel',
+    desc: 'Tabs across the top; each tab shows a large photo with a heading and short text (2 to 6 features).',
+    icon: GalleryHorizontal,
+  },
+  {
     type: 'promo_banner',
     title: 'Brand banner',
     desc: 'A wide graphic for your brand or collection.',
@@ -127,7 +134,7 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
   const handleUpdateCard = (modIdx: number, cardIdx: number, patch: Partial<APlusFeatureCard>) => {
     const mod = aplusData.modules[modIdx];
     if (!mod) return;
-    const count = mod.type === 'feature_cards_4' ? 4 : 3;
+    const count = mod.type === 'feature_carousel' ? Math.max((mod.cards || []).length, cardIdx + 1) : mod.type === 'feature_cards_4' ? 4 : 3;
     const cards: APlusFeatureCard[] = Array.from({ length: count }, (_, i) => {
       const c = (mod.cards || [])[i];
       return c ? { ...c } : { id: `card-${Date.now()}-${i}`, title: '', description: '', imageUrl: '' };
@@ -171,6 +178,8 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
     } else if (type === 'craftsmanship_story') {
       // Facts start empty: only numbers the seller can stand behind are shown.
       newMod.stats = [];
+    } else if (type === 'feature_carousel') {
+      newMod.cards = [0, 1, 2].map((i) => ({ id: `slide-${Date.now()}-${i}`, label: '', title: '', description: '', imageUrl: '' }));
     } else if (type === 'brand_story') {
       // Starts empty: shoppers should only ever read what the seller wrote.
       newMod.title = '';
@@ -228,6 +237,7 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
         return hasImg;
       }
       if (mod.type === 'hero_banner') return Boolean(mod.imageUrl?.trim());
+      if (mod.type === 'feature_carousel') return (mod.cards || []).some((c) => Boolean(c.imageUrl?.trim()));
       if (mod.type === 'lifestyle_gallery') {
         return Boolean(mod.imageUrl?.trim() || mod.secondaryImageUrl?.trim() || mod.tertiaryImageUrl?.trim());
       }
@@ -241,6 +251,7 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
       return !(mod.cards || []).some((c) => Boolean(c.imageUrl?.trim())) && !mod.imageUrl?.trim();
     }
     if (mod.type === 'hero_banner') return !mod.imageUrl?.trim();
+    if (mod.type === 'feature_carousel') return !(mod.cards || []).some((c) => Boolean(c.imageUrl?.trim()));
     return false;
   });
 
@@ -353,6 +364,8 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
                   ? !(mod.cards || []).some((c) => Boolean(c.imageUrl?.trim())) && !mod.imageUrl?.trim()
                   : mod.type === 'hero_banner'
                   ? !mod.imageUrl?.trim()
+                  : mod.type === 'feature_carousel'
+                  ? !(mod.cards || []).some((c) => Boolean(c.imageUrl?.trim()))
                   : false;
               return (
                 <div
@@ -432,6 +445,7 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
                   </div>
 
                   {/* Image URL */}
+                  {mod.type !== 'feature_carousel' && (
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">
                       <label className="block text-xs font-bold text-[#565959]">
@@ -456,6 +470,7 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
                       className="w-full px-2.5 py-1.5 border border-[#E3DDEA] rounded-lg tabular-nums text-xs bg-white"
                     />
                   </div>
+                  )}
 
                   {/* Subtitle / Badge (if applicable) */}
                   {(mod.type === 'hero_banner' || mod.type === 'image_text_split') && (
@@ -517,6 +532,104 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
                         placeholder="e.g. Auto-cleans the outdoor unit every 8 hours for steady cooling."
                         className="w-full px-2.5 py-1.5 border border-[#E3DDEA] rounded-lg bg-white"
                       />
+                    </div>
+                  )}
+
+                  {/* Feature carousel: tab name, photo, heading and text for each slide */}
+                  {mod.type === 'feature_carousel' && (
+                    <div className="md:col-span-2 space-y-3">
+                      <p className="text-xs font-bold text-[#565959]">
+                        Slides (2 to 6). Wide photos such as 1464 × 600 look best; keep the left side calm so the text stays readable.
+                      </p>
+                      {(mod.cards || []).map((slide, si) => (
+                        <div key={slide.id || si} className="grid grid-cols-1 gap-3 rounded-xl border border-[#E3DDEA] bg-white p-3 sm:grid-cols-[160px_1fr]">
+                          <div className="space-y-2">
+                            {slide.imageUrl ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={slide.imageUrl} alt="" className="aspect-[16/9] w-full rounded-lg bg-[#F8F6FB] object-cover" />
+                            ) : (
+                              <div className="grid aspect-[16/9] w-full place-items-center rounded-lg border border-dashed border-[#E3DDEA] bg-[#F8F6FB] text-xs text-[#565959]">
+                                No photo yet
+                              </div>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => openPickerForModule(idx, `card:${si}`)}
+                              className="flex items-center gap-1 text-xs font-bold text-[#6A35A8] hover:underline"
+                            >
+                              <FolderOpen className="h-3 w-3" />
+                              <span>Media Library</span>
+                            </button>
+                          </div>
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-bold text-[#0F1111]">Slide {si + 1}</span>
+                              {(mod.cards || []).length > 2 && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleUpdateModule(idx, { cards: (mod.cards || []).filter((_, k) => k !== si) })}
+                                  className="text-xs font-semibold text-[#B12704] hover:underline"
+                                >
+                                  Remove slide
+                                </button>
+                              )}
+                            </div>
+                            <input
+                              type="url"
+                              value={slide.imageUrl || ''}
+                              onChange={(e) => handleUpdateCard(idx, si, { imageUrl: e.target.value })}
+                              placeholder="Photo link, or pick from Media Library"
+                              aria-label={`Slide ${si + 1} photo link`}
+                              className="w-full rounded-lg border border-[#E3DDEA] bg-white px-2.5 py-1.5 text-xs"
+                            />
+                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                              <input
+                                type="text"
+                                maxLength={30}
+                                value={slide.label || ''}
+                                onChange={(e) => handleUpdateCard(idx, si, { label: e.target.value })}
+                                placeholder="Tab name, e.g. Carrying case"
+                                aria-label={`Slide ${si + 1} tab name`}
+                                className="w-full rounded-lg border border-[#E3DDEA] bg-white px-2.5 py-1.5 text-sm"
+                              />
+                              <input
+                                type="text"
+                                maxLength={60}
+                                value={slide.title || ''}
+                                onChange={(e) => handleUpdateCard(idx, si, { title: e.target.value })}
+                                placeholder="Heading, e.g. Premium carrying case"
+                                aria-label={`Slide ${si + 1} heading`}
+                                className="w-full rounded-lg border border-[#E3DDEA] bg-white px-2.5 py-1.5 text-sm font-semibold"
+                              />
+                            </div>
+                            <textarea
+                              rows={2}
+                              maxLength={240}
+                              value={slide.description || ''}
+                              onChange={(e) => handleUpdateCard(idx, si, { description: e.target.value })}
+                              placeholder="Two or three lines about this feature"
+                              aria-label={`Slide ${si + 1} text`}
+                              className="w-full rounded-lg border border-[#E3DDEA] bg-white px-2.5 py-1.5 text-xs"
+                            />
+                          </div>
+                        </div>
+                      ))}
+                      {(mod.cards || []).length < 6 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleUpdateModule(idx, {
+                              cards: [
+                                ...(mod.cards || []),
+                                { id: `slide-${Date.now()}`, label: '', title: '', description: '', imageUrl: '' },
+                              ],
+                            })
+                          }
+                          className="inline-flex items-center gap-1 text-sm font-semibold text-[#6A35A8] hover:underline"
+                        >
+                          <Plus className="h-4 w-4" /> Add a slide
+                        </button>
+                      )}
                     </div>
                   )}
 

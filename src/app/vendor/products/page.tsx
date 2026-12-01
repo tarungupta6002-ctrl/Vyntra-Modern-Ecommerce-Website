@@ -45,6 +45,8 @@ interface VendorProduct {
   image: string;
   images: Array<{ id: string; url: string; isPrimary: boolean }>;
   totalStock: number;
+  /** Sold, not shipped yet: still in hand but no longer available. */
+  waitingToShip?: number;
   variantsCount: number;
   rating: number;
   reviewCount: number;
@@ -95,7 +97,7 @@ function VendorProductsContent() {
   const [sessionLoading, setSessionLoading] = useState(true);
   const [isCheckingStatus, setIsCheckingStatus] = useState(false);
   const [products, setProducts] = useState<VendorProduct[]>([]);
-  const [summary, setSummary] = useState<{ listings: number; live: number; drafts: number; inReview?: number; unitsInStock: number } | null>(null);
+  const [summary, setSummary] = useState<{ listings: number; live: number; drafts: number; inReview?: number; unitsInStock: number; waitingToShip?: number } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft'>('all');
@@ -560,7 +562,12 @@ function VendorProductsContent() {
           { label: 'Live', value: publishedCount, tone: 'good' },
           { label: 'In review', value: summary?.inReview ?? products.filter((p) => p.reviewStatus === 'PENDING').length },
           { label: 'Drafts', value: draftCount, tone: draftCount > 0 ? 'warn' : 'neutral' },
-          { label: 'Units in stock', value: totalStockUnits },
+          { label: 'Units available', value: totalStockUnits, hint: 'Shoppers can buy these' },
+          {
+            label: 'Waiting to ship',
+            value: summary?.waitingToShip ?? products.reduce((sum, p) => sum + (p.waitingToShip || 0), 0),
+            hint: 'Sold, still with you',
+          },
         ]}
       />
 
@@ -737,8 +744,13 @@ function VendorProductsContent() {
                             : 'bg-red-50 text-[#B12704]'
                         }`}
                       >
-                        {prod.totalStock > 0 ? `${prod.totalStock} in stock` : 'Out of stock'}
+                        {prod.totalStock > 0 ? `${prod.totalStock} available` : 'Out of stock'}
                       </span>
+                      {(prod.waitingToShip || 0) > 0 && (
+                        <p className="mt-1 whitespace-nowrap text-[11px] text-[#565959]">
+                          {prod.waitingToShip} waiting to ship · {prod.totalStock + (prod.waitingToShip || 0)} in hand
+                        </p>
+                      )}
                     </td>
 
                     {/* Status Column */}

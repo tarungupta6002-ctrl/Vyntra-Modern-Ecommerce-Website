@@ -17,6 +17,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { APlusData, APlusModule, cleanAplusText } from '@/types/aplus';
+import { AplusFeatureCarousel } from '@/components/products/aplus-feature-carousel';
 
 interface APlusContentDisplayProps {
   aplus: APlusData;
@@ -98,6 +99,11 @@ export function APlusContentDisplay({ aplus, brandName = 'Vyntra Artisan', brand
         if (seenSignatures.has(signature)) return false;
         seenSignatures.add(signature);
         return true;
+      }
+
+      // Feature carousel: needs at least one slide with a photo
+      if (mod.type === 'feature_carousel') {
+        return (mod.cards || []).some((c) => Boolean(c.imageUrl?.trim()));
       }
 
       // 4. Lifestyle Gallery
@@ -619,6 +625,9 @@ function renderModule(mod: APlusModule, brandName: string) {
           </div>
         </div>
       );
+
+    case 'feature_carousel':
+      return <AplusFeatureCarousel mod={mod} />;
 
     default:
       return null;
