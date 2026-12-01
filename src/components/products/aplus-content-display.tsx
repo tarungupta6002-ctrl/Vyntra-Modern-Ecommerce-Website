@@ -94,7 +94,7 @@ export function APlusContentDisplay({ aplus, brandName = 'Vyntra Artisan', brand
         if (!mod.imageUrl?.trim() && !mod.description?.trim()) {
           return false;
         }
-        const signature = `split-${mod.imageUrl || ''}-${mod.title || ''}`;
+        const signature = `split-${mod.imageUrl || ''}-${mod.title || ''}-${mod.description || ''}`;
         if (seenSignatures.has(signature)) return false;
         seenSignatures.add(signature);
         return true;

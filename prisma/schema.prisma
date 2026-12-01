@@ -456,6 +456,9 @@ model Product {
   reviewSubmittedAt DateTime?
   reviewedAt        DateTime?
   reviewedById      String?
+  // Content an approved listing's seller changed afterwards (photos, description...), for an admin to check.
+  changedAfterReviewAt DateTime?
+  changedFields        String[]  @default([])
   isCustomized  Boolean  @default(false) // NORMAL/READY-MADE vs CUSTOMIZED/MADE-TO-ORDER
   rating        Float    @default(0)
   reviewCount   Int      @default(0)
@@ -490,6 +493,7 @@ model Product {
   @@index([vendorId])
   @@index([isPublished])
   @@index([reviewStatus])
+  @@index([changedAfterReviewAt])
 }
 
 model ProductVariant {

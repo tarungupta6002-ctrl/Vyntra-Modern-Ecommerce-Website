@@ -264,6 +264,8 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+  // A live listing's title, brand and category are fixed (the server refuses changes); other details stay editable.
+  const listingLocked = mode === 'edit' && Boolean(initialData?.isPublished);
   // Listings go live only after Vyntra approves them; an approved one can be published straight away.
   const reviewStatus: string = initialData?.reviewStatus || 'NOT_SUBMITTED';
   const publishLabel = reviewStatus === 'APPROVED' ? (mode === 'create' ? 'Publish' : 'Save and publish') : 'Send for review';
@@ -597,6 +599,12 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
     };
   }, [categoryId, byId, getCategoryAncestry]);
 
+  // Once a category is chosen, its department decides the product type; the title is only a hint
+  // before that (otherwise "Laptops & Ultrabooks" looked like books, "…with speakers" like audio).
+  const categoryRoot = activeCategory?.trail?.[0]?.slug || '';
+  const titleHint = (t: string) => (activeCategory ? '' : (t || '').toLowerCase());
+  const inDepartment = (...roots: string[]) => !categoryRoot || roots.includes(categoryRoot);
+
   /** The chosen category is a final one (no sub-categories), as listing pages require. */
   const isFinalCategory = Boolean(categoryId) && (childrenMap.get(categoryId) || []).length === 0;
 
@@ -637,7 +645,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
     const slug = (activeCategory?.slug || '').toLowerCase();
     const name = (activeCategory?.name || '').toLowerCase();
     const fullPath = (activeCategory?.fullPath || '').toLowerCase();
-    return (
+    return inDepartment('fashion') && (
       slug.includes('saree') ||
       name.includes('saree') ||
       fullPath.includes('saree') ||
@@ -652,15 +660,15 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
       slug.includes('wallet') ||
       name.includes('wallet')
     );
-  }, [activeCategory]);
+  }, [activeCategory, categoryRoot]);
 
   const isFootwearCategory = React.useMemo(() => {
     const slug = (activeCategory?.slug || '').toLowerCase();
     const name = (activeCategory?.name || '').toLowerCase();
     const fullPath = (activeCategory?.fullPath || '').toLowerCase();
     const pathStr = selectedPath.join(' ').toLowerCase();
-    const titleLower = (title || '').toLowerCase();
-    return (
+    const titleLower = titleHint(title);
+    return inDepartment('fashion') && (
       slug.includes('shoe') ||
       slug.includes('footwear') ||
       slug.includes('sneaker') ||
@@ -683,14 +691,14 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
       titleLower.includes('sandal') ||
       titleLower.includes('footwear')
     );
-  }, [activeCategory, selectedPath, title]);
+  }, [activeCategory, selectedPath, title, categoryRoot]);
 
   const isAudioCategory = React.useMemo(() => {
     const slug = (activeCategory?.slug || '').toLowerCase();
     const name = (activeCategory?.name || '').toLowerCase();
     const pathStr = selectedPath.join(' ').toLowerCase();
-    const titleLower = (title || '').toLowerCase();
-    return (
+    const titleLower = titleHint(title);
+    return inDepartment('electronics') && (
       slug.includes('headphone') ||
       slug.includes('earphone') ||
       slug.includes('earbud') ||
@@ -715,14 +723,14 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
       titleLower.includes('over ear') ||
       titleLower.includes('in-ear')
     );
-  }, [activeCategory, selectedPath, title]);
+  }, [activeCategory, selectedPath, title, categoryRoot]);
 
   const isLaptopCategory = React.useMemo(() => {
     const slug = (activeCategory?.slug || '').toLowerCase();
     const name = (activeCategory?.name || '').toLowerCase();
     const pathStr = selectedPath.join(' ').toLowerCase();
-    const titleLower = (title || '').toLowerCase();
-    return (
+    const titleLower = titleHint(title);
+    return inDepartment('electronics') && (
       slug.includes('laptop') ||
       slug.includes('notebook') ||
       slug.includes('macbook') ||
@@ -735,14 +743,14 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
       titleLower.includes('intel core') ||
       titleLower.includes('ryzen')
     );
-  }, [activeCategory, selectedPath, title]);
+  }, [activeCategory, selectedPath, title, categoryRoot]);
 
   const isSmartwatchCategory = React.useMemo(() => {
     const slug = (activeCategory?.slug || '').toLowerCase();
     const name = (activeCategory?.name || '').toLowerCase();
     const pathStr = selectedPath.join(' ').toLowerCase();
-    const titleLower = (title || '').toLowerCase();
-    return (
+    const titleLower = titleHint(title);
+    return inDepartment('electronics') && (
       slug.includes('smartwatch') ||
       slug.includes('wearable') ||
       name.includes('smartwatch') ||
@@ -751,28 +759,28 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
       titleLower.includes('apple watch') ||
       titleLower.includes('galaxy watch')
     );
-  }, [activeCategory, selectedPath, title]);
+  }, [activeCategory, selectedPath, title, categoryRoot]);
 
   const isTabletCategory = React.useMemo(() => {
     const slug = (activeCategory?.slug || '').toLowerCase();
     const name = (activeCategory?.name || '').toLowerCase();
     const pathStr = selectedPath.join(' ').toLowerCase();
-    const titleLower = (title || '').toLowerCase();
-    return (
+    const titleLower = titleHint(title);
+    return inDepartment('electronics') && (
       slug.includes('tablet') ||
       slug.includes('ipad') ||
       name.includes('tablet') ||
       titleLower.includes('tablet') ||
       titleLower.includes('ipad')
     );
-  }, [activeCategory, selectedPath, title]);
+  }, [activeCategory, selectedPath, title, categoryRoot]);
 
   const isCameraCategory = React.useMemo(() => {
     const slug = (activeCategory?.slug || '').toLowerCase();
     const name = (activeCategory?.name || '').toLowerCase();
     const pathStr = selectedPath.join(' ').toLowerCase();
-    const titleLower = (title || '').toLowerCase();
-    return (
+    const titleLower = titleHint(title);
+    return inDepartment('electronics') && (
       slug.includes('camera') ||
       slug.includes('photography') ||
       slug.includes('dslr') ||
@@ -790,42 +798,42 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
       titleLower.includes('action cam') ||
       titleLower.includes('lens kit')
     );
-  }, [activeCategory, selectedPath, title]);
+  }, [activeCategory, selectedPath, title, categoryRoot]);
 
   const isRefrigeratorCategory = React.useMemo(() => {
     const slug = (activeCategory?.slug || '').toLowerCase();
     const name = (activeCategory?.name || '').toLowerCase();
     const pathStr = selectedPath.join(' ').toLowerCase();
-    const titleLower = (title || '').toLowerCase();
-    return (
+    const titleLower = titleHint(title);
+    return inDepartment('appliances') && (
       slug.includes('refrigerator') ||
       name.includes('refrigerator') ||
       pathStr.includes('refrigerator') ||
       titleLower.includes('refrigerator') ||
       titleLower.includes('fridge')
     );
-  }, [activeCategory, selectedPath, title]);
+  }, [activeCategory, selectedPath, title, categoryRoot]);
 
   const isWashingMachineCategory = React.useMemo(() => {
     const slug = (activeCategory?.slug || '').toLowerCase();
     const name = (activeCategory?.name || '').toLowerCase();
     const pathStr = selectedPath.join(' ').toLowerCase();
-    const titleLower = (title || '').toLowerCase();
-    return (
+    const titleLower = titleHint(title);
+    return inDepartment('appliances') && (
       slug.includes('washing-machine') ||
       name.includes('washing') ||
       pathStr.includes('washing') ||
       titleLower.includes('washing machine') ||
       titleLower.includes('washer')
     );
-  }, [activeCategory, selectedPath, title]);
+  }, [activeCategory, selectedPath, title, categoryRoot]);
 
   const isAirConditionerCategory = React.useMemo(() => {
     const slug = (activeCategory?.slug || '').toLowerCase();
     const name = (activeCategory?.name || '').toLowerCase();
     const pathStr = selectedPath.join(' ').toLowerCase();
-    const titleLower = (title || '').toLowerCase();
-    return (
+    const titleLower = titleHint(title);
+    return inDepartment('appliances') && (
       slug.includes('air-conditioner') ||
       name.includes('conditioner') ||
       pathStr.includes('conditioner') ||
@@ -834,41 +842,41 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
       titleLower.includes('inverter ac') ||
       /\bac\b/i.test(titleLower)
     );
-  }, [activeCategory, selectedPath, title]);
+  }, [activeCategory, selectedPath, title, categoryRoot]);
 
   const isAirCoolerCategory = React.useMemo(() => {
     const slug = (activeCategory?.slug || '').toLowerCase();
     const name = (activeCategory?.name || '').toLowerCase();
     const pathStr = selectedPath.join(' ').toLowerCase();
-    const titleLower = (title || '').toLowerCase();
-    return (
+    const titleLower = titleHint(title);
+    return inDepartment('appliances') && (
       slug.includes('cooler') ||
       name.includes('cooler') ||
       pathStr.includes('cooler') ||
       titleLower.includes('cooler')
     );
-  }, [activeCategory, selectedPath, title]);
+  }, [activeCategory, selectedPath, title, categoryRoot]);
 
   const isWaterPurifierCategory = React.useMemo(() => {
     const slug = (activeCategory?.slug || '').toLowerCase();
     const name = (activeCategory?.name || '').toLowerCase();
     const pathStr = selectedPath.join(' ').toLowerCase();
-    const titleLower = (title || '').toLowerCase();
-    return (
+    const titleLower = titleHint(title);
+    return inDepartment('appliances') && (
       slug.includes('purifier') ||
       name.includes('purifier') ||
       pathStr.includes('purifier') ||
       titleLower.includes('water purifier') ||
       titleLower.includes('purifier')
     );
-  }, [activeCategory, selectedPath, title]);
+  }, [activeCategory, selectedPath, title, categoryRoot]);
 
   const isGeyserCategory = React.useMemo(() => {
     const slug = (activeCategory?.slug || '').toLowerCase();
     const name = (activeCategory?.name || '').toLowerCase();
     const pathStr = selectedPath.join(' ').toLowerCase();
-    const titleLower = (title || '').toLowerCase();
-    return (
+    const titleLower = titleHint(title);
+    return inDepartment('appliances') && (
       slug.includes('geyser') ||
       slug.includes('water-heater') ||
       name.includes('geyser') ||
@@ -877,28 +885,28 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
       titleLower.includes('geyser') ||
       titleLower.includes('water heater')
     );
-  }, [activeCategory, selectedPath, title]);
+  }, [activeCategory, selectedPath, title, categoryRoot]);
 
   const isDryerCategory = React.useMemo(() => {
     const slug = (activeCategory?.slug || '').toLowerCase();
     const name = (activeCategory?.name || '').toLowerCase();
     const pathStr = selectedPath.join(' ').toLowerCase();
-    const titleLower = (title || '').toLowerCase();
-    return (
+    const titleLower = titleHint(title);
+    return inDepartment('appliances') && (
       slug.includes('dryer') ||
       name.includes('dryer') ||
       pathStr.includes('dryer') ||
       titleLower.includes('hair dryer') ||
       titleLower.includes('dryer')
     );
-  }, [activeCategory, selectedPath, title]);
+  }, [activeCategory, selectedPath, title, categoryRoot]);
 
   const isMicrowaveCategory = React.useMemo(() => {
     const slug = (activeCategory?.slug || '').toLowerCase();
     const name = (activeCategory?.name || '').toLowerCase();
     const pathStr = selectedPath.join(' ').toLowerCase();
-    const titleLower = (title || '').toLowerCase();
-    return (
+    const titleLower = titleHint(title);
+    return inDepartment('appliances') && (
       slug.includes('microwave') ||
       slug.includes('oven') ||
       name.includes('microwave') ||
@@ -907,42 +915,42 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
       titleLower.includes('microwave') ||
       titleLower.includes('convection')
     );
-  }, [activeCategory, selectedPath, title]);
+  }, [activeCategory, selectedPath, title, categoryRoot]);
 
   const isAirFryerCategory = React.useMemo(() => {
     const slug = (activeCategory?.slug || '').toLowerCase();
     const name = (activeCategory?.name || '').toLowerCase();
     const pathStr = selectedPath.join(' ').toLowerCase();
-    const titleLower = (title || '').toLowerCase();
-    return (
+    const titleLower = titleHint(title);
+    return inDepartment('appliances') && (
       slug.includes('fryer') ||
       name.includes('fryer') ||
       pathStr.includes('fryer') ||
       titleLower.includes('air fryer') ||
       titleLower.includes('fryer')
     );
-  }, [activeCategory, selectedPath, title]);
+  }, [activeCategory, selectedPath, title, categoryRoot]);
 
   const isChimneyCategory = React.useMemo(() => {
     const slug = (activeCategory?.slug || '').toLowerCase();
     const name = (activeCategory?.name || '').toLowerCase();
     const pathStr = selectedPath.join(' ').toLowerCase();
-    const titleLower = (title || '').toLowerCase();
-    return (
+    const titleLower = titleHint(title);
+    return inDepartment('appliances') && (
       slug.includes('chimney') ||
       name.includes('chimney') ||
       pathStr.includes('chimney') ||
       titleLower.includes('chimney') ||
       titleLower.includes('exhaust hood')
     );
-  }, [activeCategory, selectedPath, title]);
+  }, [activeCategory, selectedPath, title, categoryRoot]);
 
   const isMixerInductionCategory = React.useMemo(() => {
     const slug = (activeCategory?.slug || '').toLowerCase();
     const name = (activeCategory?.name || '').toLowerCase();
     const pathStr = selectedPath.join(' ').toLowerCase();
-    const titleLower = (title || '').toLowerCase();
-    return (
+    const titleLower = titleHint(title);
+    return inDepartment('appliances') && (
       slug.includes('mixer') ||
       slug.includes('grinder') ||
       slug.includes('induction') ||
@@ -954,40 +962,40 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
       titleLower.includes('induction') ||
       titleLower.includes('cooktop')
     );
-  }, [activeCategory, selectedPath, title]);
+  }, [activeCategory, selectedPath, title, categoryRoot]);
 
   const isDishwasherCategory = React.useMemo(() => {
     const slug = (activeCategory?.slug || '').toLowerCase();
     const name = (activeCategory?.name || '').toLowerCase();
     const pathStr = selectedPath.join(' ').toLowerCase();
-    const titleLower = (title || '').toLowerCase();
-    return (
+    const titleLower = titleHint(title);
+    return inDepartment('appliances') && (
       slug.includes('dishwasher') ||
       name.includes('dishwasher') ||
       pathStr.includes('dishwasher') ||
       titleLower.includes('dishwasher')
     );
-  }, [activeCategory, selectedPath, title]);
+  }, [activeCategory, selectedPath, title, categoryRoot]);
 
   const isVacuumCleanerCategory = React.useMemo(() => {
     const slug = (activeCategory?.slug || '').toLowerCase();
     const name = (activeCategory?.name || '').toLowerCase();
     const pathStr = selectedPath.join(' ').toLowerCase();
-    const titleLower = (title || '').toLowerCase();
-    return (
+    const titleLower = titleHint(title);
+    return inDepartment('appliances') && (
       slug.includes('vacuum') ||
       name.includes('vacuum') ||
       pathStr.includes('vacuum') ||
       titleLower.includes('vacuum cleaner') ||
       titleLower.includes('vacuum')
     );
-  }, [activeCategory, selectedPath, title]);
+  }, [activeCategory, selectedPath, title, categoryRoot]);
 
   const isApplianceCategory = React.useMemo(() => {
     const slug = (activeCategory?.slug || '').toLowerCase();
     const name = (activeCategory?.name || '').toLowerCase();
     const pathStr = selectedPath.join(' ').toLowerCase();
-    return (
+    return inDepartment('appliances') && (
       isRefrigeratorCategory ||
       isWashingMachineCategory ||
       isAirConditionerCategory ||
@@ -1021,14 +1029,14 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
     isVacuumCleanerCategory,
     activeCategory,
     selectedPath,
-  ]);
+  , categoryRoot]);
 
   const isBookCategory = React.useMemo(() => {
     const slug = (activeCategory?.slug || '').toLowerCase();
     const name = (activeCategory?.name || '').toLowerCase();
     const pathStr = selectedPath.join(' ').toLowerCase();
-    const titleLower = (title || '').toLowerCase();
-    return (
+    const titleLower = titleHint(title);
+    return inDepartment('books') && (
       slug.includes('book') ||
       slug.includes('literature') ||
       name.includes('book') ||
@@ -1043,7 +1051,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
       titleLower.includes('isbn') ||
       titleLower.includes('reading')
     );
-  }, [activeCategory, selectedPath, title]);
+  }, [activeCategory, selectedPath, title, categoryRoot]);
 
   const isMobileCategory = React.useMemo(() => {
     // Audio, Laptops, Smartwatches, Tablets, Cameras, Appliances, Books are NEVER mobile phones
@@ -1051,8 +1059,8 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
     const slug = (activeCategory?.slug || '').toLowerCase();
     const name = (activeCategory?.name || '').toLowerCase();
     const pathStr = selectedPath.join(' ').toLowerCase();
-    const titleLower = (title || '').toLowerCase();
-    return (
+    const titleLower = titleHint(title);
+    return inDepartment('electronics') && (
       slug === 'mobiles' ||
       slug === 'smartphones' ||
       name.includes('mobile') ||
@@ -1064,10 +1072,10 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
       titleLower.includes('galaxy s') ||
       /\b(phone|mobile|5g phone)\b/i.test(titleLower)
     );
-  }, [isAudioCategory, isLaptopCategory, isSmartwatchCategory, isTabletCategory, isCameraCategory, isApplianceCategory, isBookCategory, activeCategory, selectedPath, title]);
+  }, [isAudioCategory, isLaptopCategory, isSmartwatchCategory, isTabletCategory, isCameraCategory, isApplianceCategory, isBookCategory, activeCategory, selectedPath, title, categoryRoot]);
 
   const isElectronicsCategory = React.useMemo(() => {
-    return (
+    return inDepartment('electronics') && (
       isMobileCategory ||
       isLaptopCategory ||
       isAudioCategory ||
@@ -1077,7 +1085,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
       (activeCategory?.slug || '').toLowerCase().includes('electronic') ||
       (activeCategory?.name || '').toLowerCase().includes('electronic')
     );
-  }, [isMobileCategory, isLaptopCategory, isAudioCategory, isSmartwatchCategory, isTabletCategory, isCameraCategory, activeCategory]);
+  }, [isMobileCategory, isLaptopCategory, isAudioCategory, isSmartwatchCategory, isTabletCategory, isCameraCategory, activeCategory, categoryRoot]);
 
   const isWomenFootwear = React.useMemo(() => {
     if (!isFootwearCategory) return false;
@@ -1761,8 +1769,14 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
 
       // Deduplicate modules
       const seenModSignatures = new Set<string>();
+      // Only exact copies are dropped: two "feature cards" sections with no heading but different
+      // cards are both kept (the old check looked at type, heading and banner only).
       const deduplicatedModules = cleanedAplusModules.filter((mod) => {
-        const sig = `${mod.type}-${mod.imageUrl?.trim() || ''}-${mod.title || ''}`;
+        const { id: _id, ...content } = mod;
+        const sig = JSON.stringify({
+          ...content,
+          cards: (mod.cards || []).map((c) => ({ title: c.title, description: c.description, imageUrl: c.imageUrl })),
+        });
         if (seenModSignatures.has(sig)) return false;
         seenModSignatures.add(sig);
         return true;
@@ -1943,6 +1957,12 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
           <h2 className="text-base font-semibold text-[#0F1111]">Basic details</h2>
         </div>
 
+        {listingLocked && (
+          <p className="mb-4 rounded-lg border border-[#E3DDEA] bg-[#F8F6FB] px-3 py-2 text-sm text-[#565959]">
+            This product is live, so its title, brand and category can&apos;t be changed. Price, stock, photos and
+            descriptions can. To change them, save it as a draft first (it goes offline), then edit and send it for review again.
+          </p>
+        )}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* Title */}
           <div className="space-y-1 md:col-span-2">
@@ -1954,8 +1974,10 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
+              readOnly={listingLocked}
+              aria-readonly={listingLocked || undefined}
               placeholder="For example: Cotton oversized T-shirt for women, graphic print"
-              className={inputClass}
+              className={`${inputClass} ${listingLocked ? 'cursor-not-allowed opacity-70' : ''}`}
             />
             <p className="text-xs text-[#565959]">Brand, product type, material and the main feature help shoppers find it in search.</p>
           </div>
@@ -1981,7 +2003,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
               <label htmlFor="product-brand" className="block text-sm font-semibold text-[#0F1111]">
                 Brand <span className="text-[#B12704]">*</span>
               </label>
-              {vendorStoreName && (
+              {vendorStoreName && !listingLocked && (
                 <button type="button" onClick={() => setBrand(vendorStoreName)} className="text-xs text-[#6A35A8] hover:underline">
                   Use my store name
                 </button>
@@ -1992,8 +2014,10 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
               type="text"
               value={brand}
               onChange={(e) => setBrand(e.target.value)}
+              readOnly={listingLocked}
+              aria-readonly={listingLocked || undefined}
               placeholder="The brand printed on the product"
-              className={inputClass}
+              className={`${inputClass} ${listingLocked ? 'cursor-not-allowed opacity-70' : ''}`}
             />
             <p className="text-xs text-[#565959]">
               Shoppers filter by brand. Products are sold by {vendorStoreName || 'your store'}.
@@ -2011,7 +2035,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                   Pick the most specific category. It decides where shoppers find the product and which details and size chart we ask for.
                 </p>
               </div>
-              {categoryId && (
+              {categoryId && !listingLocked && (
                 <button
                   type="button"
                   onClick={() => {
@@ -2027,6 +2051,8 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
               )}
             </div>
 
+            <fieldset disabled={listingLocked} className={listingLocked ? 'pointer-events-none opacity-60' : undefined}>
+            <div className="space-y-3">
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#565959]" aria-hidden="true" />
               <input
@@ -2150,6 +2176,8 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
                 </div>
               </div>
             )}
+            </div>
+            </fieldset>
           </div>
 
           {/* Ready-made or made to order */}

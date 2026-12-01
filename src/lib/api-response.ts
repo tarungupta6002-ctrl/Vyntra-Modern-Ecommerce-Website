@@ -84,7 +84,10 @@ export function handleApiError(err: unknown): NextResponse<ApiErrorPayload> {
   // Standard Error instance
   if (err instanceof Error) {
     // Sanitize error message to prevent leaking internal database paths or secrets
+    // Any Prisma error (validation, query, engine) carries the query, data and schema details.
+    const isPrismaError = err.name.startsWith('PrismaClient') || /prisma\.\w+\.\w+\(\)|invocation/i.test(err.message);
     const isSensitive =
+      isPrismaError ||
       err.message.includes('password') ||
       err.message.includes('DATABASE_URL') ||
       err.message.includes('SELECT') ||
@@ -94,7 +97,7 @@ export function handleApiError(err: unknown): NextResponse<ApiErrorPayload> {
       err.message.includes('PrismaClient');
 
     const clientMessage = isSensitive
-      ? 'A database error occurred while processing your request.'
+      ? 'Something went wrong on our side. Please try again; if it keeps happening, contact Vyntra support.'
       : err.message;
 
     return apiError(clientMessage, 500, null, 'INTERNAL_SERVER_ERROR');

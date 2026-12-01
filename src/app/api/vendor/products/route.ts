@@ -430,8 +430,9 @@ export async function POST(request: Request) {
           data: {
             productId: product.id,
             sku: uniqueDefaultSku,
-            size: body.size?.trim() || 'Standard',
-            color: body.color?.trim() || 'Classic',
+            // A single-option listing has no size or colour unless the seller gave one.
+            size: body.size?.trim() || null,
+            color: body.color?.trim() || null,
             price: price,
             originalPrice: originalPrice > price ? originalPrice : null,
             imageUrl: rawImages[0],

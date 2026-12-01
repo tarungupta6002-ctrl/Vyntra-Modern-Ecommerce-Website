@@ -51,6 +51,25 @@ export async function PATCH(request: Request, context: RouteContext) {
     }
 
     const body = await request.json().catch(() => ({}));
+
+    // "Looks fine": the admin checked what the seller changed after approval.
+    if (body.markChangesChecked === true) {
+      const cleared = await prisma.product.update({
+        where: { id },
+        data: { changedAfterReviewAt: null, changedFields: [] },
+        select: { id: true, title: true },
+      });
+      await logAdminAction({
+        adminId: admin.userId,
+        adminEmail: admin.email,
+        entity: 'PRODUCT',
+        entityId: id,
+        action: 'PRODUCT_CHANGES_CHECKED',
+        details: { title: product.title, storeName: product.vendor?.storeName },
+      });
+      return apiSuccess({ message: `Marked the changes to "${cleared.title}" as checked.`, product: cleared });
+    }
+
     const nextPublished =
       typeof body.isPublished === 'boolean' ? body.isPublished : !product.isPublished;
     const moderationReason = body.moderationReason?.trim() || null;
@@ -79,8 +98,16 @@ export async function PATCH(request: Request, context: RouteContext) {
     const updated = await prisma.product.update({
       where: { id },
       data: nextPublished
-        ? { isPublished: true, reviewStatus: 'APPROVED', reviewNote: null, reviewedAt: now, reviewedById: admin.userId }
-        : { isPublished: false, reviewStatus: 'REJECTED', reviewNote: moderationReason, reviewedAt: now, reviewedById: admin.userId },
+        ? { isPublished: true, reviewStatus: 'APPROVED', reviewNote: null, reviewedAt: now, reviewedById: admin.userId, changedAfterReviewAt: null, changedFields: [] }
+        : {
+            isPublished: false,
+            reviewStatus: 'REJECTED',
+            reviewNote: moderationReason,
+            reviewedAt: now,
+            reviewedById: admin.userId,
+            changedAfterReviewAt: null,
+            changedFields: [],
+          },
       select: { id: true, title: true, isPublished: true, slug: true },
     });
     invalidateProduct(updated.slug, updated.id);

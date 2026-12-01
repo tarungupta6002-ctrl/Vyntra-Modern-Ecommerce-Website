@@ -6,7 +6,7 @@ import { findDefaultPickupAddress, PICKUP_ADDRESS_REQUIRED, warehouseLabel } fro
 import { apiSuccess, apiError, handleApiError } from '@/lib/api-response';
 import { invalidateProduct } from '@/lib/cache-invalidation';
 import { Prisma } from '@prisma/client';
-import { sellerPublishChange, sellerPublishMessage } from '@/lib/catalog/product-review';
+import { contentChanges, sellerPublishChange, sellerPublishMessage } from '@/lib/catalog/product-review';
 import { optionMrp } from '@/lib/catalog/option-price';
 import { checkListingCategory, getCategoryPathSlugs, validateListingAttributes } from '@/lib/catalog/category-path';
 import { sanitizeSizeChart, sizeChartKindFor, type SizeChart } from '@/lib/catalog/size-chart';
@@ -175,7 +175,19 @@ export async function PUT(request: Request, context: RouteContext) {
     // vendors cannot directly alter master catalog fields (title, brand, category).
     const existingProduct = await prisma.product.findUnique({
       where: { id },
-      select: { id: true, isPublished: true, reviewStatus: true, title: true, brand: true, categoryId: true, slug: true },
+      select: {
+        id: true,
+        isPublished: true,
+        reviewStatus: true,
+        title: true,
+        brand: true,
+        categoryId: true,
+        slug: true,
+        subtitle: true,
+        description: true,
+        changedFields: true,
+        images: { orderBy: { sortOrder: 'asc' }, select: { url: true } },
+      },
     });
 
     const isAdmin = auth.role === 'ADMIN' || auth.role === 'SUPER_ADMIN';
@@ -303,6 +315,23 @@ export async function PUT(request: Request, context: RouteContext) {
     const isCustomized = typeof body.isCustomized === 'boolean' ? body.isCustomized : undefined;
     const variantsInput = Array.isArray(body.variants) && body.variants.length > 0 ? body.variants : null;
 
+    // An approved listing stays approved when photos or descriptions change; note what changed so an
+    // admin can look again. A listing going back to review is checked in full, so nothing is noted.
+    const statusAfter = ('reviewStatus' in reviewState && reviewState.reviewStatus) || existingProduct?.reviewStatus;
+    const changes =
+      existingProduct && existingProduct.reviewStatus === 'APPROVED' && statusAfter === 'APPROVED' && !isAdmin
+        ? contentChanges(
+            { subtitle: existingProduct.subtitle, description: existingProduct.description, imageUrls: existingProduct.images.map((i) => i.url) },
+            { subtitle, description: finalDescription, imageUrls: rawImages.length > 0 ? rawImages : null }
+          )
+        : [];
+    const changeData =
+      changes.length > 0
+        ? { changedAfterReviewAt: new Date(), changedFields: Array.from(new Set([...(existingProduct?.changedFields || []), ...changes])) }
+        : statusAfter !== 'APPROVED'
+        ? { changedAfterReviewAt: null, changedFields: [] }
+        : {};
+
     const updated = await prisma.$transaction(async (tx) => {
       // 1. Update basic product attributes
       const prod = await tx.product.update({
@@ -316,6 +345,7 @@ export async function PUT(request: Request, context: RouteContext) {
           discountPrice: originalPrice > price ? originalPrice : null,
           categoryId,
           ...reviewState,
+          ...changeData,
           ...(isCustomized !== undefined ? { isCustomized } : {}),
           ...(variantsInput ? { hasVariants: variantsInput.length > 1 } : {}),
           ...(attributesUpdate !== undefined ? { attributes: attributesUpdate } : {}),

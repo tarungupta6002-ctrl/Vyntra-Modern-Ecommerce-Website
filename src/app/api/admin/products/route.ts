@@ -31,7 +31,9 @@ export async function GET(request: Request) {
 
     const conditions: any[] = [];
 
-    if (status === 'pending') {
+    if (status === 'changed') {
+      conditions.push({ changedAfterReviewAt: { not: null } });
+    } else if (status === 'pending') {
       conditions.push({ reviewStatus: 'PENDING' });
     } else if (status === 'published') {
       conditions.push({ isPublished: true });
@@ -66,7 +68,7 @@ export async function GET(request: Request) {
 
     const whereClause: any = conditions.length > 0 ? { AND: conditions } : {};
 
-    const [totalCount, products, categories, vendors, pendingReviewCount] = await Promise.all([
+    const [totalCount, products, categories, vendors, pendingReviewCount, changedCount] = await Promise.all([
       prisma.product.count({ where: whereClause }),
       prisma.product.findMany({
         where: whereClause,
@@ -96,7 +98,12 @@ export async function GET(request: Request) {
           },
         },
         // The review queue is worked oldest first.
-        orderBy: status === 'pending' ? { reviewSubmittedAt: 'asc' } : { createdAt: 'desc' },
+        orderBy:
+          status === 'pending'
+            ? { reviewSubmittedAt: 'asc' }
+            : status === 'changed'
+            ? { changedAfterReviewAt: 'asc' }
+            : { createdAt: 'desc' },
         skip,
         take: limit,
       }),
@@ -109,6 +116,7 @@ export async function GET(request: Request) {
         orderBy: { storeName: 'asc' },
       }),
       prisma.product.count({ where: { reviewStatus: 'PENDING' } }),
+      prisma.product.count({ where: { changedAfterReviewAt: { not: null } } }),
     ]);
 
     const formatted = products.map((prod) => {
@@ -162,6 +170,8 @@ export async function GET(request: Request) {
         reviewStatus: prod.reviewStatus,
         reviewNote: prod.reviewNote,
         reviewSubmittedAt: prod.reviewSubmittedAt,
+        changedAfterReviewAt: prod.changedAfterReviewAt,
+        changedFields: prod.changedFields,
         rating: prod.rating,
         reviewCount: prod.reviewCount,
         category: prod.category,
@@ -182,6 +192,7 @@ export async function GET(request: Request) {
         categories,
         vendors,
         pendingReviewCount,
+        changedCount,
       },
       pagination: {
         page,

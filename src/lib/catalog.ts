@@ -192,11 +192,16 @@ export function formatDetailedProduct(product: any, extras: DetailedProductExtra
       src: img.url,
     }));
 
+  // "Classic" / "Standard" were filled in automatically for single-option listings; they are not real choices.
+  const realValue = (value: unknown, placeholders: string[]) => {
+    const text = typeof value === 'string' ? value.trim() : '';
+    return text && !placeholders.includes(text.toLowerCase()) ? text : null;
+  };
   const variants = (product.variants || []).map((v: any) => ({
     id: v.id,
     sku: v.sku,
-    size: v.size || null,
-    color: v.color || null,
+    size: (product.variants || []).length === 1 ? realValue(v.size, ['standard', 'default']) : v.size || null,
+    color: realValue(v.color, ['classic', 'default', 'standard']),
     price: Number(v.price),
     originalPrice: v.originalPrice ? Number(v.originalPrice) : null,
     stock: availableStock(v.inventories),

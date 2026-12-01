@@ -55,6 +55,8 @@ interface AdminProduct {
   reviewStatus: 'NOT_SUBMITTED' | 'PENDING' | 'APPROVED' | 'REJECTED';
   reviewNote: string | null;
   reviewSubmittedAt: string | null;
+  changedAfterReviewAt?: string | null;
+  changedFields?: string[];
   rating: number;
   reviewCount: number;
   category: { id: string; name: string; slug: string };
@@ -78,10 +80,11 @@ export default function AdminProductModerationPage() {
   const [totalPages, setTotalPages] = useState(1);
 
   // Filters
-  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'published' | 'draft'>(
-    searchParams?.get('status') === 'pending' ? 'pending' : 'all'
+  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'changed' | 'published' | 'draft'>(
+    searchParams?.get('status') === 'pending' ? 'pending' : searchParams?.get('status') === 'changed' ? 'changed' : 'all'
   );
   const [pendingReviewCount, setPendingReviewCount] = useState(0);
+  const [changedCount, setChangedCount] = useState(0);
   const [vendorFilter, setVendorFilter] = useState(initialVendor);
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -115,6 +118,7 @@ export default function AdminProductModerationPage() {
         setCategories(json.data.meta?.categories || []);
         setVendors(json.data.meta?.vendors || []);
         setPendingReviewCount(json.data.meta?.pendingReviewCount || 0);
+        setChangedCount(json.data.meta?.changedCount || 0);
         setTotalCount(json.data.pagination.totalCount);
         setTotalPages(json.data.pagination.totalPages);
       } else {
@@ -135,6 +139,28 @@ export default function AdminProductModerationPage() {
     e.preventDefault();
     setCurrentPage(1);
     fetchProducts();
+  };
+
+  const handleMarkChecked = async (product: AdminProduct) => {
+    setIsSubmitting(true);
+    try {
+      const res = await fetch(`/api/admin/products/${product.id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ markChangesChecked: true }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        notify(json.data?.message || 'Marked as checked.', 'success');
+        fetchProducts();
+      } else {
+        notify(json.error?.message || 'Could not mark the changes as checked.');
+      }
+    } catch {
+      notify('Network error. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleToggleStatus = async (product: AdminProduct, targetPublished: boolean, reason?: string) => {
@@ -199,6 +225,7 @@ export default function AdminProductModerationPage() {
           <div className="flex items-center gap-2">
             {[
               { id: 'pending', label: `Waiting for review${pendingReviewCount ? ` (${pendingReviewCount})` : ''}` },
+              { id: 'changed', label: `Changed after approval${changedCount ? ` (${changedCount})` : ''}` },
               { id: 'all', label: 'All' },
               { id: 'published', label: 'Live' },
               { id: 'draft', label: 'Unpublished' },
@@ -439,6 +466,14 @@ export default function AdminProductModerationPage() {
                           Sent {new Date(prod.reviewSubmittedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                         </p>
                       )}
+                      {prod.changedFields && prod.changedFields.length > 0 && (
+                        <p className="mt-1 max-w-[220px] text-[10px] font-semibold text-amber-700">
+                          Changed after approval: {prod.changedFields.join(', ')}
+                          {prod.changedAfterReviewAt
+                            ? ` (${new Date(prod.changedAfterReviewAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })})`
+                            : ''}
+                        </p>
+                      )}
                       {prod.reviewStatus === 'REJECTED' && prod.reviewNote && (
                         <p className="mt-1 max-w-[200px] text-[10px] text-[#B12704]" title={prod.reviewNote}>
                           {prod.reviewNote}
@@ -448,6 +483,16 @@ export default function AdminProductModerationPage() {
 
                     <td className="py-3 px-4 text-right">
                       <div className="flex items-center justify-end gap-2">
+                        {prod.changedFields && prod.changedFields.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => handleMarkChecked(prod)}
+                            disabled={isSubmitting}
+                            className="px-3 py-1.5 rounded-full border border-[#D9D2E3] bg-white text-[#3B1F5C] hover:bg-[#F6F3F9] text-xs font-bold transition-all shadow-sm whitespace-nowrap"
+                          >
+                            Looks fine
+                          </button>
+                        )}
                         {prod.isPublished ? (
                           <button
                             type="button"

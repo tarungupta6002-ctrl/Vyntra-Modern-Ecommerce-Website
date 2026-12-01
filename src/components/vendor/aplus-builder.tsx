@@ -20,7 +20,7 @@ import {
   BookOpen,
   FolderOpen,
 } from 'lucide-react';
-import { APlusData, APlusModule, APlusModuleType, APlusHeaderStyle } from '@/types/aplus';
+import { APlusData, APlusModule, APlusModuleType, APlusHeaderStyle, APlusFeatureCard } from '@/types/aplus';
 import { MediaPickerModal, SelectedMedia } from '@/components/media/media-picker-modal';
 
 import { useEscapeKey } from '@/hooks/use-escape-key';
@@ -115,9 +115,25 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
   };
 
   const handleSelectModuleMedia = (asset: SelectedMedia) => {
-    if (mediaModuleIdx !== null) {
-      handleUpdateModule(mediaModuleIdx, { [mediaFieldKey]: asset.url });
+    if (mediaModuleIdx === null) return;
+    if (mediaFieldKey.startsWith('card:')) {
+      handleUpdateCard(mediaModuleIdx, Number(mediaFieldKey.slice(5)), { imageUrl: asset.url });
+      return;
     }
+    handleUpdateModule(mediaModuleIdx, { [mediaFieldKey]: asset.url });
+  };
+
+  /** Edits one card of a "feature cards" section, keeping exactly 3 or 4 cards. */
+  const handleUpdateCard = (modIdx: number, cardIdx: number, patch: Partial<APlusFeatureCard>) => {
+    const mod = aplusData.modules[modIdx];
+    if (!mod) return;
+    const count = mod.type === 'feature_cards_4' ? 4 : 3;
+    const cards: APlusFeatureCard[] = Array.from({ length: count }, (_, i) => {
+      const c = (mod.cards || [])[i];
+      return c ? { ...c } : { id: `card-${Date.now()}-${i}`, title: '', description: '', imageUrl: '' };
+    });
+    cards[cardIdx] = { ...cards[cardIdx], ...patch };
+    handleUpdateModule(modIdx, { cards });
   };
 
   // Update header configuration
@@ -418,7 +434,11 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
                   {/* Image URL */}
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">
-                      <label className="block text-xs font-bold text-[#565959]">Primary Image URL</label>
+                      <label className="block text-xs font-bold text-[#565959]">
+                        {mod.type === 'feature_cards_3' || mod.type === 'feature_cards_4'
+                          ? 'One wide image instead of cards (optional)'
+                          : 'Primary Image URL'}
+                      </label>
                       <button
                         type="button"
                         onClick={() => openPickerForModule(idx, 'imageUrl')}
@@ -497,6 +517,69 @@ export function APlusBuilder({ aplusData, onChange, brandName = 'Official Brand'
                         placeholder="e.g. Auto-cleans the outdoor unit every 8 hours for steady cooling."
                         className="w-full px-2.5 py-1.5 border border-[#E3DDEA] rounded-lg bg-white"
                       />
+                    </div>
+                  )}
+
+                  {/* Feature cards: a photo, title and short text for each card */}
+                  {(mod.type === 'feature_cards_3' || mod.type === 'feature_cards_4') && (
+                    <div className="md:col-span-2 space-y-2">
+                      <p className="text-xs font-bold text-[#565959]">
+                        Cards (each with its own photo, title and text; square photos such as 600 × 600 look best)
+                      </p>
+                      <div className={`grid grid-cols-1 gap-3 ${mod.type === 'feature_cards_4' ? 'sm:grid-cols-2 xl:grid-cols-4' : 'sm:grid-cols-3'}`}>
+                        {Array.from({ length: mod.type === 'feature_cards_4' ? 4 : 3 }, (_, ci) => {
+                          const card = (mod.cards || [])[ci] || { id: '', title: '', description: '', imageUrl: '' };
+                          return (
+                            <div key={ci} className="space-y-2 rounded-xl border border-[#E3DDEA] bg-white p-3">
+                              <div className="flex items-center justify-between">
+                                <span className="text-xs font-bold text-[#0F1111]">Card {ci + 1}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => openPickerForModule(idx, `card:${ci}`)}
+                                  className="flex items-center gap-1 text-xs font-bold text-[#6A35A8] hover:underline"
+                                >
+                                  <FolderOpen className="h-3 w-3" />
+                                  <span>Media Library</span>
+                                </button>
+                              </div>
+                              {card.imageUrl ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={card.imageUrl} alt="" className="aspect-square w-full rounded-lg bg-[#F8F6FB] object-cover" />
+                              ) : (
+                                <div className="grid aspect-square w-full place-items-center rounded-lg border border-dashed border-[#E3DDEA] bg-[#F8F6FB] text-xs text-[#565959]">
+                                  No photo yet
+                                </div>
+                              )}
+                              <input
+                                type="url"
+                                value={card.imageUrl || ''}
+                                onChange={(e) => handleUpdateCard(idx, ci, { imageUrl: e.target.value })}
+                                placeholder="Photo link, or pick from Media Library"
+                                aria-label={`Card ${ci + 1} photo link`}
+                                className="w-full rounded-lg border border-[#E3DDEA] bg-white px-2.5 py-1.5 text-xs"
+                              />
+                              <input
+                                type="text"
+                                maxLength={40}
+                                value={card.title || ''}
+                                onChange={(e) => handleUpdateCard(idx, ci, { title: e.target.value })}
+                                placeholder="Title, e.g. Rich graphics"
+                                aria-label={`Card ${ci + 1} title`}
+                                className="w-full rounded-lg border border-[#E3DDEA] bg-white px-2.5 py-1.5 text-sm font-semibold"
+                              />
+                              <textarea
+                                rows={3}
+                                maxLength={200}
+                                value={card.description || ''}
+                                onChange={(e) => handleUpdateCard(idx, ci, { description: e.target.value })}
+                                placeholder="Two or three lines about this feature"
+                                aria-label={`Card ${ci + 1} text`}
+                                className="w-full rounded-lg border border-[#E3DDEA] bg-white px-2.5 py-1.5 text-xs"
+                              />
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
                   )}
 

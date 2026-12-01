@@ -32,6 +32,7 @@ import { ProductReviewsSection } from '@/components/products/product-reviews-sec
 import { SellerOfferItem } from '@/types/multiseller';
 import { DetailedProduct, ProductColor } from '@/data/products';
 import { DEFAULT_RETURN_WINDOW_DAYS, NON_RETURNABLE_CATEGORY_SLUGS } from '@/lib/policy-constants';
+import { ImageLightbox } from '@/components/products/image-lightbox';
 
 interface ProductDetailViewProps {
   product: DetailedProduct;
@@ -165,7 +166,12 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
   // ---- Gallery ----
   const [activeImage, setActiveImage] = useState(0);
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
+  const [viewerAt, setViewerAt] = useState<number | null>(null);
   const current = images[activeImage] || images[0];
+  // Side strip: up to 6 tiles. With more photos, the 6th tile becomes "+N" and opens the viewer.
+  const MAX_THUMBS = 6;
+  const thumbs = images.length > MAX_THUMBS ? images.slice(0, MAX_THUMBS - 1) : images;
+  const hiddenCount = images.length - thumbs.length;
   const stepImage = (dir: 1 | -1) => setActiveImage((i) => (i + dir + images.length) % images.length);
 
   // ---- Feedback ----
@@ -329,8 +335,8 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
           <div className="lg:sticky lg:top-[calc(var(--header-h,108px)+16px)]">
             <div className="flex flex-col-reverse gap-3 md:flex-row">
               {images.length > 1 && (
-                <div className="hidden gap-2 md:flex md:max-h-[680px] md:flex-col md:overflow-y-auto no-scrollbar" role="tablist" aria-label="Product photos">
-                  {images.map((img, idx) => (
+                <div className="hidden gap-2 md:flex md:flex-col" role="tablist" aria-label="Product photos">
+                  {thumbs.map((img, idx) => (
                     <button
                       key={img.id}
                       type="button"
@@ -347,13 +353,35 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                       <img src={img.src} alt="" className="h-full w-full object-contain p-1.5 mix-blend-multiply" />
                     </button>
                   ))}
+                  {hiddenCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setViewerAt(thumbs.length)}
+                      aria-label={`See all ${images.length} photos`}
+                      className="relative h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-[#F7F8F8] transition hover:ring-2 hover:ring-[#6A35A8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A35A8]"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={images[thumbs.length].src} alt="" className="h-full w-full object-contain p-1.5 opacity-40 mix-blend-multiply" />
+                      <span className="absolute inset-0 grid place-items-center text-base font-semibold text-[#0F1111]">{hiddenCount}+</span>
+                    </button>
+                  )}
                 </div>
               )}
 
               <div className="relative flex-1 overflow-hidden rounded-3xl bg-[#F7F8F8]">
                 {current ? (
                   <div
-                    className="relative flex aspect-square w-full items-center justify-center overflow-hidden md:cursor-zoom-in lg:aspect-auto lg:h-[min(680px,calc(100vh-150px))]"
+                    className="relative flex aspect-square w-full cursor-pointer items-center justify-center overflow-hidden md:cursor-zoom-in lg:aspect-auto lg:h-[min(680px,calc(100vh-150px))]"
+                    role="button"
+                    tabIndex={0}
+                    aria-label="Open photo viewer"
+                    onClick={() => setViewerAt(activeImage)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setViewerAt(activeImage);
+                      }
+                    }}
                     onMouseMove={(e) => {
                       if (window.matchMedia('(hover: none)').matches) return;
                       const r = e.currentTarget.getBoundingClientRect();
@@ -439,6 +467,15 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
             </div>
           </div>
         </div>
+
+        {viewerAt !== null && images.length > 0 && (
+          <ImageLightbox
+            images={images.map((img) => ({ id: String(img.id), src: img.src, alt: img.alt }))}
+            startIndex={viewerAt}
+            title={product.title}
+            onClose={() => setViewerAt(null)}
+          />
+        )}
 
         {/* ============ Details and purchase ============ */}
         <div className="flex flex-col gap-6 lg:col-span-5">
