@@ -3,7 +3,7 @@ import { requireAdmin, handleAuthError } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { apiSuccess, apiError, handleApiError } from '@/lib/api-response';
 import { allocateOrderDiscount } from '@/lib/discounts';
-import { calculateRefundShares } from '@/lib/refund-math';
+import { calculateItemRefundShares } from '@/lib/refund-math';
 
 export const dynamic = 'force-dynamic';
 
@@ -174,12 +174,22 @@ export async function GET(request: Request, context: RouteContext) {
     const isEligible = isQcEligible && isPaymentEligible && maxRefundable > 0;
 
     // 5. Share previews if refundable
+    // The seller gives back the same fraction of their earnings as the fraction of the item refunded.
+    const priorVendorShare = Math.round(
+      returnRequest.refundTransactions
+        .filter((tx) => countedStatuses.includes(tx.status))
+        .reduce((sum, tx) => sum + Number(tx.vendorShare || 0), 0) * 100
+    ) / 100;
+    const shareInput = {
+      itemGross: Number(orderItem.totalPrice),
+      commissionAmount: orderItem.commissionAmount !== null ? Number(orderItem.commissionAmount) : null,
+      commissionRate: Number(orderItem.commissionRate || 0),
+      effectiveItemCeiling: thisItemAllocation.effectiveItemCeiling,
+      priorVendorShare,
+    };
     let sharePreview = null;
     if (maxRefundable > 0) {
-      sharePreview = calculateRefundShares(
-        maxRefundable,
-        Number(orderItem.commissionRate || 0)
-      );
+      sharePreview = calculateItemRefundShares({ ...shareInput, refundAmount: maxRefundable });
     }
 
     return apiSuccess({
@@ -195,6 +205,7 @@ export async function GET(request: Request, context: RouteContext) {
         remainingOrderCap,
         maxRefundable,
         commissionRate: Number(orderItem.commissionRate || 0),
+        shareInput,
         sharePreview,
         allItemAllocations: allocatedDiscounts,
       },

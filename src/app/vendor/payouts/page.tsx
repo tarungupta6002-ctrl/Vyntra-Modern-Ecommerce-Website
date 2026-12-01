@@ -58,6 +58,8 @@ interface VendorPayoutsData {
     netEarnings: number | null;
     payoutStatus: string | null;
     isEligibleForPayout: boolean;
+    /** Delivered and paid, but the customer can still return it (or has asked to). */
+    payoutHold?: { reason: 'RETURN_WINDOW' | 'RETURN_OPEN'; until: string | null } | null;
     /** Set when the item was cancelled or returned before payout: it earns nothing. */
     voidReason?: 'CANCELLED' | 'RETURNED' | null;
     /** Returned after payout: amount taken back (recovered = already deducted from a payout). */
@@ -126,7 +128,7 @@ export default function VendorPayoutsPage() {
     <div className="space-y-6">
       <VendorPageHeader
         title="Earnings & payouts"
-        description="What each sale earned you after commission, and the payouts sent to your bank."
+        description="What each sale earned you after commission, and the payouts sent to your bank. An item is paid once it is delivered, its payment is in and the 7-day return window has closed."
         actions={
           <button onClick={fetchPayouts} disabled={isLoading} className={vendorButton.secondary}>
             {isLoading ? <CometSpinner className="h-4 w-4 text-current" decorative /> : <RefreshCw className="h-4 w-4" />}
@@ -163,7 +165,7 @@ export default function VendorPayoutsPage() {
                   ? `Less ${rupees(data.metrics.outstandingAdjustments || 0)} in deductions; about ${rupees(data.metrics.estimatedNextPayout || 0)} will be paid`
                   : 'Delivered and paid; goes in the next payout',
             },
-            { label: 'Not yet payable', value: rupees(data.metrics.awaitingDeliveryEarnings), hint: 'Waiting for delivery, or for Cash on Delivery money to reach Vyntra' },
+            { label: 'Not yet payable', value: rupees(data.metrics.awaitingDeliveryEarnings), hint: 'Waiting for delivery, for Cash on Delivery money to reach Vyntra, or for the customer’s return window to close' },
             { label: 'Paid to your bank', value: rupees(data.metrics.totalPaidOut) },
             { label: 'Total earned', value: rupees(data.metrics.totalLifetimeNetEarnings), hint: 'After commission, all time' },
           ]}
@@ -366,6 +368,22 @@ export default function VendorPayoutsPage() {
                         ) : it.isEligibleForPayout ? (
                           <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-300">
                             Ready for Settlement
+                          </span>
+                        ) : it.payoutHold ? (
+                          <span
+                            className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                              it.payoutHold.reason === 'RETURN_OPEN'
+                                ? 'bg-rose-50 text-rose-800 border-rose-200'
+                                : 'bg-sky-50 text-sky-800 border-sky-200'
+                            }`}
+                          >
+                            {it.payoutHold.reason === 'RETURN_OPEN'
+                              ? 'Return requested: on hold'
+                              : `Return window open${
+                                  it.payoutHold.until
+                                    ? ` till ${new Date(it.payoutHold.until).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`
+                                    : ''
+                                }`}
                           </span>
                         ) : (
                           <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">

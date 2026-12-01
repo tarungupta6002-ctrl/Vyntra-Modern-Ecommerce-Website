@@ -31,6 +31,9 @@ interface RevenueMetrics {
   grossGMV: number;
   totalGMV: number;
   totalRefunds: number;
+  totalPackageRefunds?: number;
+  packageRefundsCount?: number;
+  totalCodNotCollected?: number;
   vyntraGrossRevenue: number;
   vyntraNetProfit: number;
   estimatedGatewayFees: number;
@@ -38,6 +41,7 @@ interface RevenueMetrics {
   totalPackagingFees: number;
   totalCodFees: number;
   totalVendorPayoutObligation: number;
+  couponAndOtherCosts?: number;
   totalOnlineOrdersAmount: number;
   totalCodOrdersAmount: number;
   totalOrdersCount: number;
@@ -72,6 +76,9 @@ interface RecentOrderRevenue {
   orderCommission: number;
   vendorNet: number;
   vyntraTake: number;
+  refundedAmount?: number;
+  notCollected?: number;
+  kept?: number;
 }
 
 export default function AdminRevenuePage() {
@@ -205,7 +212,7 @@ export default function AdminRevenuePage() {
               {formatINR(metrics?.vyntraGrossRevenue || 0)}
             </div>
             <p className="text-[11px] text-[#565959] mt-1">
-              Commission + packaging + COD fees
+              What Vyntra kept: commission + packaging and COD fees, less coupon discounts
             </p>
           </div>
         </div>
@@ -225,7 +232,8 @@ export default function AdminRevenuePage() {
               {formatINR(metrics?.totalGMV || 0)}
             </div>
             <p className="text-[11px] text-[#565959] mt-1">
-              Net GMV ({metrics?.totalOrdersCount || 0} orders • {formatINR(metrics?.totalRefunds || 0)} refunds deducted)
+              Net GMV ({metrics?.totalOrdersCount || 0} orders • {formatINR(metrics?.totalRefunds || 0)} refunds deducted
+              {(metrics?.totalCodNotCollected || 0) > 0 && ` • ${formatINR(metrics!.totalCodNotCollected!)} COD not delivered`})
             </p>
           </div>
         </div>
@@ -331,6 +339,20 @@ export default function AdminRevenuePage() {
             </div>
           </div>
 
+          {(metrics?.couponAndOtherCosts || 0) > 0 && (
+            <div className="mt-6 p-4 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA] flex items-start justify-between gap-3 text-xs">
+              <div>
+                <span className="font-bold text-[#0F1111] block">Coupon discounts and refunded fees</span>
+                <p className="text-[11px] text-[#565959] mt-0.5">
+                  Coupons are paid by Vyntra (sellers earn on the full price), so they come out of Vyntra&apos;s share.
+                </p>
+              </div>
+              <div className="text-right tabular-nums font-bold text-rose-700 shrink-0">
+                - {formatINR(metrics!.couponAndOtherCosts!)}
+              </div>
+            </div>
+          )}
+
           {/* Gateway Deductions Footnote */}
           <div className="mt-6 p-4 rounded-xl bg-[#F8F6FB] border border-[#E3DDEA] flex items-start justify-between gap-3 text-xs">
             <div>
@@ -351,6 +373,19 @@ export default function AdminRevenuePage() {
               <p className="text-[11px] text-rose-800 mt-0.5">
                 Refunds are taken off sales. Vyntra gives back its commission on refunded items; the seller gives back their share.
               </p>
+              {(metrics?.totalPackageRefunds || 0) > 0 && (
+                <p className="text-[11px] text-rose-800 mt-1">
+                  Includes {formatINR(metrics!.totalPackageRefunds!)} for {metrics?.packageRefundsCount}{' '}
+                  {metrics?.packageRefundsCount === 1 ? 'package' : 'packages'} the courier brought back (not delivered). Those items
+                  earn no commission; the order&apos;s packaging fee is kept.
+                </p>
+              )}
+              {(metrics?.totalCodNotCollected || 0) > 0 && (
+                <p className="text-[11px] text-rose-800 mt-1">
+                  {formatINR(metrics!.totalCodNotCollected!)} of Cash on Delivery items were never delivered, so no cash was collected;
+                  this is taken off sales too.
+                </p>
+              )}
             </div>
             <div className="text-right tabular-nums font-bold text-rose-700 shrink-0">
               - {formatINR(metrics?.totalRefunds || 0)}
@@ -489,7 +524,7 @@ export default function AdminRevenuePage() {
               Recent orders
             </h2>
             <p className="text-xs text-[#565959] mt-0.5">
-              Exact revenue attribution, packaging fee, and Vyntra net cut per order
+              What each order kept after refunds, split between the seller and Vyntra
             </p>
           </div>
           <Link
@@ -510,7 +545,7 @@ export default function AdminRevenuePage() {
                 <th className="py-3 px-4">Payment Method</th>
                 <th className="py-3 px-4">Order Total</th>
                 <th className="py-3 px-4">Vendor Share</th>
-                <th className="py-3 px-4 text-emerald-800">Vyntra Cut (Comm + Pkg)</th>
+                <th className="py-3 px-4 text-emerald-800">Vyntra keeps</th>
                 <th className="py-3 px-6 text-right">Status</th>
               </tr>
             </thead>
@@ -541,12 +576,22 @@ export default function AdminRevenuePage() {
                     </td>
                     <td className="py-3.5 px-4 tabular-nums font-bold text-[#0F1111]">
                       {formatINR(o.totalAmount)}
+                      {(o.refundedAmount || 0) > 0 && (
+                        <span className="block text-[10px] font-semibold text-rose-700">− {formatINR(o.refundedAmount!)} refunded</span>
+                      )}
+                      {(o.notCollected || 0) > 0 && (
+                        <span className="block text-[10px] font-semibold text-rose-700">− {formatINR(o.notCollected!)} COD not delivered</span>
+                      )}
+                      {o.kept !== undefined && o.kept !== o.totalAmount && (
+                        <span className="block text-[10px] font-normal text-[#565959]">= {formatINR(o.kept)} kept</span>
+                      )}
                     </td>
                     <td className="py-3.5 px-4 tabular-nums text-[#565959]">
                       {formatINR(o.vendorNet)}
                     </td>
                     <td className="py-3.5 px-4 tabular-nums font-extrabold text-emerald-700 bg-emerald-50/40">
-                      + {formatINR(o.vyntraTake)}
+                      {o.vyntraTake < 0 ? '− ' : '+ '}
+                      {formatINR(Math.abs(o.vyntraTake))}
                     </td>
                     <td className="py-3.5 px-6 text-right">
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">

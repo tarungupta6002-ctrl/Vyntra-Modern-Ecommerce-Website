@@ -25,7 +25,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { formatINR } from '@/lib/utils';
-import { calculateRefundShares } from '@/lib/refund-math';
+import { calculateItemRefundShares, calculateRefundShares } from '@/lib/refund-math';
 import { AdminReturnDetailsModal } from '@/components/admin/admin-return-details-modal';
 import { AdminDisputeReviewModal } from '@/components/admin/admin-dispute-review-modal';
 import { PageHeader, StatRow, consoleButton, humanize } from '@/components/console/console-ui';
@@ -260,7 +260,9 @@ export default function AdminReturnsManagementPage() {
   let liveShares = { platformShare: 0, vendorShare: 0 };
   if (parsedRefundAmount > 0) {
     try {
-      liveShares = calculateRefundShares(parsedRefundAmount, commRate);
+      liveShares = refundCalculation?.shareInput
+        ? calculateItemRefundShares({ ...refundCalculation.shareInput, refundAmount: parsedRefundAmount })
+        : calculateRefundShares(parsedRefundAmount, commRate);
     } catch {
       // Ignore intermediate typing errors
     }
@@ -818,14 +820,14 @@ export default function AdminReturnsManagementPage() {
                   <div className="grid grid-cols-2 gap-4 pt-2 border-t border-emerald-200/60 text-xs">
                     <div>
                       <span className="text-[10px] text-emerald-800 block">
-                        Platform Commission Reversal ({commRate}%):
+                        Vyntra&apos;s share (commission, less any coupon it paid for):
                       </span>
                       <span className="tabular-nums font-bold text-emerald-900">
                         {formatINR(liveShares.platformShare)}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-emerald-800 block">Vendor Share Debit:</span>
+                      <span className="text-[10px] text-emerald-800 block">Taken back from the seller (their earnings on this item):</span>
                       <span className="tabular-nums font-bold text-emerald-900">
                         {formatINR(liveShares.vendorShare)}
                       </span>

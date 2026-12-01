@@ -3,6 +3,7 @@ import { requireVendor, handleAuthError } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { apiSuccess, handleApiError } from '@/lib/api-response';
 import { OrderItemStatus, OrderStatus, PaymentStatus, PayoutStatus } from '@prisma/client';
+import { getReturnWindowDays, payoutHold } from '@/lib/payouts/return-hold';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,8 +34,11 @@ export async function GET() {
             paymentStatus: true,
             paymentMethod: true,
             createdAt: true,
+            updatedAt: true,
           },
         },
+        vendorShipment: { select: { deliveredAt: true } },
+        returnRequest: { select: { status: true } },
         product: {
           select: { id: true, title: true, brand: true },
         },
@@ -78,6 +82,8 @@ export async function GET() {
     let awaitingDeliveryEarnings = 0;
     let totalLifetimeNetEarnings = 0;
 
+    const returnWindowDays = await getReturnWindowDays();
+    const now = new Date();
     const formattedItems = items.map((it) => {
       const gross = Number(it.totalPrice);
       const isLegacy = it.commissionRate === null;
@@ -85,9 +91,13 @@ export async function GET() {
       const commAmt = it.commissionAmount !== null ? Number(it.commissionAmount) : Number(((gross * rate) / 100).toFixed(2));
       const net = it.netEarnings !== null ? Number(it.netEarnings) : Number((gross - commAmt).toFixed(2));
 
-      const isDelivered = it.status === OrderItemStatus.DELIVERED && it.order.status === OrderStatus.DELIVERED;
-      const isPaid = it.order.paymentStatus === PaymentStatus.PAID;
-      const isEligibleNow = isDelivered && isPaid && it.payoutStatus === PayoutStatus.PENDING && !it.vendorPayoutId;
+      // Per-package delivery: this item's package arrived, even if another seller's is still on the way.
+      const isDelivered = it.status === OrderItemStatus.DELIVERED && it.order.status !== OrderStatus.CANCELLED && it.order.status !== OrderStatus.RETURNED;
+      // Still paid for when another item of the order was refunded.
+      const isPaid = it.order.paymentStatus === PaymentStatus.PAID || it.order.paymentStatus === PaymentStatus.PARTIALLY_REFUNDED;
+      // Paid out only after the customer's return window closes (and no return is open on it).
+      const hold = isDelivered ? payoutHold(it, returnWindowDays, now) : null;
+      const isEligibleNow = isDelivered && isPaid && !hold?.held && it.payoutStatus === PayoutStatus.PENDING && !it.vendorPayoutId;
 
       // A cancelled or returned item earns the seller nothing. (If it was already paid out, the
       // money is recovered through a vendor adjustment instead, so a settled item stays as is.)
@@ -135,6 +145,11 @@ export async function GET() {
         netEarnings: isLegacy ? null : voidReason ? 0 : net,
         payoutStatus: it.payoutStatus,
         isEligibleForPayout: isEligibleNow && !voidReason,
+        // Delivered and paid, waiting for the return window to close (or an open return to finish).
+        payoutHold:
+          hold?.held && isPaid && !voidReason && it.payoutStatus === PayoutStatus.PENDING
+            ? { reason: hold.reason, until: hold.until ? hold.until.toISOString() : null }
+            : null,
         voidReason,
         // Set when the item was returned after its payout: this much is taken back from payouts.
         returnDebit: debitByItem.has(it.id)

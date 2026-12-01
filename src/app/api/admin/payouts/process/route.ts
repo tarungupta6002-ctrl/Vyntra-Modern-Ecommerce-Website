@@ -11,6 +11,7 @@ import {
   PayoutSettlementType,
   PayoutStatus,
 } from '@prisma/client';
+import { PAYOUT_HOLD_SELECT, getReturnWindowDays, payoutHold } from '@/lib/payouts/return-hold';
 import {
   calculateAdjustmentBalances,
   planAdjustmentAllocations,
@@ -64,6 +65,8 @@ export async function POST(request: Request) {
       return apiError('Give a reason for paying a suspended seller (at least 5 characters).', 400, null, 'HOLD_REASON_REQUIRED');
     }
 
+    const returnWindowDays = await getReturnWindowDays();
+
     // Atomic transaction with deterministic row-level locking
     const result = await prisma.$transaction(
       async (tx) => {
@@ -79,17 +82,20 @@ export async function POST(request: Request) {
         // 2. OrderItem status is DELIVERED
         // 3. OrderItem payoutStatus is PENDING
         // 4. OrderItem vendorPayoutId is NULL
-        // 5. Parent Order status is DELIVERED
-        // 6. Parent Order paymentStatus is PAID
-        const eligibleItems = await tx.orderItem.findMany({
+        // 5. Parent Order is not cancelled or returned (its other packages may still be on the way)
+        // 6. Parent Order paymentStatus is PAID (or PARTIALLY_REFUNDED for other items)
+        const deliveredPaid = await tx.orderItem.findMany({
           where: {
             vendorId,
             status: OrderItemStatus.DELIVERED,
             payoutStatus: PayoutStatus.PENDING,
             vendorPayoutId: null,
             order: {
-              status: OrderStatus.DELIVERED,
-              paymentStatus: PaymentStatus.PAID,
+              // The item's own package was delivered; other sellers' packages in the order may still be on the way.
+              status: { notIn: [OrderStatus.CANCELLED, OrderStatus.RETURNED] },
+              // PARTIALLY_REFUNDED: another item of the order was refunded (e.g. a package the courier
+              // brought back); this delivered item is still paid for and owed to its seller.
+              paymentStatus: { in: [PaymentStatus.PAID, PaymentStatus.PARTIALLY_REFUNDED] },
             },
           },
           select: {
@@ -98,8 +104,11 @@ export async function POST(request: Request) {
             commissionAmount: true,
             netEarnings: true,
             createdAt: true,
+            ...PAYOUT_HOLD_SELECT,
           },
         });
+        // 7. The customer's return window has closed and no return is open on the item.
+        const eligibleItems = deliveredPaid.filter((it) => !payoutHold(it, returnWindowDays).held);
 
         if (eligibleItems.length === 0) {
           throw new Error('NO_ELIGIBLE_ITEMS_FOR_PAYOUT');

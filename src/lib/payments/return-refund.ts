@@ -12,7 +12,7 @@ import { getRazorpayClient } from '@/lib/razorpay';
 import { allocateOrderDiscount } from '@/lib/discounts';
 import {
   calculateProRataShippingShare,
-  calculateRefundShares,
+  calculateItemRefundShares,
   validateRefundCeilings,
   validateShippingRefundCeiling,
 } from '@/lib/refund-math';
@@ -134,7 +134,7 @@ export async function createReturnRefund(input: CreateReturnRefundInput): Promis
 
     const counted = await tx.refundTransaction.findMany({
       where: { orderId: order.id, status: { in: COUNTED } },
-      select: { returnRequestId: true, amount: true, shippingFeeRefund: true },
+      select: { returnRequestId: true, amount: true, shippingFeeRefund: true, vendorShare: true },
     });
     const productPart = (r: { amount: Prisma.Decimal; shippingFeeRefund: Prisma.Decimal }) => Number(r.amount) - Number(r.shippingFeeRefund || 0);
     const itemRefunded = round2(counted.filter((r) => r.returnRequestId === returnRequest.id).reduce((s, r) => s + productPart(r), 0));
@@ -158,7 +158,17 @@ export async function createReturnRefund(input: CreateReturnRefundInput): Promis
       confirmedOrderRefunds: orderRefunded,
       approvedOrderCeiling,
     });
-    const shares = calculateRefundShares(refundAmount, Number(orderItem.commissionRate || 0));
+    // The seller gives back the same fraction of their earnings as the fraction of the item refunded.
+    const shares = calculateItemRefundShares({
+      refundAmount,
+      itemGross: Number(orderItem.totalPrice),
+      commissionAmount: orderItem.commissionAmount !== null ? Number(orderItem.commissionAmount) : null,
+      commissionRate: Number(orderItem.commissionRate || 0),
+      effectiveItemCeiling,
+      priorVendorShare: round2(
+        counted.filter((r) => r.returnRequestId === returnRequest.id).reduce((s, r) => s + Number(r.vendorShare || 0), 0)
+      ),
+    });
 
     // Seller-fault returns also get their share of the order's shipping/packaging fee back.
     let shippingRefund = 0;

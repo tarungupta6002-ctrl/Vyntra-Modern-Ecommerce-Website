@@ -64,27 +64,14 @@ export async function GET(request: Request) {
       orderBy: { createdAt: 'desc' },
     });
 
-    // Query standalone completed refund transactions in period
-    // Refunds whose money has left (Razorpay accepted them or they were paid manually).
-    const completedRefunds = await prisma.refundTransaction.findMany({
+    // Part refunds for packages the courier brought back (RTO) on prepaid orders.
+    const packageRefunds = await prisma.packageRefund.aggregate({
       where: {
         status: { in: [RefundStatus.CONFIRMED, RefundStatus.GATEWAY_PENDING] },
-        ...(dateFilter ? { createdAt: { gte: dateFilter } } : {}),
+        order: orderWhere,
       },
-    });
-
-    let totalRefundsAmount = 0;
-    let totalPlatformRefundReversal = 0;
-    let totalVendorRefundReversal = 0;
-    // A return refund is split: the seller gives back their share, Vyntra gives back its commission
-    // (and any shipping/packaging it refunds). Only Vyntra's part reduces Vyntra's take.
-    const platformRefundByOrder = new Map<string, number>();
-
-    completedRefunds.forEach((r) => {
-      totalRefundsAmount += Number(r.amount || 0);
-      totalPlatformRefundReversal += Number(r.platformShare || 0);
-      totalVendorRefundReversal += Number(r.vendorShare || 0);
-      platformRefundByOrder.set(r.orderId, (platformRefundByOrder.get(r.orderId) || 0) + Number(r.platformShare || 0));
+      _sum: { amount: true },
+      _count: true,
     });
 
     let grossGMV = 0;
@@ -110,101 +97,47 @@ export async function GET(request: Request) {
       }
     >();
 
-    const recentOrderLedger = orders.slice(0, 30).map((o) => {
+    // One money split per order, used for both the order rows and the totals, so they always agree:
+    //   kept by the order = total − refunded − COD items never delivered (no cash collected)
+    //   seller's share    = earnings on items not cancelled − what sellers gave back on return refunds
+    //   Vyntra's share    = kept − seller's share  (commission + fees, less coupon discounts Vyntra pays for)
+    const round2 = (n: number) => Math.round(n * 100) / 100;
+    const COUNTED = new Set<string>([RefundStatus.CONFIRMED, RefundStatus.GATEWAY_PENDING]);
+    let totalVyntraShare = 0;
+    let totalSellerShare = 0;
+    let totalCodNotCollected = 0;
+
+    const orderRows = orders.map((o) => {
       const orderTotal = Number(o.totalAmount);
-      const subtotal = Number(o.subtotal);
-      const discount = Number(o.discount);
       const orderRefund = Number(o.refundedAmount || 0);
-      const isFullyRefunded = o.paymentStatus === PaymentStatus.REFUNDED;
       const isCod = o.paymentMethod === PaymentMethod.COD;
-      
-      // Do not charge packaging/cod fee revenue if order was fully refunded
-      const packagingFee = !isFullyRefunded && o.items.length > 0 ? 49 : 0;
-      const codFee = !isFullyRefunded && isCod ? 49 : 0;
+      const fullyRefunded = orderRefund >= orderTotal && orderTotal > 0;
 
-      let orderCommission = 0;
-      let orderVendorNet = 0;
+      const returnRefunds = o.refundTransactions.filter((r) => COUNTED.has(r.status));
+      const platformBack = returnRefunds.reduce((s, r) => s + Number(r.platformShare || 0), 0);
+      const sellerBack = returnRefunds.reduce((s, r) => s + Number(r.vendorShare || 0), 0);
 
+      let commission = 0;
+      let sellerEarnings = 0;
+      let notCollected = 0;
       o.items.forEach((item) => {
-        // Exclude cancelled or returned items from active commission
-        if (item.status === OrderItemStatus.CANCELLED) return;
-
+        if (item.status === OrderItemStatus.CANCELLED) {
+          if (isCod) notCollected += Number(item.totalPrice);
+          return;
+        }
         const itemGross = Number(item.totalPrice);
         const commRate = item.commissionRate !== null ? Number(item.commissionRate) : defaultCommissionRate;
         const commAmt = item.commissionAmount !== null ? Number(item.commissionAmount) : Number(((itemGross * commRate) / 100).toFixed(2));
         const vNet = item.netEarnings !== null ? Number(item.netEarnings) : Number((itemGross - commAmt).toFixed(2));
+        commission += commAmt;
+        sellerEarnings += vNet;
 
-        orderCommission += commAmt;
-        orderVendorNet += vNet;
-      });
-
-      const vyntraTake = isFullyRefunded
-        ? 0
-        : Number(Math.max(0, orderCommission + packagingFee + codFee - (platformRefundByOrder.get(o.id) || 0)).toFixed(2));
-
-      return {
-        orderId: o.id,
-        orderNumber: o.orderNumber,
-        createdAt: o.createdAt,
-        totalAmount: orderTotal,
-        refundedAmount: orderRefund,
-        subtotal,
-        discount,
-        packagingFee,
-        codFee,
-        paymentMethod: o.paymentMethod,
-        paymentStatus: o.paymentStatus,
-        status: o.status,
-        itemCount: o.items.length,
-        orderCommission: Number(orderCommission.toFixed(2)),
-        vendorNet: Number(orderVendorNet.toFixed(2)),
-        vyntraTake,
-      };
-    });
-
-    orders.forEach((o) => {
-      const orderTotal = Number(o.totalAmount);
-      const orderRefund = Number(o.refundedAmount || 0);
-      const isFullyRefunded = o.paymentStatus === PaymentStatus.REFUNDED;
-      const isCod = o.paymentMethod === PaymentMethod.COD;
-      
-      grossGMV += orderTotal;
-      totalOrderRefunds += orderRefund;
-
-      const packagingFee = !isFullyRefunded && o.items.length > 0 ? 49 : 0;
-      const codFee = !isFullyRefunded && isCod ? 49 : 0;
-
-      totalPackagingFees += packagingFee;
-      totalCodFees += codFee;
-
-      if (isCod) {
-        totalCodOrdersAmount += orderTotal;
-      } else {
-        totalOnlineOrdersAmount += orderTotal;
-      }
-
-      o.items.forEach((item) => {
-        // Exclude cancelled items from sales & commission
-        if (item.status === OrderItemStatus.CANCELLED) return;
-
-        const itemGross = Number(item.totalPrice);
-        const commRate = item.commissionRate !== null ? Number(item.commissionRate) : defaultCommissionRate;
-        const commAmt = item.commissionAmount !== null ? Number(item.commissionAmount) : Number(((itemGross * commRate) / 100).toFixed(2));
-        const vNet = item.netEarnings !== null ? Number(item.netEarnings) : Number((itemGross - commAmt).toFixed(2));
-
-        totalCommissionsEarned += commAmt;
-        totalVendorPayoutObligation += vNet;
-
-        // Vendor aggregation
         const vId = item.vendorId;
-        const storeName = item.vendor?.storeName || 'Independent Vendor';
-        const storeSlug = item.vendor?.storeSlug || vId;
-
         if (!vendorMap.has(vId)) {
           vendorMap.set(vId, {
             vendorId: vId,
-            storeName,
-            storeSlug,
+            storeName: item.vendor?.storeName || 'Independent Vendor',
+            storeSlug: item.vendor?.storeSlug || vId,
             grossSales: 0,
             commissionContributed: 0,
             vendorNet: 0,
@@ -212,7 +145,6 @@ export async function GET(request: Request) {
             ordersCount: new Set<string>(),
           });
         }
-
         const vData = vendorMap.get(vId)!;
         vData.grossSales += itemGross;
         vData.commissionContributed += commAmt;
@@ -220,22 +152,65 @@ export async function GET(request: Request) {
         vData.itemsSold += item.quantity;
         vData.ordersCount.add(o.id);
       });
+      // A COD order that never collected anything (whole order cancelled) is excluded above; here only parts.
+      if (fullyRefunded) notCollected = 0;
+
+      const packagingFee = !fullyRefunded && o.items.length > 0 ? 49 : 0;
+      const codFee = !fullyRefunded && isCod ? 49 : 0;
+      const kept = Math.max(0, round2(orderTotal - orderRefund - notCollected));
+      const sellerShare = Math.max(0, round2(sellerEarnings - sellerBack));
+      const vyntraShare = round2(kept - sellerShare);
+
+      grossGMV += orderTotal;
+      totalOrderRefunds += orderRefund;
+      totalCodNotCollected += notCollected;
+      totalPackagingFees += packagingFee;
+      totalCodFees += codFee;
+      totalCommissionsEarned += commission - platformBack;
+      totalVendorPayoutObligation += sellerShare;
+      totalVyntraShare += vyntraShare;
+      totalSellerShare += sellerShare;
+      if (isCod) totalCodOrdersAmount += orderTotal;
+      else totalOnlineOrdersAmount += orderTotal;
+
+      return {
+        orderId: o.id,
+        orderNumber: o.orderNumber,
+        createdAt: o.createdAt,
+        totalAmount: orderTotal,
+        refundedAmount: orderRefund,
+        notCollected: round2(notCollected),
+        kept,
+        subtotal: Number(o.subtotal),
+        discount: Number(o.discount),
+        packagingFee,
+        codFee,
+        paymentMethod: o.paymentMethod,
+        paymentStatus: o.paymentStatus,
+        status: o.status,
+        itemCount: o.items.length,
+        orderCommission: round2(commission - platformBack),
+        vendorNet: sellerShare,
+        vyntraTake: vyntraShare,
+      };
     });
+    const recentOrderLedger = orderRows.slice(0, 30);
 
-    // Net GMV after deducting refunds
-    const effectiveTotalRefunds = Math.max(totalRefundsAmount, totalOrderRefunds);
-    const netGMV = Math.max(0, Number((grossGMV - effectiveTotalRefunds).toFixed(2)));
+    // Sales after refunds and COD items that were never delivered
+    const effectiveTotalRefunds = totalOrderRefunds;
+    const netGMV = Math.max(0, round2(grossGMV - effectiveTotalRefunds - totalCodNotCollected));
 
-    // Net Commission earned after deducting any refunded commission
-    const netCommissionsEarned = Math.max(0, Number((totalCommissionsEarned - totalPlatformRefundReversal).toFixed(2)));
+    const netCommissionsEarned = Math.max(0, round2(totalCommissionsEarned));
+    // Coupon discounts Vyntra pays for (and fees it refunded): what commission + fees would give, less what it actually kept.
+    const couponAndOtherCosts = Math.max(0, round2(netCommissionsEarned + totalPackagingFees + totalCodFees - totalVyntraShare));
 
     // Gateway cost: Razorpay charges ~2% on online prepaid transactions
     const estimatedGatewayFees = Number((totalOnlineOrdersAmount * 0.02).toFixed(2));
 
-    // Vyntra Gross Revenue = Net Commission + Packaging Fees + COD fees
-    const vyntraGrossRevenue = Number((netCommissionsEarned + totalPackagingFees + totalCodFees).toFixed(2));
+    // Vyntra's revenue: exactly what it kept from the orders (sum of the order rows).
+    const vyntraGrossRevenue = round2(totalVyntraShare);
 
-    // Vyntra Net Profit = Gross Platform Revenue - Estimated Gateway Fees
+    // Vyntra Net Profit = Revenue - Estimated Gateway Fees
     const vyntraNetProfit = Number(Math.max(0, vyntraGrossRevenue - estimatedGatewayFees).toFixed(2));
 
     const vendorContributions = Array.from(vendorMap.values())
@@ -256,14 +231,18 @@ export async function GET(request: Request) {
         grossGMV: Number(grossGMV.toFixed(2)),
         totalGMV: netGMV, // Net GMV after strictly excluding refunds
         totalRefunds: Number(effectiveTotalRefunds.toFixed(2)),
+        totalPackageRefunds: Number(Number(packageRefunds._sum.amount || 0).toFixed(2)),
+        packageRefundsCount: packageRefunds._count,
+        totalCodNotCollected: Number(totalCodNotCollected.toFixed(2)),
         vyntraGrossRevenue,
         vyntraNetProfit,
         estimatedGatewayFees,
         totalCommissionsEarned: netCommissionsEarned,
         totalPackagingFees,
         totalCodFees,
-        // What sellers keep: their earnings less their share of return refunds.
-        totalVendorPayoutObligation: Number(Math.max(0, totalVendorPayoutObligation - totalVendorRefundReversal).toFixed(2)),
+        // What sellers keep: their earnings less their share of return refunds (sum of the order rows).
+        totalVendorPayoutObligation: round2(totalSellerShare),
+        couponAndOtherCosts,
         totalOnlineOrdersAmount: Number(totalOnlineOrdersAmount.toFixed(2)),
         totalCodOrdersAmount: Number(totalCodOrdersAmount.toFixed(2)),
         totalOrdersCount: orders.length,

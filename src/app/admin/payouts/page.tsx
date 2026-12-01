@@ -88,6 +88,20 @@ interface VendorSummary {
     netEarnings: number;
     isLegacy: boolean;
   }>;
+  upcomingItems?: Array<{
+    id: string;
+    orderNumber: string;
+    orderDate: string;
+    paymentMethod: string;
+    productTitle: string;
+    quantity: number;
+    totalPrice: number;
+    netEarnings: number;
+    stage: 'NOT_SHIPPED' | 'IN_TRANSIT' | 'COD_CASH_PENDING' | 'RETURN_WINDOW' | 'RETURN_OPEN';
+    shippedAt: string | null;
+    payableFrom?: string | null;
+  }>;
+  upcomingNet?: number;
   adjustments?: Array<{
     id: string;
     amount: number;
@@ -110,6 +124,7 @@ interface VendorSummary {
 
 interface AdminPayoutsData {
   platformCommissionRate: number;
+  returnWindowDays?: number;
   taxPolicy: {
     status: string;
     label: string;
@@ -119,10 +134,22 @@ interface AdminPayoutsData {
     totalPendingCommission: number;
     totalCompletedPayouts: number;
     totalEligibleItems: number;
+    totalUpcoming?: number;
+    totalUpcomingItems?: number;
     totalVendors: number;
   };
   vendors: VendorSummary[];
 }
+
+const UPCOMING_STAGE: Record<string, { label: string; tone: string }> = {
+  NOT_SHIPPED: { label: 'Seller has not shipped it yet', tone: 'bg-amber-50 text-amber-800 border-amber-200' },
+  IN_TRANSIT: { label: 'On the way to the customer', tone: 'bg-sky-50 text-sky-800 border-sky-200' },
+  COD_CASH_PENDING: { label: 'Delivered; courier has not sent the COD cash yet', tone: 'bg-violet-50 text-violet-800 border-violet-200' },
+  RETURN_WINDOW: { label: 'Delivered; customer can still return it', tone: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+  RETURN_OPEN: { label: 'Customer has asked to return it', tone: 'bg-rose-50 text-rose-800 border-rose-200' },
+};
+
+const rupees = (n: number) => '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function AdminPayoutsPage() {
   const [data, setData] = useState<AdminPayoutsData | null>(null);
@@ -283,7 +310,8 @@ export default function AdminPayoutsPage() {
       <PendingBankAccounts />
 
       <p className="text-xs text-[#565959]">
-        Tax on commission: <span className="font-semibold text-[#B7791F]">pending CA confirmation</span>. Cash on Delivery items become payable only after the courier remits the cash.
+        An item becomes payable once its own package is delivered, the money is in (Cash on Delivery: after the courier sends
+        the cash) and the customer&apos;s {data?.returnWindowDays ?? 7}-day return window has closed with no return open. Tax on commission: <span className="font-semibold text-[#B7791F]">pending CA confirmation</span>.
       </p>
 
       {data && (
@@ -301,10 +329,15 @@ export default function AdminPayoutsPage() {
               tone: 'good',
             },
             {
+              label: 'Coming up',
+              value: rupees(data.summary.totalUpcoming ?? 0),
+              hint: `${data.summary.totalUpcomingItems ?? 0} items on the way, in the return window or waiting for COD cash`,
+            },
+            {
               label: 'Paid to sellers',
               value: '₹' + data.summary.totalCompletedPayouts.toLocaleString('en-IN', { minimumFractionDigits: 2 }),
+              hint: `${data.summary.totalVendors} sellers`,
             },
-            { label: 'Sellers', value: data.summary.totalVendors },
           ]}
         />
       )}
@@ -355,6 +388,7 @@ export default function AdminPayoutsPage() {
                   <th className="py-3 px-4 text-right">Sales</th>
                   <th className="py-3 px-4 text-right">Commission</th>
                   <th className="py-3 px-4 text-right">To pay</th>
+                  <th className="py-3 px-4 text-right">Coming up</th>
                   <th className="py-3 px-4 text-right">Paid so far</th>
                   <th className="py-3 px-4 text-center">Action</th>
                 </tr>
@@ -370,6 +404,11 @@ export default function AdminPayoutsPage() {
                         <td className="py-3.5 px-4">
                           <span className="font-bold text-[#0F1111] block">{v.storeName}</span>
                           <span className="text-[11px] text-[#565959] block">{v.contactEmail}</span>
+                          <span className={`text-[11px] block ${v.bankAccountLast4 ? 'text-[#565959]' : 'text-[#B12704] font-semibold'}`}>
+                            {v.bankAccountLast4
+                              ? `${v.bankName || 'Bank'} ••${v.bankAccountLast4}${v.ifscCode ? ` · ${v.ifscCode}` : ''}`
+                              : 'No bank account on file'}
+                          </span>
 
                           {/* Outstanding Return Refund Debit Badge */}
                           {(v.outstandingAdjustments ?? 0) > 0 && (
@@ -392,11 +431,11 @@ export default function AdminPayoutsPage() {
                             >
                               {isExpanded ? (
                                 <>
-                                  Hide Queue ({v.eligibleItemCount}) <ChevronUp className="h-3 w-3" />
+                                  Hide items <ChevronUp className="h-3 w-3" />
                                 </>
                               ) : (
                                 <>
-                                  Queue ({v.eligibleItemCount}) <ChevronDown className="h-3 w-3" />
+                                  Items: {v.eligibleItemCount} ready · {v.upcomingItems?.length || 0} coming up <ChevronDown className="h-3 w-3" />
                                 </>
                               )}
                             </button>
@@ -447,8 +486,20 @@ export default function AdminPayoutsPage() {
                           ₹{v.pendingNetPayout.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                         </td>
 
+                        <td className="py-3.5 px-4 text-right tabular-nums text-[#565959]">
+                          {rupees(v.upcomingNet ?? 0)}
+                          {(v.upcomingItems?.length || 0) > 0 && (
+                            <span className="block text-[10px]">{v.upcomingItems!.length} item{v.upcomingItems!.length === 1 ? '' : 's'}</span>
+                          )}
+                        </td>
+
                         <td className="py-3.5 px-4 text-right tabular-nums text-[#6A35A8] font-semibold">
                           ₹{v.totalPaidOut.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                          {v.lastPayoutDate && (
+                            <span className="block text-[10px] font-normal text-[#565959]">
+                              last {new Date(v.lastPayoutDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                            </span>
+                          )}
                         </td>
 
                         <td className="py-3.5 px-4 text-center">
@@ -467,7 +518,7 @@ export default function AdminPayoutsPage() {
                             </button>
                           ) : (
                             <span className="text-[11px] text-[#565959] italic">
-                              Nothing to pay
+                              {(v.upcomingItems?.length || 0) > 0 ? 'Nothing to pay yet' : 'Nothing to pay'}
                             </span>
                           )}
                         </td>
@@ -476,7 +527,7 @@ export default function AdminPayoutsPage() {
                       {/* Expanded Items Drawer */}
                       {isExpanded && (
                         <tr className="bg-[#F8F6FB]">
-                          <td colSpan={7} className="p-4">
+                          <td colSpan={8} className="p-4 space-y-3">
                             <div className="bg-white rounded-xl border border-[#E3DDEA] p-4 space-y-3">
                               <h4 className="text-xs font-bold text-[#0F1111] flex items-center gap-1.5">
                                 <FileText className="h-3.5 w-3.5 text-[#6A35A8]" />
@@ -521,6 +572,60 @@ export default function AdminPayoutsPage() {
                                           <td className="py-2 px-3 text-right tabular-nums font-bold text-emerald-700">
                                             ₹{item.netEarnings.toFixed(2)}
                                           </td>
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                  </table>
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="bg-white rounded-xl border border-[#E3DDEA] p-4 space-y-3">
+                              <h4 className="text-xs font-bold text-[#0F1111] flex items-center gap-1.5">
+                                <History className="h-3.5 w-3.5 text-[#6A35A8]" />
+                                Coming up: not payable yet ({v.upcomingItems?.length || 0})
+                              </h4>
+                              {!v.upcomingItems || v.upcomingItems.length === 0 ? (
+                                <p className="text-xs text-[#565959] italic">Nothing on the way for this seller.</p>
+                              ) : (
+                                <div className="overflow-x-auto">
+                                  <table className="w-full text-left border-collapse text-[11px]">
+                                    <thead>
+                                      <tr className="border-b border-[#E3DDEA] text-[#565959] font-bold">
+                                        <th className="py-2 px-3">Order #</th>
+                                        <th className="py-2 px-3">Product</th>
+                                        <th className="py-2 px-3">Payment</th>
+                                        <th className="py-2 px-3">Why not yet</th>
+                                        <th className="py-2 px-3 text-right">Selling price</th>
+                                        <th className="py-2 px-3 text-right">Seller gets</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-[#E3DDEA]">
+                                      {v.upcomingItems.map((item) => (
+                                        <tr key={item.id} className="hover:bg-[#F8F6FB]">
+                                          <td className="py-2 px-3 tabular-nums font-bold text-[#0F1111]">
+                                            #{item.orderNumber}
+                                            <span className="block font-normal text-[10px] text-[#565959]">
+                                              {new Date(item.orderDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                                            </span>
+                                          </td>
+                                          <td className="py-2 px-3 font-medium text-[#0F1111]">
+                                            {item.productTitle} <span className="text-[#565959]">×{item.quantity}</span>
+                                          </td>
+                                          <td className="py-2 px-3 text-[#565959]">{item.paymentMethod === 'COD' ? 'Cash on Delivery' : item.paymentMethod}</td>
+                                          <td className="py-2 px-3">
+                                            <span className={`inline-block rounded border px-1.5 py-0.5 text-[10px] font-semibold ${UPCOMING_STAGE[item.stage]?.tone || ''}`}>
+                                              {UPCOMING_STAGE[item.stage]?.label || item.stage}
+                                            </span>
+                                            {item.payableFrom && (
+                                              <span className="block mt-0.5 text-[10px] text-[#565959]">
+                                                Payable after{' '}
+                                                {new Date(item.payableFrom).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                                              </span>
+                                            )}
+                                          </td>
+                                          <td className="py-2 px-3 text-right tabular-nums">{rupees(item.totalPrice)}</td>
+                                          <td className="py-2 px-3 text-right tabular-nums font-semibold text-[#0F1111]">{rupees(item.netEarnings)}</td>
                                         </tr>
                                       ))}
                                     </tbody>

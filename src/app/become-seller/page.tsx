@@ -36,7 +36,7 @@ const STEPS = [
   { title: 'Apply', text: 'Tell us about your store, and add your PAN, bank account and pickup address.' },
   { title: 'Get approved', text: 'The Vyntra team checks your details. You’ll see the result on this page.' },
   { title: 'List products', text: 'Add photos, prices, stock and specifications in Seller Central.' },
-  { title: 'Ship and get paid', text: 'Pack each order and hand it to your courier. Earnings for delivered orders are paid to your bank.' },
+  { title: 'Ship and get paid', text: 'Pack each order and hand it to your courier. Earnings for delivered orders are paid to your bank once the 7-day return window closes.' },
 ];
 
 type Errors = Partial<Record<string, string>>;

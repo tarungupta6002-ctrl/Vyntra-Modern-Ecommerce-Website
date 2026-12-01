@@ -774,6 +774,7 @@ html.dark .bg-slate-100 { background-color: hsl(270 20% 15.5%); }
 html.dark .bg-teal-100 { background-color: hsl(167 30.3% 22.4%); }
 html.dark .bg-teal-50 { background-color: hsl(166 30.3% 18.7%); }
 html.dark .bg-teal-50\/40 { background-color: hsl(166 30.3% 18.7% / 0.4); }
+html.dark .bg-violet-50 { background-color: hsl(250 30.3% 18.2%); }
 html.dark .bg-white\/85 { background-color: hsl(270 24% 12% / 0.85); }
 html.dark .border-\[\#B7E1D4\] { border-color: hsl(161 24.7% 30%); }
 html.dark .border-\[\#BCE1EB\] { border-color: hsl(193 30% 30%); }
@@ -814,6 +815,7 @@ html.dark .border-stone-200\/80 { border-color: hsl(270 15% 25% / 0.8); }
 html.dark .border-stone-300 { border-color: hsl(270 15% 25%); }
 html.dark .border-teal-100 { border-color: hsl(167 30% 30%); }
 html.dark .border-teal-200 { border-color: hsl(168 30% 30%); }
+html.dark .border-violet-200 { border-color: hsl(251 30% 30%); }
 html.dark .border-white\/10 { border-color: hsl(270 15% 25% / 0.1); }
 html.dark .border-white\/20 { border-color: hsl(270 15% 25% / 0.2); }
 html.dark .border-white\/25 { border-color: hsl(270 15% 25% / 0.25); }
@@ -1023,4 +1025,5 @@ html.dark .text-slate-700 { color: hsl(215 25% 76.7%); }
 html.dark .text-teal-600 { color: hsl(175 83.9% 75.7%); }
 html.dark .text-teal-800 { color: hsl(176 69.4% 77.6%); }
 html.dark .text-teal-900 { color: hsl(176 60.8% 78.2%); }
+html.dark .text-violet-800 { color: hsl(263 69.3% 73.6%); }
 /* ===== End generated dark mode ===== */

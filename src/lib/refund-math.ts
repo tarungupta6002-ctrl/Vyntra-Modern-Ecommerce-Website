@@ -192,3 +192,52 @@ export function validateShippingRefundCeiling(params: {
   return { allowed: true, remainingShippingCap };
 }
 
+
+export interface ItemRefundShareInput {
+  /** Product part of this refund (never includes shipping or packaging). */
+  refundAmount: number;
+  /** The item's price before any coupon. Sellers earn on this. */
+  itemGross: number;
+  /** Commission taken on the item, as stored; falls back to commissionRate × itemGross. */
+  commissionAmount: number | null;
+  commissionRate: number;
+  /** What the customer actually paid for the item (price less its share of the coupon). */
+  effectiveItemCeiling: number;
+  /** What earlier refunds on this same item already took back from the seller. */
+  priorVendorShare?: number;
+}
+
+/**
+ * Splits a return refund between the seller and Vyntra for ONE item.
+ *
+ * The seller earned (price − commission) on the full price, while a coupon is paid for by Vyntra, so
+ * the customer is refunded less than the price. The seller must give back the same fraction of their
+ * earnings as the fraction of the item that is refunded:
+ *   vendorShare   = itemEarnings × refundAmount ÷ effectiveItemCeiling   (never more than what is left)
+ *   platformShare = refundAmount − vendorShare
+ * With no coupon this equals the plain commission split. With a coupon, platformShare can be a few
+ * rupees below zero on a full return: Vyntra gets back more from the seller than it pays the customer,
+ * because it also wins back the coupon it had funded.
+ * Invariant: platformShare + vendorShare === refundAmount (to the paise).
+ */
+export function calculateItemRefundShares(input: ItemRefundShareInput): RefundShares {
+  const { refundAmount, itemGross, commissionRate, effectiveItemCeiling } = input;
+  if (refundAmount <= 0) {
+    throw new Error('INVALID_REFUND_AMOUNT: Refund amount must be strictly positive');
+  }
+  if (!(effectiveItemCeiling > 0) || !(itemGross > 0)) {
+    return calculateRefundShares(refundAmount, commissionRate);
+  }
+  const commission =
+    input.commissionAmount !== null && input.commissionAmount !== undefined
+      ? input.commissionAmount
+      : Math.round(((itemGross * commissionRate) / 100) * 100) / 100;
+  const itemEarnings = Math.max(0, Math.round((itemGross - commission) * 100) / 100);
+  const stillOwed = Math.max(0, Math.round((itemEarnings - (input.priorVendorShare || 0)) * 100) / 100);
+
+  const proportional = Math.round(((itemEarnings * refundAmount) / effectiveItemCeiling) * 100) / 100;
+  const vendorShare = Math.min(proportional, stillOwed);
+  const platformShare = Math.round((refundAmount - vendorShare) * 100) / 100;
+
+  return { refundAmount: Math.round(refundAmount * 100) / 100, platformShare, vendorShare };
+}

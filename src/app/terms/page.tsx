@@ -98,8 +98,20 @@ export default function TermsPage() {
           </Link>{' '}
           and may list products only after approval. Sellers must describe products accurately, keep stock and prices up to date,
           ship on time from their pickup address, and follow the return policy above. Vyntra keeps a commission on each sale, shown
-          in Seller Central, and pays sellers for delivered, paid orders.
+          in Seller Central.
         </p>
+        <ul className="list-disc space-y-1.5 pl-5">
+          <li>
+            An item is paid to the seller once its package has been delivered, the customer&apos;s payment has reached Vyntra (for
+            Cash on Delivery, after the courier sends the cash) and the 7-day return window has closed.
+          </li>
+          <li>If the customer asks to return the item, its payment waits until the return is finished.</li>
+          <li>
+            Items that are cancelled, not delivered (returned to the seller by the courier) or returned and refunded earn nothing.
+            If an item is refunded after it was paid out, the seller&apos;s share is taken back from their next payouts.
+          </li>
+          <li>Payouts go to the bank account the seller added in Seller Central.</li>
+        </ul>
       </LegalSection>
 
       <LegalSection title="Responsibility">
