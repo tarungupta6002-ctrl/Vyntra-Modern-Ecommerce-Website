@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import Image from 'next/image';
+import Image from '@/components/ui/safe-image';
 import Link from 'next/link';
 import { Heart, Package, ShoppingCart, Star, Trash2 } from 'lucide-react';
 import { WishlistItem, useWishlistStore } from '@/store/wishlist-store';

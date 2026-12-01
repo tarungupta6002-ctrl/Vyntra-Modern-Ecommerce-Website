@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import Image from '@/components/ui/safe-image';
 import { Star, Heart, Check, ShoppingCart } from 'lucide-react';
 import { CategoryProductItem } from '@/hooks/use-category-products';
 

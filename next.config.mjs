@@ -1,38 +1,12 @@
+import { OPTIMIZED_IMAGE_HOSTS } from './src/lib/image-hosts.mjs';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // A separate output folder lets a production build run beside `next dev` (NEXT_DIST_DIR=.next-build).
   distDir: process.env.NEXT_DIST_DIR || '.next',
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'm.media-amazon.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-      },
-      {
-        protocol: 'https',
-        hostname: '*.supabase.co',
-      },
-      {
-        protocol: 'https',
-        hostname: 'srdxtwzhsqqyxxkdinfi.supabase.co',
-      },
-      {
-        protocol: 'https',
-        hostname: 'lh3.googleusercontent.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 'encrypted-tbn0.gstatic.com',
-      },
-      {
-        protocol: 'https',
-        hostname: '*.gstatic.com',
-      },
-    ],
+    // Hosts Next.js may optimise; photos from other hosts are shown unoptimised (see components/ui/safe-image).
+    remotePatterns: OPTIMIZED_IMAGE_HOSTS.map((hostname) => ({ protocol: 'https', hostname })),
   },
   experimental: {
     webpackBuildWorker: false,

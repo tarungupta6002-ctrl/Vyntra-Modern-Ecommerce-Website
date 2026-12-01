@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic';
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import Image from '@/components/ui/safe-image';
 import { ArrowLeft, Check, Copy, ExternalLink, Package, Phone, Printer, RefreshCw, Truck, X } from 'lucide-react';
 import { VendorPageHeader, VendorStats, vendorButton } from '@/components/vendor/vendor-ui';
 import { humanize } from '@/components/console/console-ui';

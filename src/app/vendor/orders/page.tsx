@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import Image from '@/components/ui/safe-image';
 import { useSearchParams, useRouter } from 'next/navigation';
 import {
   Package,
