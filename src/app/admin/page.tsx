@@ -31,6 +31,7 @@ import { CometSpinner } from '@/components/ui/loading-spinner';
 import { useEscapeKey } from '@/hooks/use-escape-key';
 import { PendingBankAccounts } from '@/components/admin/pending-bank-accounts';
 import { PendingListings } from '@/components/admin/pending-listings';
+import { LateShipments } from '@/components/admin/late-shipments';
 
 interface AdminKPIs {
   totalCustomers: number;
@@ -43,7 +44,7 @@ interface AdminKPIs {
   draftProducts: number;
   totalOrders: number;
   codOrdersCount: number;
-  codTotalAmount: number;
+  salesValue: number;
   grossMarketplaceVolume: number;
 }
 
@@ -127,6 +128,8 @@ export default function AdminOverviewPage() {
         }
       />
 
+      <LateShipments />
+
       <PendingListings />
 
       <PendingBankAccounts />
@@ -176,7 +179,9 @@ export default function AdminOverviewPage() {
           {
             label: 'Orders',
             value: isLoading ? '…' : kpis?.totalOrders ?? 0,
-            hint: isLoading ? undefined : `Cash on Delivery ${formatINR(kpis?.codTotalAmount ?? 0)}`,
+            hint: isLoading
+              ? undefined
+              : `${formatINR(kpis?.salesValue ?? 0)} in sales · ${kpis?.codOrdersCount ?? 0} Cash on Delivery (excludes cancelled and returned)`,
             href: '/admin/orders',
           },
         ]}

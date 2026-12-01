@@ -56,13 +56,21 @@ export async function notifyOrderStatusChange(
   return type ? sendOrderEmail(orderId, type) : null;
 }
 
-export async function sendOrderEmail(orderId: string, type: OrderEmailType): Promise<SendResult | null> {
+/**
+ * Sends an order email. With `shipmentId`, the email covers that one package (one seller's items and
+ * its tracking), so each package of a multi-seller order gets its own "shipped" / "delivered" email.
+ */
+export async function sendOrderEmail(
+  orderId: string,
+  type: OrderEmailType,
+  opts: { shipmentId?: string } = {}
+): Promise<SendResult | null> {
   try {
-    if (alreadySentRecently(`${orderId}:${type}`)) {
+    if (alreadySentRecently(`${orderId}:${type}:${opts.shipmentId || 'order'}`)) {
       return { status: 'skipped', reason: 'duplicate within dedupe window' };
     }
 
-    const data = await loadOrderEmailData(orderId, type);
+    const data = await loadOrderEmailData(orderId, type, opts.shipmentId);
     if (!data) return { status: 'skipped', reason: 'order or customer email not found' };
 
     const rendered = renderOrderEmail(type, data.email);
@@ -83,14 +91,15 @@ function siteUrl(): string {
 
 async function loadOrderEmailData(
   orderId: string,
-  type: OrderEmailType
+  type: OrderEmailType,
+  shipmentId?: string
 ): Promise<{ to: string; email: OrderEmailData } | null> {
   const order = await prisma.order.findUnique({
     where: { id: orderId },
     include: {
       user: { select: { email: true, name: true } },
       shippingAddress: true,
-      vendorShipments: { select: { courierPartner: true, trackingNumber: true } },
+      vendorShipments: { select: { id: true, courierPartner: true, trackingNumber: true } },
       cancellationRefund: { select: { amount: true, status: true } },
       items: {
         include: {
@@ -108,7 +117,11 @@ async function loadOrderEmailData(
   if (!order?.user?.email) return null;
 
   // Shipped/delivered emails list only what is actually coming; cancelled lists everything.
-  const items = order.items.filter((i) => type === 'cancelled' || i.status !== OrderItemStatus.CANCELLED);
+  const items = order.items.filter(
+    (i) => (type === 'cancelled' || i.status !== OrderItemStatus.CANCELLED) && (!shipmentId || i.vendorShipmentId === shipmentId)
+  );
+  if (items.length === 0) return null;
+  const packages = shipmentId ? order.vendorShipments.filter((v) => v.id === shipmentId) : order.vendorShipments;
 
   const addr = order.shippingAddress;
   return {
@@ -144,8 +157,8 @@ async function loadOrderEmailData(
             phone: addr.phone,
           }
         : null,
-      shipments: order.vendorShipments.length
-        ? order.vendorShipments
+      shipments: packages.length
+        ? packages.map((v) => ({ courierPartner: v.courierPartner, trackingNumber: v.trackingNumber }))
         : [{ courierPartner: order.courierPartner, trackingNumber: order.trackingNumber }],
       refund: order.cancellationRefund
         ? { amount: Number(order.cancellationRefund.amount), status: order.cancellationRefund.status }

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireVendor, handleAuthError } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { apiSuccess, apiError, handleApiError } from '@/lib/api-response';
+import { dispatchState } from '@/lib/orders/dispatch';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,6 +32,7 @@ export async function GET(request: Request, context: RouteContext) {
             vendorId: true,
           },
         },
+        totalAmount: true,
       },
     });
 
@@ -99,6 +101,18 @@ export async function GET(request: Request, context: RouteContext) {
     const vendorSubtotal = order.items.reduce((sum, it) => sum + Number(it.totalPrice), 0);
     const vendorTotalQuantity = order.items.reduce((sum, it) => sum + it.quantity, 0);
 
+    // For the packing slip: who it is from, and what the courier collects on Cash on Delivery.
+    const [store, pickup] = await Promise.all([
+      prisma.vendorProfile.findUnique({ where: { id: vendorProfileId }, select: { storeName: true } }),
+      prisma.vendorWarehouse.findFirst({
+        where: { vendorId: vendorProfileId, isDefault: true },
+        select: { facilityName: true, streetAddress: true, city: true, state: true, postalCode: true, contactPhone: true },
+      }),
+    ]);
+    const onlySeller = existingOrder.items.every((it) => it.vendorId === vendorProfileId);
+    const toShip = order.items.some((it) => it.status === 'PENDING' || it.status === 'PROCESSING');
+    const dispatch = toShip ? dispatchState(order.createdAt) : null;
+
     return apiSuccess({
       id: order.id,
       orderNumber: order.orderNumber,
@@ -132,6 +146,15 @@ export async function GET(request: Request, context: RouteContext) {
         : null,
       vendorSubtotal,
       vendorTotalQuantity,
+      shipBy: dispatch ? dispatch.shipBy.toISOString() : null,
+      dispatchState: dispatch ? dispatch.state : null,
+      slip: {
+        storeName: store?.storeName || 'Seller',
+        pickup,
+        // A single-seller COD order: the courier collects the order total. Split orders are settled per package.
+        codToCollect: order.paymentMethod === 'COD' && onlySeller ? Number(existingOrder.totalAmount) : null,
+        multiSeller: !onlySeller,
+      },
       items: order.items.map((item) => ({
         id: item.id,
         productId: item.productId,

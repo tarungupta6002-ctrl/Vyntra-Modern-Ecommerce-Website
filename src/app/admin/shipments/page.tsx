@@ -24,6 +24,7 @@ import { PageHeader, StatRow, consoleButton, humanize } from '@/components/conso
 import { CometSpinner } from '@/components/ui/loading-spinner';
 import { useEscapeKey } from '@/hooks/use-escape-key';
 import { notify } from '@/components/ui/notify';
+import { ShipByBadge } from '@/components/vendor/ship-by-badge';
 export const dynamic = 'force-dynamic';
 
 interface ShipmentItem {
@@ -44,6 +45,10 @@ interface ShipmentItem {
   deliveredAt: string | null;
   isDelayed: boolean;
   delayHours: number;
+  shipBy?: string;
+  waitingToShip?: boolean;
+  dispatchTiming?: 'late' | 'due-today' | 'on-time' | null;
+  shippedLateByHours?: number;
   itemsCount: number;
   items: Array<{ id: string; title: string; quantity: number; price: number }>;
 }
@@ -84,6 +89,9 @@ export default function AdminShipmentsPage() {
     // Map internal shipment status to Order status
     let mapped = shipment.status;
     if (mapped === 'IN_TRANSIT') mapped = 'SHIPPED';
+    if (mapped === 'PENDING' || mapped === 'LABEL_CREATED') mapped = 'SHIPPED';
+    else if (mapped === 'SHIPPED' || mapped === 'PICKED_UP') mapped = 'OUT_FOR_DELIVERY';
+    else if (mapped === 'OUT_FOR_DELIVERY') mapped = 'DELIVERED';
     setTargetStatus(mapped);
     setCourierPartnerInput(
       shipment.carrierName && shipment.carrierName !== 'Awaiting Logistics Pickup'
@@ -101,19 +109,24 @@ export default function AdminShipmentsPage() {
     setIsUpdating(true);
     setActionSuccess(null);
     try {
-      const res = await fetch(`/api/admin/orders/${editingShipment.orderId}/status`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          status: targetStatus,
-          courierPartner: courierPartnerInput.trim() || null,
-          trackingNumber: trackingNumberInput.trim() || null,
-        }),
-      });
+      // Shipping steps change only this seller's package; cancelling cancels the whole order.
+      const cancelling = targetStatus === 'CANCELLED';
+      const res = await fetch(
+        cancelling ? `/api/admin/orders/${editingShipment.orderId}/status` : `/api/admin/shipments/${editingShipment.id}`,
+        {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            status: targetStatus,
+            courierPartner: courierPartnerInput.trim() || null,
+            trackingNumber: trackingNumberInput.trim() || null,
+          }),
+        }
+      );
 
       const json = await res.json();
       if (json.success) {
-        setActionSuccess(`Consignment #${editingShipment.orderNumber} successfully updated.`);
+        setActionSuccess(json.data?.message || `Order #${editingShipment.orderNumber} updated.`);
         setTimeout(() => {
           setEditingShipment(null);
           fetchShipments();
@@ -386,17 +399,27 @@ export default function AdminShipmentsPage() {
 
                     {/* SLA Performance */}
                     <td className="py-3 px-4">
-                      {s.isDelayed ? (
-                        <span className="inline-flex items-center gap-1 text-rose-700 font-bold bg-rose-50 px-2 py-0.5 rounded border border-rose-200 text-[10px]">
-                          <AlertTriangle className="w-3 h-3 text-rose-600" />
-                          <span>Late by {s.delayHours}h</span>
-                        </span>
-                      ) : s.status === 'CANCELLED' ? (
+                      {s.status === 'CANCELLED' ? (
                         <span className="text-[#8A8F8F]">—</span>
+                      ) : s.waitingToShip ? (
+                        // Not shipped yet: when it is due, or how late it is.
+                        s.isDelayed ? (
+                          <span className="inline-flex items-center gap-1 text-rose-700 font-bold bg-rose-50 px-2 py-0.5 rounded border border-rose-200 text-[10px]">
+                            <AlertTriangle className="w-3 h-3 text-rose-600" />
+                            <span>Not shipped · late by {s.delayHours}h</span>
+                          </span>
+                        ) : (
+                          <ShipByBadge shipBy={s.shipBy} state={s.dispatchTiming} />
+                        )
+                      ) : (s.shippedLateByHours || 0) > 0 ? (
+                        <span className="inline-flex items-center gap-1 text-amber-800 font-semibold text-[10px]">
+                          <AlertTriangle className="w-3 h-3" />
+                          <span>Shipped {s.shippedLateByHours}h late</span>
+                        </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold text-[10px]">
                           <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                          <span>On time</span>
+                          <span>Shipped on time</span>
                         </span>
                       )}
                     </td>
@@ -664,15 +687,30 @@ export default function AdminShipmentsPage() {
                   onChange={(e) => setTargetStatus(e.target.value)}
                   className="w-full py-2.5 px-3 rounded-lg border border-[#E3DDEA] text-[#0F1111] font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-[#6A35A8]/30"
                 >
-                  <option value="CONFIRMED">CONFIRMED</option>
-                  <option value="PROCESSING">PROCESSING</option>
-                  <option value="SHIPPED">SHIPPED (In Transit)</option>
-                  <option value="OUT_FOR_DELIVERY">OUT FOR DELIVERY</option>
-                  <option value="DELIVERED">DELIVERED (Authorizes Doorstep Delivery)</option>
-                  <option value="CANCELLED">CANCELLED</option>
+                  {(() => {
+                    const shipped = !editingShipment.waitingToShip;
+                    const atOrAfterOut = editingShipment.status === 'OUT_FOR_DELIVERY';
+                    return (
+                      <>
+                        {!shipped && <option value="SHIPPED">Shipped (needs courier and tracking number)</option>}
+                        {!atOrAfterOut && (
+                          <option value="OUT_FOR_DELIVERY" disabled={!shipped}>
+                            Out for delivery{!shipped ? ' (ship it first)' : ''}
+                          </option>
+                        )}
+                        <option value="DELIVERED" disabled={!shipped}>
+                          Delivered{!shipped ? ' (ship it first)' : ''}
+                        </option>
+                        <option value="CANCELLED">Cancel the whole order</option>
+                      </>
+                    );
+                  })()}
                 </select>
                 <p className="text-[11px] text-[#565959] mt-1">
-                  Setting status updates customer tracking updates, carrier timeline, and seller consignment records.
+                  {editingShipment.waitingToShip
+                    ? 'Not shipped yet. It can be marked delivered only after it is shipped with a courier and tracking number.'
+                    : 'Changes apply to this seller’s package only; the customer gets an email about it.'}{' '}
+                  Cancelling cancels every seller’s items in the order.
                 </p>
               </div>
 

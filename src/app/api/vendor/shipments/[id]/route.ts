@@ -3,7 +3,7 @@ import { requireVendor, handleAuthError } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { apiSuccess, apiError, handleApiError } from '@/lib/api-response';
 import { OrderItemStatus, OrderStatus, ShipmentStatus } from '@prisma/client';
-import { afterOrderStatusChange } from '@/lib/orders/after-status-change';
+import { sendOrderEmail } from '@/lib/email/order-notifications';
 
 export const dynamic = 'force-dynamic';
 
@@ -168,8 +168,8 @@ export async function PATCH(request: Request, context: RouteContext) {
       };
     });
 
-    // Customer email when the order-level status changed (e.g. CONFIRMED -> SHIPPED). Never throws.
-    await afterOrderStatusChange(existingShipmentAnyVendor.orderId, result.previousOrderStatus, result.parentOrderStatus, 'VENDOR');
+    // Customer email about this seller's package (its items and tracking). Never throws.
+    await sendOrderEmail(existingShipmentAnyVendor.orderId, 'shipped', { shipmentId: result.shipment.id });
 
     return apiSuccess({
       shipmentId: result.shipment.id,

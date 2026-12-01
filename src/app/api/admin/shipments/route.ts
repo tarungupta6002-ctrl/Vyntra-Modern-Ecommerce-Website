@@ -3,6 +3,7 @@ import { requireAdmin, handleAuthError } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { apiSuccess, handleApiError } from '@/lib/api-response';
 import { OrderStatus, ShipmentStatus } from '@prisma/client';
+import { dispatchState, shipByDate } from '@/lib/orders/dispatch';
 
 export const dynamic = 'force-dynamic';
 
@@ -116,10 +117,14 @@ export async function GET(request: Request) {
 
       const now = Date.now();
       const formatted = shipments.map((s: any) => {
-        const orderAgeHours = (now - new Date(s.createdAt).getTime()) / (1000 * 3600);
-        const isDelayed =
-          (s.status === ShipmentStatus.PENDING || s.status === ShipmentStatus.LABEL_CREATED) &&
-          orderAgeHours > 48; // Over 48 hours without dispatch
+        // Same ship-by rule sellers see: DISPATCH_WORKING_DAYS working days from the order.
+        const placedAt = s.order?.createdAt || s.createdAt;
+        const shipBy = shipByDate(placedAt);
+        const waiting = s.status === ShipmentStatus.PENDING || s.status === ShipmentStatus.LABEL_CREATED;
+        const timing = waiting ? dispatchState(placedAt, new Date(now)).state : null;
+        const isDelayed = timing === 'late';
+        const hoursPast = (t: number) => Math.max(0, Math.round((t - shipBy.getTime()) / (1000 * 3600)));
+        const shippedLateByHours = s.dispatchedAt && new Date(s.dispatchedAt).getTime() > shipBy.getTime() ? hoursPast(new Date(s.dispatchedAt).getTime()) : 0;
 
         let resolvedStatus = s.status;
         if (s.order?.status === OrderStatus.DELIVERED) {
@@ -145,7 +150,11 @@ export async function GET(request: Request) {
           dispatchedAt: s.dispatchedAt ? s.dispatchedAt.toISOString() : null,
           deliveredAt: s.deliveredAt ? s.deliveredAt.toISOString() : null,
           isDelayed,
-          delayHours: isDelayed ? Math.round(orderAgeHours - 48) : 0,
+          delayHours: isDelayed ? hoursPast(now) : 0,
+          shipBy: shipBy.toISOString(),
+          waitingToShip: waiting,
+          dispatchTiming: timing,
+          shippedLateByHours,
           itemsCount: s.items.length,
           items: s.items.map((si: any) => ({
             id: si.id,

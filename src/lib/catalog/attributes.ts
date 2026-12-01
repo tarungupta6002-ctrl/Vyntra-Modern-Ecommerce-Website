@@ -118,6 +118,18 @@ const storageGb = (buckets: NumberBucket[], required = true): NumberAttribute =>
   required,
 });
 
+const batteryMah = (buckets: NumberBucket[], required = false): NumberAttribute => ({
+  key: 'battery_mah',
+  label: 'Battery',
+  type: 'number',
+  unit: 'mAh',
+  min: 100,
+  max: 30000,
+  step: 10,
+  buckets,
+  required,
+});
+
 const screenInch = (buckets: NumberBucket[], required = true): NumberAttribute => ({
   key: 'screen_inch',
   label: 'Screen size',
@@ -822,6 +834,11 @@ export const ATTRIBUTE_TEMPLATES: AttributeTemplate[] = [
         ],
         false
       ),
+      batteryMah([
+        { label: 'Under 5000 mAh', min: 0, max: 5000 },
+        { label: '5000 – 5999 mAh', min: 5000, max: 6000 },
+        { label: '6000 mAh & above', min: 6000, max: Infinity },
+      ]),
     ],
   },
   {
@@ -883,7 +900,7 @@ export const ATTRIBUTE_TEMPLATES: AttributeTemplate[] = [
   },
   {
     id: 'tablet',
-    variantKeys: ['storage_gb'],
+    variantKeys: ['ram_gb', 'storage_gb'],
     name: 'Tablet',
     categorySlugs: ['tablets-ipads'],
     attributes: [
@@ -892,6 +909,11 @@ export const ATTRIBUTE_TEMPLATES: AttributeTemplate[] = [
         { label: '9 – 11 inch', min: 9, max: 11.01 },
         { label: 'Above 11 inch', min: 11.01, max: Infinity },
       ]),
+      ramGb([
+        { label: 'Up to 4 GB', min: 0, max: 4.01 },
+        { label: '6 – 8 GB', min: 4.01, max: 8.01 },
+        { label: '12 GB & above', min: 8.01, max: Infinity },
+      ]),
       storageGb([
         { label: 'Up to 64 GB', min: 0, max: 64.01 },
         { label: '128 GB', min: 64.01, max: 128.01 },
@@ -899,6 +921,11 @@ export const ATTRIBUTE_TEMPLATES: AttributeTemplate[] = [
       ]),
       { key: 'connectivity', label: 'Connectivity', type: 'enum', options: ['Wi-Fi', 'Wi-Fi + Cellular'], required: true },
       { key: 'os', label: 'Operating system', type: 'enum', options: ['Android', 'iPadOS', 'Windows', 'Other'] },
+      batteryMah([
+        { label: 'Under 7000 mAh', min: 0, max: 7000 },
+        { label: '7000 – 9999 mAh', min: 7000, max: 10000 },
+        { label: '10000 mAh & above', min: 10000, max: Infinity },
+      ]),
     ],
   },
   {

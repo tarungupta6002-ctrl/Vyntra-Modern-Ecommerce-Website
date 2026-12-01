@@ -5,6 +5,7 @@ import { apiSuccess, apiError, handleApiError } from '@/lib/api-response';
 import { OrderStatus, OrderItemStatus, PaymentStatus, ShipmentStatus } from '@prisma/client';
 import { afterOrderStatusChange } from '@/lib/orders/after-status-change';
 import { cancelOrderTx, OrderNotCancellableError, type CancelOrderResult } from '@/lib/orders/cancel-order';
+import { logAdminAction } from '@/lib/audit';
 
 /** Admins can cancel any order that hasn't been delivered, returned or already cancelled. */
 const ADMIN_CANCELLABLE_FROM: OrderStatus[] = [
@@ -75,6 +76,56 @@ export async function PATCH(request: Request, { params }: RouteParams) {
         null,
         'ORDER_ALREADY_CANCELLED'
       );
+    }
+
+    // Orders move forward one way: confirmed -> packed -> shipped (with courier + tracking) ->
+    // out for delivery -> delivered. Cancelling is the only way out. Returns go through Returns.
+    const STEP: Partial<Record<OrderStatus, number>> = {
+      [OrderStatus.PENDING]: 0,
+      [OrderStatus.CONFIRMED]: 1,
+      [OrderStatus.PROCESSING]: 2,
+      [OrderStatus.SHIPPED]: 3,
+      [OrderStatus.OUT_FOR_DELIVERY]: 4,
+      [OrderStatus.DELIVERED]: 5,
+    };
+    if (status && status !== OrderStatus.CANCELLED && status !== order.status) {
+      const from = STEP[order.status];
+      const to = STEP[status as OrderStatus];
+      if (to === undefined || from === undefined) {
+        return apiError('Returns are handled from Returns & refunds, not here.', 400, null, 'INVALID_TRANSITION');
+      }
+      // Shipping steps on an order with several sellers' packages are done per package.
+      if (to >= 3) {
+        const packages = await prisma.vendorShipment.count({ where: { orderId: order.id, status: { not: 'CANCELLED' } } });
+        if (packages > 1) {
+          return apiError(
+            "This order has packages from more than one seller. Update each package on its own from Shipments → Manage.",
+            400,
+            null,
+            'PER_PACKAGE_REQUIRED'
+          );
+        }
+      }
+      if (to < from) {
+        return apiError(`An order can't go back from ${order.status.toLowerCase().replace(/_/g, ' ')} to ${String(status).toLowerCase().replace(/_/g, ' ')}.`, 400, null, 'INVALID_TRANSITION');
+      }
+      const finalCourier = courierPartner !== undefined ? String(courierPartner || '').trim() : order.courierPartner || '';
+      const finalTracking = trackingNumber !== undefined ? String(trackingNumber || '').trim() : order.trackingNumber || '';
+      // Multi-seller orders keep tracking on each seller's shipment rather than on the order.
+      const shipmentTracked =
+        !finalTracking &&
+        Boolean(await prisma.vendorShipment.findFirst({ where: { orderId: order.id, trackingNumber: { not: null } }, select: { id: true } }));
+      if (to >= 3 && !shipmentTracked && (!finalCourier || !finalTracking)) {
+        return apiError('Add the courier and tracking (AWB) number to mark it as shipped.', 400, null, 'TRACKING_REQUIRED');
+      }
+      if (to >= 4 && from < 3) {
+        return apiError(
+          'This order has not been shipped yet. Mark it as shipped first (with the courier and tracking number); delivery comes after that.',
+          400,
+          null,
+          'NOT_SHIPPED_YET'
+        );
+      }
     }
 
     const isCancelling = status === OrderStatus.CANCELLED && order.status !== OrderStatus.CANCELLED;
@@ -169,6 +220,17 @@ export async function PATCH(request: Request, { params }: RouteParams) {
         },
       });
     });
+
+    if (status && status !== order.status) {
+      await logAdminAction({
+        adminId: admin.userId,
+        adminEmail: admin.email,
+        entity: 'ORDER',
+        entityId: order.id,
+        action: `ORDER_STATUS_${status}`,
+        details: { orderNumber: order.orderNumber, from: order.status, to: status, courierPartner, trackingNumber },
+      });
+    }
 
     // Refund (for cancelled online-paid orders) + customer email. Never throws.
     let responseOrder = updated;

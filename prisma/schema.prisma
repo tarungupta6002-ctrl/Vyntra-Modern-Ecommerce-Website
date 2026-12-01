@@ -621,6 +621,10 @@ model CartItem {
   offerVariantId String?
   offerVariant   OfferVariant?  @relation(fields: [offerVariantId], references: [id], onDelete: SetNull)
 
+  // Which seller this line is from: the seller offer id, or "" for the listing's own seller.
+  // Part of the line's identity, so the same item from two sellers stays as two lines.
+  sellerKey     String         @default("")
+
   quantity      Int            @default(1)
   selectedSize  String?
   selectedColor String?
@@ -628,7 +632,7 @@ model CartItem {
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 
-  @@unique([cartId, productId, variantId])
+  @@unique([cartId, productId, variantId, sellerKey])
   @@index([cartId])
   @@index([productId])
   @@index([variantId])

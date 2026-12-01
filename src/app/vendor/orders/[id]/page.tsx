@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, Check, Copy, ExternalLink, Package, Phone, RefreshCw, Truck, X } from 'lucide-react';
+import { ArrowLeft, Check, Copy, ExternalLink, Package, Phone, Printer, RefreshCw, Truck, X } from 'lucide-react';
 import { VendorPageHeader, VendorStats, vendorButton } from '@/components/vendor/vendor-ui';
 import { humanize } from '@/components/console/console-ui';
 import { formatINR } from '@/lib/utils';
@@ -14,6 +14,7 @@ import { getCourierTrackingUrl } from '@/lib/courier-tracking';
 import { CometSpinner } from '@/components/ui/loading-spinner';
 import { useEscapeKey } from '@/hooks/use-escape-key';
 import { notify } from '@/components/ui/notify';
+import { ShipByBadge } from '@/components/vendor/ship-by-badge';
 interface OrderItem {
   id: string;
   productId: string;
@@ -42,6 +43,8 @@ interface VendorOrderDetails {
   createdAt: string;
   datePlaced: string;
   placedTime: string;
+  shipBy?: string | null;
+  dispatchState?: string | null;
   shippingAddress: {
     fullName: string;
     phone: string;
@@ -232,9 +235,18 @@ export default function VendorOrderDetailPage({ params }: { params: { id: string
 
       <VendorPageHeader
         title={`Order ${order.orderNumber}`}
-        description={`Placed on ${order.datePlaced} at ${order.placedTime}`}
+        description={
+          <span className="inline-flex flex-wrap items-center gap-2">
+            Placed on {order.datePlaced} at {order.placedTime}
+            <ShipByBadge shipBy={order.shipBy} state={order.dispatchState} />
+          </span>
+        }
         actions={
           <>
+            <Link href={`/vendor/orders/${order.orderNumber}/label`} className={vendorButton.primary}>
+              <Printer className="h-4 w-4" aria-hidden="true" />
+              Print packing slip
+            </Link>
             <button type="button" onClick={handleCopyOrderNumber} className={vendorButton.secondary}>
               {copied ? <Check className="h-4 w-4 text-[#067D62]" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
               {copied ? 'Copied' : 'Copy order number'}

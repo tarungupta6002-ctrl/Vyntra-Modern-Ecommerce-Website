@@ -100,10 +100,11 @@ export async function POST(request: Request) {
           // Check if already in cart
           const existing = await prisma.cartItem.findUnique({
             where: {
-              cartId_productId_variantId: {
+              cartId_productId_variantId_sellerKey: {
                 cartId: cart.id,
                 productId: validated.product.id,
                 variantId: validated.variant.id,
+                sellerKey: activeSellerOffer?.id || '',
               },
             },
           });
@@ -135,6 +136,7 @@ export async function POST(request: Request) {
                 productId: validated.product.id,
                 variantId: validated.variant.id,
                 sellerOfferId: activeSellerOffer?.id || null,
+                sellerKey: activeSellerOffer?.id || '',
                 offerVariantId: activeOfferVariant?.id || null,
                 quantity: finalQty,
                 selectedSize: resolvedItemSize,
@@ -217,10 +219,11 @@ export async function POST(request: Request) {
     // Check if item already exists in user's cart
     const existing = await prisma.cartItem.findUnique({
       where: {
-        cartId_productId_variantId: {
+        cartId_productId_variantId_sellerKey: {
           cartId: cart.id,
           productId: validated.product.id,
           variantId: validated.variant.id,
+          sellerKey: activeSellerOffer?.id || '',
         },
       },
     });
@@ -268,6 +271,7 @@ export async function POST(request: Request) {
           productId: validated.product.id,
           variantId: validated.variant.id,
           sellerOfferId: activeSellerOffer?.id || null,
+          sellerKey: activeSellerOffer?.id || '',
           offerVariantId: activeOfferVariant?.id || null,
           quantity: requestedQty,
           selectedSize: resolvedItemSize,

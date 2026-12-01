@@ -712,6 +712,18 @@ html.dark svg [data-logo-word="dark"] {
   html.dark svg [data-logo-word="dark"] { fill: #3B1F5C; }
 }
 
+/* Packing slips stay black on white in dark mode: they preview what gets printed. */
+[data-print-slip],
+html.dark [data-print-slip] {
+  background-color: #ffffff !important;
+}
+[data-print-slip] *,
+html.dark [data-print-slip],
+html.dark [data-print-slip] * {
+  color: #000000 !important;
+  border-color: #000000 !important;
+}
+
 /* ===== Generated dark mode (scripts/generate-dark-css.cjs) ===== */
 html.dark .bg-\[\#D5D9D9\] { background-color: hsl(270 16% 24%); }
 html.dark .bg-\[\#E2E7FF\] { background-color: hsl(230 30.3% 19.8%); }
@@ -775,6 +787,7 @@ html.dark .border-\[\#F5D98B\] { border-color: hsl(44 30% 30%); }
 html.dark .border-amber-200 { border-color: hsl(48 30% 30%); }
 html.dark .border-amber-200\/60 { border-color: hsl(48 30% 30% / 0.6); }
 html.dark .border-amber-200\/80 { border-color: hsl(48 30% 30% / 0.8); }
+html.dark .border-black { border-color: hsl(270 14% 85%); }
 html.dark .border-blue-200 { border-color: hsl(213 30% 30%); }
 html.dark .border-blue-200\/60 { border-color: hsl(213 30% 30% / 0.6); }
 html.dark .border-blue-300 { border-color: hsl(212 30% 30%); }
@@ -816,6 +829,7 @@ html.dark .divide-\[\#E3DDEA\]\/50 > :not([hidden]) ~ :not([hidden]) { border-co
 html.dark .divide-\[\#E3DDEA\]\/60 > :not([hidden]) ~ :not([hidden]) { border-color: hsl(268 14.2% 30% / 0.6); }
 html.dark .divide-\[\#F0F2F2\] > :not([hidden]) ~ :not([hidden]) { border-color: hsl(270 15% 25%); }
 html.dark .divide-amber-200 > :not([hidden]) ~ :not([hidden]) { border-color: hsl(48 30% 30%); }
+html.dark .divide-rose-200 > :not([hidden]) ~ :not([hidden]) { border-color: hsl(353 30% 30%); }
 html.dark .divide-white\/10 > :not([hidden]) ~ :not([hidden]) { border-color: hsl(270 15% 25% / 0.1); }
 html.dark .fill-\[\#3B1F5C\] { fill: hsl(268 49.6% 77.2%); }
 html.dark .fill-\[\#6A35A8\] { fill: hsl(268 52% 73.3%); }
@@ -935,7 +949,9 @@ html.dark .placeholder-\[\#8A8F8F\]::placeholder { color: hsl(270 14% 68.2%); }
 html.dark .placeholder\:text-\[\#565959\]::placeholder { color: hsl(270 14% 77.6%); }
 html.dark .placeholder\:text-\[\#767676\]::placeholder { color: hsl(270 14% 72.2%); }
 html.dark .placeholder\:text-\[\#8A8F8F\]::placeholder { color: hsl(270 14% 68.2%); }
+html.dark .ring-amber-200 { --tw-ring-color: hsl(48 30% 30%); }
 html.dark .ring-black\/10 { --tw-ring-color: hsl(270 14% 85% / 0.1); }
+html.dark .ring-rose-200 { --tw-ring-color: hsl(353 30% 30%); }
 html.dark .ring-rose-300 { --tw-ring-color: hsl(353 30% 30%); }
 html.dark .ring-white\/30 { --tw-ring-color: hsl(270 15% 25% / 0.3); }
 html.dark .ring-white\/40 { --tw-ring-color: hsl(270 15% 25% / 0.4); }
@@ -968,6 +984,7 @@ html.dark .text-amber-700 { color: hsl(26 85% 74.6%); }
 html.dark .text-amber-800 { color: hsl(23 82.5% 75.7%); }
 html.dark .text-amber-900 { color: hsl(22 77.8% 76.7%); }
 html.dark .text-amber-950 { color: hsl(21 85% 79.2%); }
+html.dark .text-black { color: hsl(270 14% 92%); }
 html.dark .text-blue-600 { color: hsl(221 83.2% 71.3%); }
 html.dark .text-blue-700 { color: hsl(224 76.3% 72.4%); }
 html.dark .text-blue-800 { color: hsl(226 70.7% 74%); }

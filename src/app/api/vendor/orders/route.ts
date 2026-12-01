@@ -3,6 +3,7 @@ import { requireVendor, handleAuthError } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { apiSuccess, apiError, handleApiError } from '@/lib/api-response';
 import { OrderItemStatus, Prisma } from '@prisma/client';
+import { dispatchState } from '@/lib/orders/dispatch';
 
 export const dynamic = 'force-dynamic';
 
@@ -251,7 +252,14 @@ export async function GET(request: Request) {
       });
     }
 
-    const formattedOrders = Array.from(ordersMap.values());
+    // Ship-by date for orders that still have this seller's items to send.
+    const now = new Date();
+    const formattedOrders = Array.from(ordersMap.values()).map((o) => {
+      const toShip = o.items.some((i: any) => i.status === 'PENDING' || i.status === 'PROCESSING');
+      if (!toShip) return { ...o, shipBy: null, dispatchState: null };
+      const d = dispatchState(o.createdAt, now);
+      return { ...o, shipBy: d.shipBy.toISOString(), dispatchState: d.state };
+    });
 
     return apiSuccess({
       orders: formattedOrders,

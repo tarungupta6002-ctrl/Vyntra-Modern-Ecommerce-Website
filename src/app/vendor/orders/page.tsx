@@ -29,6 +29,7 @@ import { formatINR } from '@/lib/utils';
 import { VendorPageHeader, VendorStats, vendorButton } from '@/components/vendor/vendor-ui';
 
 import { CometSpinner } from '@/components/ui/loading-spinner';
+import { ShipByBadge } from '@/components/vendor/ship-by-badge';
 interface VendorOrderItem {
   id: string;
   productId: string;
@@ -56,6 +57,8 @@ interface VendorOrder {
   createdAt: string;
   datePlaced: string;
   placedTime: string;
+  shipBy?: string | null;
+  dispatchState?: string | null;
   shippingAddress: {
     fullName: string;
     phone: string;
@@ -501,6 +504,7 @@ function VendorOrdersContent() {
                     <Calendar className="h-3.5 w-3.5" />
                     <span>{order.datePlaced}, {order.placedTime}</span>
                   </div>
+                  <ShipByBadge shipBy={order.shipBy} state={order.dispatchState} />
                 </div>
 
                 <div className="flex items-center gap-2.5">

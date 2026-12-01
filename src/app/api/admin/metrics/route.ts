@@ -47,9 +47,10 @@ export async function GET() {
       prisma.product.count({ where: { isPublished: true } }),
       prisma.product.count({ where: { isPublished: false } }),
       prisma.order.count(),
-      prisma.order.count({ where: { paymentMethod: 'COD' } }),
+      // Orders that still count as sales: not cancelled and not returned.
+      prisma.order.count({ where: { paymentMethod: 'COD', status: { notIn: ['CANCELLED', 'RETURNED'] } } }),
       prisma.order.aggregate({
-        where: { paymentMethod: 'COD' },
+        where: { status: { notIn: ['CANCELLED', 'RETURNED'] } },
         _sum: { totalAmount: true },
       }),
       prisma.order.aggregate({
@@ -73,7 +74,8 @@ export async function GET() {
       }),
     ]);
 
-    const codTotalAmount = Number(codOrdersSum._sum.totalAmount || 0);
+    // Value of orders that are not cancelled or returned (online and Cash on Delivery).
+    const salesValue = Number(codOrdersSum._sum.totalAmount || 0);
     const grossMarketplaceVolume = Number(totalRevenueSum._sum.totalAmount || 0);
 
     return apiSuccess({
@@ -88,7 +90,7 @@ export async function GET() {
         draftProducts,
         totalOrders,
         codOrdersCount,
-        codTotalAmount,
+        salesValue,
         grossMarketplaceVolume,
       },
       verifiedVendors: verifiedVendors.map((v) => ({

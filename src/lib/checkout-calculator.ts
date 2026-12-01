@@ -112,10 +112,11 @@ export async function calculateTrustedCheckoutAmount({
           const finalQty = Math.min(parsedQty, validated.availableStock);
           await prisma.cartItem.upsert({
             where: {
-              cartId_productId_variantId: {
+              cartId_productId_variantId_sellerKey: {
                 cartId: userCart.id,
                 productId: validated.product.id,
                 variantId: validated.variant.id,
+                sellerKey: cItem.sellerOfferId || '',
               },
             },
             update: {
@@ -128,6 +129,7 @@ export async function calculateTrustedCheckoutAmount({
               productId: validated.product.id,
               variantId: validated.variant.id,
               sellerOfferId: cItem.sellerOfferId || null,
+              sellerKey: cItem.sellerOfferId || '',
               offerVariantId: cItem.offerVariantId || null,
               quantity: finalQty,
             },
