@@ -49,6 +49,8 @@ interface ShipmentItem {
   waitingToShip?: boolean;
   dispatchTiming?: 'late' | 'due-today' | 'on-time' | null;
   shippedLateByHours?: number;
+  returnReason?: string | null;
+  refund?: { state: string; amount: number | null; reason: string | null } | null;
   itemsCount: number;
   items: Array<{ id: string; title: string; quantity: number; price: number }>;
 }
@@ -75,6 +77,8 @@ export default function AdminShipmentsPage() {
   const [editingShipment, setEditingShipment] = useState<ShipmentItem | null>(null);
   useEscapeKey(Boolean(editingShipment), () => setEditingShipment(null));
   const [targetStatus, setTargetStatus] = useState<string>('');
+  const [returnReason, setReturnReason] = useState('refused');
+  const [returnDamaged, setReturnDamaged] = useState(false);
   const [courierPartnerInput, setCourierPartnerInput] = useState('');
   const [trackingNumberInput, setTrackingNumberInput] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
@@ -99,6 +103,8 @@ export default function AdminShipmentsPage() {
         : 'Delhivery'
     );
     setTrackingNumberInput(shipment.trackingNumber || '');
+    setReturnReason('refused');
+    setReturnDamaged(false);
     setActionSuccess(null);
   };
 
@@ -120,6 +126,7 @@ export default function AdminShipmentsPage() {
             status: targetStatus,
             courierPartner: courierPartnerInput.trim() || null,
             trackingNumber: trackingNumberInput.trim() || null,
+            ...(targetStatus === 'RETURNED_TO_SELLER' ? { returnReason, damaged: returnDamaged } : {}),
           }),
         }
       );
@@ -138,6 +145,21 @@ export default function AdminShipmentsPage() {
       notify(e.message || 'Error updating shipment status');
     } finally {
       setIsUpdating(false);
+    }
+  };
+
+  const [refundingId, setRefundingId] = useState<string | null>(null);
+  const refundPackage = async (s: ShipmentItem) => {
+    setRefundingId(s.id);
+    try {
+      const res = await fetch(`/api/admin/shipments/${s.id}/refund`, { method: 'POST' });
+      const json = await res.json();
+      notify(json.success ? json.data?.message || 'Refund started.' : json.error?.message || 'Refund failed.');
+      await fetchShipments();
+    } catch (e: any) {
+      notify(e.message || 'Refund failed.');
+    } finally {
+      setRefundingId(null);
     }
   };
 
@@ -430,6 +452,8 @@ export default function AdminShipmentsPage() {
                         className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
                           s.status === 'DELIVERED'
                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : s.status === 'RETURNED_TO_ORIGIN'
+                            ? 'bg-rose-50 text-rose-700 border border-rose-200'
                             : s.status === 'SHIPPED'
                             ? 'bg-blue-50 text-blue-700 border border-blue-200'
                             : s.status === 'CANCELLED'
@@ -437,13 +461,49 @@ export default function AdminShipmentsPage() {
                             : 'bg-amber-50 text-amber-700 border border-amber-200'
                         }`}
                       >
-                        {humanize(s.status)}
+                        {s.status === 'RETURNED_TO_ORIGIN' ? 'Returned to seller' : humanize(s.status)}
                       </span>
+                      {s.status === 'RETURNED_TO_ORIGIN' && s.returnReason && (
+                        <p className="mt-1 text-[10px] text-[#565959]">
+                          {({ refused: 'Customer refused', unreachable: 'Customer not reachable', wrong_address: 'Wrong address', other: 'Other' } as Record<string, string>)[s.returnReason] || 'Other'}
+                        </p>
+                      )}
+                      {s.refund && (
+                        <p
+                          className={`mt-1 text-[10px] font-semibold ${
+                            s.refund.state === 'FAILED' || s.refund.state === 'RECONCILIATION_REQUIRED' || s.refund.state === 'NONE'
+                              ? 'text-[#B12704]'
+                              : 'text-emerald-700'
+                          }`}
+                          title={s.refund.reason || undefined}
+                        >
+                          {s.refund.state === 'WITH_ORDER'
+                            ? 'Refunded with the order'
+                            : s.refund.state === 'NONE'
+                            ? 'Prepaid: not refunded yet'
+                            : s.refund.state === 'CONFIRMED'
+                            ? `${formatINR(s.refund.amount || 0)} refunded`
+                            : s.refund.state === 'FAILED'
+                            ? `Refund of ${formatINR(s.refund.amount || 0)} failed`
+                            : s.refund.state === 'RECONCILIATION_REQUIRED'
+                            ? `Refund of ${formatINR(s.refund.amount || 0)}: check Razorpay`
+                            : `Refund of ${formatINR(s.refund.amount || 0)} started`}
+                        </p>
+                      )}
                     </td>
 
                     {/* Manage Button */}
                     <td className="py-3 px-4 text-center">
-                      {s.status === 'DELIVERED' || s.status === 'CANCELLED' ? null : (
+                      {s.refund && ['NONE', 'FAILED', 'RECONCILIATION_REQUIRED'].includes(s.refund.state) ? (
+                        <button
+                          type="button"
+                          disabled={refundingId === s.id}
+                          onClick={() => refundPackage(s)}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#3B1F5C] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#2C1745] disabled:opacity-60"
+                        >
+                          {refundingId === s.id ? 'Refunding…' : s.refund.state === 'NONE' ? 'Refund customer' : 'Retry refund'}
+                        </button>
+                      ) : s.status === 'DELIVERED' || s.status === 'CANCELLED' || s.status === 'RETURNED_TO_ORIGIN' ? null : (
                         <button
                           type="button"
                           onClick={() => openManageModal(s)}
@@ -701,6 +761,9 @@ export default function AdminShipmentsPage() {
                         <option value="DELIVERED" disabled={!shipped}>
                           Delivered{!shipped ? ' (ship it first)' : ''}
                         </option>
+                        <option value="RETURNED_TO_SELLER" disabled={!shipped}>
+                          Returned to seller by courier (RTO){!shipped ? ' (ship it first)' : ''}
+                        </option>
                         <option value="CANCELLED">Cancel the whole order</option>
                       </>
                     );
@@ -712,6 +775,32 @@ export default function AdminShipmentsPage() {
                     : 'Changes apply to this seller’s package only; the customer gets an email about it.'}{' '}
                   Cancelling cancels every seller’s items in the order.
                 </p>
+                {targetStatus === 'RETURNED_TO_SELLER' && (
+                  <div className="mt-3 space-y-2 rounded-lg border border-rose-200 bg-rose-50 p-3">
+                    <label className="block font-bold text-[#0F1111]">
+                      Why did it come back?
+                      <select
+                        value={returnReason}
+                        onChange={(e) => setReturnReason(e.target.value)}
+                        className="mt-1 w-full rounded-lg border border-[#E3DDEA] bg-white px-3 py-2 font-normal"
+                      >
+                        <option value="refused">Customer refused the package</option>
+                        <option value="unreachable">Customer not reachable</option>
+                        <option value="wrong_address">Wrong or incomplete address</option>
+                        <option value="other">Other</option>
+                      </select>
+                    </label>
+                    <label className="flex items-center gap-2">
+                      <input type="checkbox" checked={returnDamaged} onChange={(e) => setReturnDamaged(e.target.checked)} />
+                      Item came back damaged: don&apos;t add it back to stock
+                    </label>
+                    <p className="text-[11px] text-[#565959]">
+                      These items are cancelled (no seller earnings) and the customer is emailed. Cash on Delivery: nothing to refund.
+                      Prepaid: these items are refunded automatically (after their share of any coupon). The packaging fee is refunded
+                      only if the whole order comes back.
+                    </p>
+                  </div>
+                )}
               </div>
 
               <div>

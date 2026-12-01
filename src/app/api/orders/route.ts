@@ -92,7 +92,15 @@ export async function GET(request: Request) {
                 },
               },
               variant: true,
-              vendorShipment: { select: { deliveredAt: true, courierPartner: true, trackingNumber: true } },
+              vendorShipment: {
+                select: {
+                  deliveredAt: true,
+                  courierPartner: true,
+                  trackingNumber: true,
+                  status: true,
+                  packageRefund: { select: { amount: true, status: true } },
+                },
+              },
               review: {
                 select: {
                   id: true,
@@ -335,6 +343,13 @@ export async function GET(request: Request) {
             deliveredAt: window.deliveredAt ? window.deliveredAt.toISOString() : null,
             returnDeadline: window.deadline ? window.deadline.toISOString() : null,
             returnWindowOpen: window.open,
+            packageReturned:
+              item.vendorShipment?.status === 'RETURNED_TO_ORIGIN'
+                ? {
+                    refundAmount: item.vendorShipment.packageRefund ? Number(item.vendorShipment.packageRefund.amount) : null,
+                    refundStatus: item.vendorShipment.packageRefund?.status || null,
+                  }
+                : null,
             isCustomized: Boolean(item.isCustomizedSnapshot || item.product?.isCustomized),
             status: item.status,
             hasReviewed: Boolean(item.review),

@@ -69,7 +69,10 @@ export default function TermsPage() {
           <li>Innerwear, swimwear, cosmetics, perfumes, pierced jewellery and customised or made-to-order products cannot be returned for change of mind.</li>
           <li>The seller inspects returned items. If you disagree with their decision, you can raise a dispute and Vyntra will review it.</li>
           <li>Refunds go to the original payment method; banks usually show them 5–7 business days after they are issued. For Cash on Delivery orders we will contact you for bank or UPI details.</li>
-          <li>For a return, the refund covers the price of the returned items. The packaging fee is not refunded.</li>
+          <li>
+            For a return, the refund covers the price of the returned items. If the item was damaged, defective, wrong or not as
+            described, your share of the packaging fee is refunded too; otherwise the packaging fee is not refunded.
+          </li>
         </ul>
       </LegalSection>
 

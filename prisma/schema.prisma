@@ -81,7 +81,6 @@ enum AddressType {
   OTHER
 }
 
-
 enum ProductReviewStatus {
   NOT_SUBMITTED
   PENDING
@@ -739,6 +738,7 @@ model Order {
   returnRequests     ReturnRequest[]
   refundTransactions RefundTransaction[]
   cancellationRefund CancellationRefund?
+  packageRefunds     PackageRefund[]
   supportTickets     SupportTicket[]
 
   createdAt DateTime @default(now())
@@ -1045,7 +1045,6 @@ model VendorAdjustment {
   @@index([createdAt])
 }
 
-
 model VendorAdjustmentAllocation {
   id                 String           @id @default(cuid())
   vendorAdjustmentId String
@@ -1220,9 +1219,14 @@ model VendorShipment {
   manifestUrl      String?
   dispatchedAt     DateTime?
   deliveredAt      DateTime?
+  // Courier brought the package back (RTO): when, and why (refused, not reachable, wrong address...)
+  returnedToSellerAt DateTime?
+  returnReason       String?
 
   items      VendorShipmentItem[]
   orderItems OrderItem[]
+  // Prepaid money sent back for this package when the courier returned it (RTO)
+  packageRefund PackageRefund?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1340,6 +1344,33 @@ model CancellationRefund {
 
   @@index([status])
   @@index([createdAt])
+}
+
+// Part refund for ONE seller's package that the courier brought back (RTO) while the rest of
+// the order goes on. When the whole order ends up cancelled, CancellationRefund refunds whatever
+// is still left (total minus refundedAmount), so the two never pay the same money twice.
+model PackageRefund {
+  id         String         @id @default(cuid())
+  shipmentId String         @unique
+  shipment   VendorShipment @relation(fields: [shipmentId], references: [id], onDelete: Restrict)
+  orderId    String
+  order      Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  amount            Decimal      @db.Decimal(12, 2)
+  status            RefundStatus @default(INITIATED) // INITIATED -> GATEWAY_PENDING -> CONFIRMED | FAILED
+  initiatedBy       String // ADMIN | SYSTEM
+  razorpayPaymentId String?
+  razorpayRefundId  String?      @unique
+  failureReason     String?
+  gatewayResponse   Json?
+  attempts          Int          @default(0)
+  processedAt       DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([orderId])
+  @@index([status])
 }
 
 model PaymentWebhookEvent {

@@ -82,6 +82,18 @@ export async function GET(request: Request, context: RouteContext) {
             items: true,
           },
         },
+        packageRefunds: {
+          orderBy: { createdAt: 'asc' },
+          select: {
+            status: true,
+            amount: true,
+            razorpayRefundId: true,
+            failureReason: true,
+            createdAt: true,
+            processedAt: true,
+            shipment: { select: { shipmentNumber: true, vendor: { select: { storeName: true } } } },
+          },
+        },
         cancellationRefund: {
           select: {
             status: true,
@@ -174,6 +186,16 @@ export async function GET(request: Request, context: RouteContext) {
         remittanceReference: order.remittanceReference,
         settledAt: order.settledAt ? order.settledAt.toISOString() : null,
         refundedAmount: Number(order.refundedAmount || 0),
+        packageRefunds: order.packageRefunds.map((r) => ({
+          status: r.status,
+          amount: Number(r.amount),
+          razorpayRefundId: r.razorpayRefundId,
+          failureReason: r.failureReason,
+          createdAt: r.createdAt.toISOString(),
+          processedAt: r.processedAt ? r.processedAt.toISOString() : null,
+          shipmentNumber: r.shipment?.shipmentNumber || null,
+          storeName: r.shipment?.vendor?.storeName || null,
+        })),
         cancellationRefund: order.cancellationRefund
           ? {
               status: order.cancellationRefund.status,

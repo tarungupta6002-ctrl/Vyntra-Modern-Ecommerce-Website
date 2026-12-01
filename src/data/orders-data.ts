@@ -23,6 +23,8 @@ export interface OrderItem {
   /** Last moment a return can be requested (IST end of day). */
   returnDeadline?: string | null;
   returnWindowOpen?: boolean;
+  /** The courier brought this item's package back to the seller (not delivered), with any refund for it. */
+  packageReturned?: { refundAmount: number | null; refundStatus: string | null } | null;
   isCustomized?: boolean;
   hasReviewed?: boolean;
   review?: {

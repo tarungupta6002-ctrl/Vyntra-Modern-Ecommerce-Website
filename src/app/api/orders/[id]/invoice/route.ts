@@ -28,8 +28,13 @@ export async function GET(_request: Request, { params }: RouteContext) {
       where: { OR: [{ id: params.id }, { orderNumber: params.id }] },
       include: {
         shippingAddress: true,
+        packageRefunds: {
+          where: { status: { in: ['INITIATED', 'GATEWAY_PENDING', 'CONFIRMED'] } },
+          select: { amount: true, status: true, shipment: { select: { vendor: { select: { storeName: true } } } } },
+        },
         items: {
           include: {
+            vendorShipment: { select: { status: true } },
             product: { select: { title: true, slug: true, hsnCode: true, gstRatePercent: true } },
             vendor: {
               select: {
@@ -113,6 +118,12 @@ export async function GET(_request: Request, { params }: RouteContext) {
       }
       return {
         id: item.id,
+        note:
+          item.vendorShipment?.status === 'RETURNED_TO_ORIGIN'
+            ? 'Not delivered: returned to the seller and refunded'
+            : item.status === 'RETURNED'
+            ? 'Returned'
+            : null,
         title: item.product?.title || 'Item',
         seller: item.vendor?.storeName || null,
         size: item.selectedSize || null,
@@ -125,6 +136,17 @@ export async function GET(_request: Request, { params }: RouteContext) {
       };
     });
     const round = (n: number) => Math.round(n * 100) / 100;
+
+    // Money sent back after the order was billed. The lines above stay as billed; refunds are listed
+    // below the total, so the invoice still matches what was charged.
+    const refunds: Array<{ label: string; amount: number; pending: boolean }> = order.packageRefunds.map((r) => ({
+      label: `Refund: ${r.shipment?.vendor?.storeName || 'seller'} package not delivered`,
+      amount: Number(r.amount),
+      pending: r.status !== 'CONFIRMED',
+    }));
+    const refundedAmount = Number(order.refundedAmount || 0);
+    const otherRefunds = round(refundedAmount - refunds.reduce((s, r) => s + r.amount, 0));
+    if (otherRefunds > 0) refunds.push({ label: 'Refund: returned items', amount: otherRefunds, pending: false });
 
     return apiSuccess({
       orderNumber: order.orderNumber,
@@ -148,6 +170,9 @@ export async function GET(_request: Request, { params }: RouteContext) {
       discount,
       charges,
       total,
+      refunds,
+      refundedAmount,
+      paidAfterRefunds: round(Math.max(0, total - refundedAmount)),
     });
   } catch (err: any) {
     if (err.name === 'AuthError') return handleAuthError(err);

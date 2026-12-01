@@ -1,4 +1,5 @@
 import { applyReturnRefundWebhook } from '@/lib/payments/return-refund';
+import { applyPackageRefundWebhook } from '@/lib/payments/package-refund';
 import { NextResponse } from 'next/server';
 import { verifyRazorpayWebhookSignature } from '@/lib/razorpay';
 import { prisma } from '@/lib/prisma';
@@ -234,7 +235,8 @@ export async function POST(request: Request) {
       const refundEntity = eventPayload.payload?.refund?.entity;
       const matched =
         (await applyRefundWebhook(refundEntity, eventType)) ||
-        (await applyReturnRefundWebhook(refundEntity, eventType));
+        (await applyReturnRefundWebhook(refundEntity, eventType)) ||
+        (await applyPackageRefundWebhook(refundEntity, eventType));
       await prisma.paymentWebhookEvent.create({
         data: {
           eventId,

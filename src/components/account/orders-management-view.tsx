@@ -607,7 +607,12 @@ function OrderCard({
           </div>
           <div>
             <dt className="text-xs text-[#565959]">Total</dt>
-            <dd className="font-medium tabular-nums text-[#0F1111]">{formatINR(order.totalAmount)}</dd>
+            <dd className="font-medium tabular-nums text-[#0F1111]">
+              {formatINR(order.totalAmount)}
+              {!cancelled && Number(order.refundedAmount || 0) > 0 && (
+                <span className="ml-1.5 text-xs font-semibold text-[#067D62]">· {formatINR(Number(order.refundedAmount))} refunded</span>
+              )}
+            </dd>
           </div>
           {address?.fullName && (
             <div>
@@ -698,7 +703,10 @@ function OrderCard({
               <li key={shp.id || i} className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[#0F1111]">
                   Package {i + 1} from {shp.vendor?.storeName || 'seller'}
-                  <span className="text-[#565959]"> · {(shp.status || '').replace(/_/g, ' ').toLowerCase()}</span>
+                  <span className={shp.status === 'RETURNED_TO_ORIGIN' ? 'text-[#B12704]' : 'text-[#565959]'}>
+                    {' · '}
+                    {shp.status === 'RETURNED_TO_ORIGIN' ? 'not delivered, returned to seller' : (shp.status || '').replace(/_/g, ' ').toLowerCase()}
+                  </span>
                 </span>
                 {shp.trackingNumber && (
                   <span className="text-[#565959]">
@@ -739,10 +747,24 @@ function OrderCard({
                   .join(' · ')}
               </p>
               <p className="text-sm">
-                <span className={`font-semibold tabular-nums ${cancelled ? 'text-[#565959] line-through' : 'text-[#0F1111]'}`}>{formatINR(item.price)}</span>
+                <span className={`font-semibold tabular-nums ${cancelled || item.packageReturned ? 'text-[#565959] line-through' : 'text-[#0F1111]'}`}>{formatINR(item.price)}</span>
                 {item.originalPrice > item.price && <span className="ml-2 text-xs text-[#565959] line-through">{formatINR(item.originalPrice)}</span>}
                 <span className="ml-2 text-xs text-[#565959]">Sold by {item.sellerName}</span>
               </p>
+              {item.packageReturned && !cancelled && (
+                <p className="text-xs font-semibold text-[#B12704]">
+                  Not delivered · returned to seller
+                  {item.packageReturned.refundAmount != null &&
+                    item.packageReturned.refundStatus !== 'FAILED' &&
+                    item.packageReturned.refundStatus !== 'RECONCILIATION_REQUIRED' && (
+                      <span className="text-[#067D62]">
+                        {' · '}
+                        {formatINR(item.packageReturned.refundAmount)}{' '}
+                        {item.packageReturned.refundStatus === 'CONFIRMED' ? 'refunded' : 'refund started'}
+                      </span>
+                    )}
+                </p>
+              )}
               <ItemReturnState item={item} order={order} onDispute={onDispute} onAcceptRefund={onAcceptRefund} acceptingId={acceptingId} />
             </div>
             <ItemActions order={order} item={item} onReturn={onReturn} onReview={onReview} onBuyAgain={onBuyAgain} />

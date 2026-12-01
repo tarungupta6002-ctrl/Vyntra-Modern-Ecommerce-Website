@@ -17,6 +17,7 @@ interface InvoiceData {
   sellers: Array<{ name: string; gstin: string | null; address: string | null }>;
   items: Array<{
     id: string;
+    note?: string | null;
     title: string;
     seller: string | null;
     size: string | null;
@@ -33,6 +34,9 @@ interface InvoiceData {
   discount: number;
   charges: Array<{ label: string; amount: number }>;
   total: number;
+  refunds?: Array<{ label: string; amount: number; pending: boolean }>;
+  refundedAmount?: number;
+  paidAfterRefunds?: number;
 }
 
 const PAYMENT_LABEL: Record<string, string> = {
@@ -146,7 +150,15 @@ export function TaxInvoiceView({ orderId }: { orderId?: string; embedded?: boole
             <dt className="text-stone-500">Payment</dt>
             <dd>
               {PAYMENT_LABEL[data.paymentMethod] || data.paymentMethod}
-              {data.paymentStatus === 'PAID' ? ' (paid)' : data.paymentMethod === 'COD' ? ' (pay on delivery)' : ''}
+              {data.paymentStatus === 'PAID'
+                ? ' (paid)'
+                : data.paymentStatus === 'PARTIALLY_REFUNDED'
+                ? ' (paid, partly refunded)'
+                : data.paymentStatus === 'REFUNDED'
+                ? ' (refunded)'
+                : data.paymentMethod === 'COD'
+                ? ' (pay on delivery)'
+                : ''}
             </dd>
           </dl>
         </div>
@@ -201,6 +213,7 @@ export function TaxInvoiceView({ orderId }: { orderId?: string; embedded?: boole
                         .filter(Boolean)
                         .join(', ')}
                     </p>
+                    {it.note && <p className="text-xs font-semibold text-[#B12704] mt-0.5">{it.note}</p>}
                   </td>
                   <td className="py-3 pr-2 tabular-nums text-stone-600">{it.hsn || '—'}</td>
                   <td className="py-3 text-right tabular-nums">{it.quantity}</td>
@@ -246,6 +259,23 @@ export function TaxInvoiceView({ orderId }: { orderId?: string; embedded?: boole
               <dt>Total</dt>
               <dd className="tabular-nums">{formatINR(data.total)}</dd>
             </div>
+            {(data.refunds?.length ?? 0) > 0 && (
+              <>
+                {data.refunds!.map((r) => (
+                  <div key={r.label} className="flex justify-between gap-3 text-[#067D62]">
+                    <dt>
+                      {r.label}
+                      {r.pending && <span className="block text-xs text-stone-500">Refund started</span>}
+                    </dt>
+                    <dd className="tabular-nums whitespace-nowrap">−{formatINR(r.amount)}</dd>
+                  </div>
+                ))}
+                <div className="flex justify-between pt-2 mt-2 border-t border-stone-300 font-bold">
+                  <dt>Paid after refunds</dt>
+                  <dd className="tabular-nums">{formatINR(data.paidAfterRefunds ?? data.total)}</dd>
+                </div>
+              </>
+            )}
             {data.gstIncluded && data.gstIncluded.cgst + data.gstIncluded.sgst + data.gstIncluded.igst > 0 && (
               <div className="pt-2 text-xs text-stone-600 space-y-0.5">
                 <p className="font-semibold">GST included in item prices</p>
@@ -277,6 +307,8 @@ export function TaxInvoiceView({ orderId }: { orderId?: string; embedded?: boole
           (CGST + SGST when the seller ships from your state, IGST otherwise), after any discount. Packaging and Cash on
           Delivery fees are not part of it.
           {(data.itemsWithoutTax ?? 0) > 0 && ' Some sellers have not given tax details for their items yet.'}
+          {(data.refunds?.length ?? 0) > 0 &&
+            ' Items and GST are shown as billed; refunds for items that were not delivered or were returned are listed under the total.'}
         </div>
       </article>
     </div>

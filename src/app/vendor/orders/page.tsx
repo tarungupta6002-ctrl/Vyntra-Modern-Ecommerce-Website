@@ -59,6 +59,7 @@ interface VendorOrder {
   placedTime: string;
   shipBy?: string | null;
   dispatchState?: string | null;
+  shipment?: { status: string; returnReason?: string | null } | null;
   shippingAddress: {
     fullName: string;
     phone: string;
@@ -505,6 +506,12 @@ function VendorOrdersContent() {
                     <span>{order.datePlaced}, {order.placedTime}</span>
                   </div>
                   <ShipByBadge shipBy={order.shipBy} state={order.dispatchState} />
+                  {order.shipment?.status === 'RETURNED_TO_ORIGIN' && (
+                    <span className="inline-flex items-center rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-[#B12704] ring-1 ring-rose-200">
+                      Returned by courier:{' '}
+                      {({ refused: 'Customer refused', unreachable: 'Customer not reachable', wrong_address: 'Wrong address', other: 'Other' } as Record<string, string>)[order.shipment.returnReason || 'other'] || 'Other'}
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-2.5">

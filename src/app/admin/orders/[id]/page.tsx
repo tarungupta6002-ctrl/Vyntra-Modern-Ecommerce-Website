@@ -116,6 +116,16 @@ interface OrderDetailData {
   remittanceReference: string | null;
   settledAt: string | null;
   refundedAmount: number;
+  packageRefunds?: Array<{
+    status: CancellationRefundInfo['status'];
+    amount: number;
+    razorpayRefundId: string | null;
+    failureReason: string | null;
+    createdAt: string;
+    processedAt: string | null;
+    shipmentNumber: string | null;
+    storeName: string | null;
+  }>;
   cancellationRefund: CancellationRefundInfo | null;
   financials: {
     subtotal: number;
@@ -214,6 +224,25 @@ export default function AdminOrderDetailPage() {
       setRetryMessage({ ok: false, text: err.message || 'Refund retry failed.' });
     } finally {
       setRetrying(false);
+    }
+  };
+
+  const [checkingStatus, setCheckingStatus] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const checkRefundStatus = async () => {
+    if (!order || checkingStatus) return;
+    setCheckingStatus(true);
+    setStatusMessage(null);
+    try {
+      const res = await fetch(`/api/admin/orders/${encodeURIComponent(order.id)}/refund-status`, { method: 'POST' });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) throw new Error(json.error?.message || 'Could not check with Razorpay.');
+      await fetchOrderDetail();
+      setStatusMessage({ ok: true, text: json.data?.message || 'Checked with Razorpay.' });
+    } catch (err: any) {
+      setStatusMessage({ ok: false, text: err.message || 'Could not check with Razorpay.' });
+    } finally {
+      setCheckingStatus(false);
     }
   };
 
@@ -725,6 +754,78 @@ export default function AdminOrderDetailPage() {
                   </div>
                 )}
               </div>
+
+              {(order.packageRefunds || []).map((pr) => {
+                const bad = pr.status === 'FAILED' || pr.status === 'RECONCILIATION_REQUIRED';
+                return (
+                  <div
+                    key={pr.razorpayRefundId || pr.createdAt}
+                    className={`p-3 rounded-xl border space-y-1.5 text-xs ${bad ? 'bg-rose-50 border-rose-200' : 'bg-sky-50/60 border-sky-200'}`}
+                  >
+                    <span className="text-[10px] font-bold text-[#565959] block">
+                      Package refund{pr.storeName ? ` · ${pr.storeName}` : ''} (returned by courier)
+                    </span>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[#565959]">Amount:</span>
+                      <strong className="text-[#0F1111] tabular-nums">{formatINR(pr.amount)}</strong>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[#565959]">Status:</span>
+                      <span
+                        className={`font-bold px-2 py-0.5 rounded text-[10px] ${
+                          pr.status === 'CONFIRMED' ? TONE_CLASS.emerald : bad ? TONE_CLASS.rose : TONE_CLASS.sky
+                        }`}
+                      >
+                        {REFUND_STATUS_LABEL[pr.status]}
+                      </span>
+                    </div>
+                    {pr.razorpayRefundId && (
+                      <div className="flex items-center justify-between gap-2 text-[11px]">
+                        <span className="text-[#565959] shrink-0">Refund ID:</span>
+                        <span className="tabular-nums font-bold text-[#6A35A8] truncate">{pr.razorpayRefundId}</span>
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-[#565959]">{pr.processedAt ? 'Refunded on:' : 'Started on:'}</span>
+                      <span className="text-[#0F1111]">
+                        {new Date(pr.processedAt || pr.createdAt).toLocaleString('en-IN', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </span>
+                    </div>
+                    {bad && (
+                      <p className="pt-1.5 border-t border-rose-200 text-[11px] text-rose-800 break-words">
+                        {pr.failureReason || 'Refund did not go through.'} Retry it from Shipments.
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+
+              {[...(order.packageRefunds || []), ...(refund ? [refund] : [])].some(
+                (r) => (r.status === 'GATEWAY_PENDING' || r.status === 'INITIATED') && r.razorpayRefundId
+              ) && (
+                <div className="space-y-1.5">
+                  <button
+                    type="button"
+                    onClick={checkRefundStatus}
+                    disabled={checkingStatus}
+                    className="w-full py-2 px-3 rounded-full border border-[#E3DDEA] bg-white hover:bg-[#F8F6FB] disabled:opacity-60 text-xs font-bold text-[#6A35A8] flex items-center justify-center gap-1.5"
+                  >
+                    {checkingStatus ? <CometSpinner className="h-4 w-4 text-current" decorative /> : <RefreshCw className="h-3.5 w-3.5" />}
+                    <span>{checkingStatus ? 'Checking with Razorpay…' : 'Check refund status with Razorpay'}</span>
+                  </button>
+                </div>
+              )}
+              {statusMessage && (
+                <p role="status" className={`text-[11px] font-semibold ${statusMessage.ok ? 'text-emerald-700' : 'text-rose-700'}`}>
+                  {statusMessage.text}
+                </p>
+              )}
 
               {refund && (
                 <div

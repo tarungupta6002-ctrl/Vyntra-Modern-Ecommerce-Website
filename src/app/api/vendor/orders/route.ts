@@ -93,6 +93,8 @@ export async function GET(request: Request) {
               shippingFee: true,
               dispatchedAt: true,
               deliveredAt: true,
+              returnReason: true,
+              returnedToSellerAt: true,
             },
           },
           order: {

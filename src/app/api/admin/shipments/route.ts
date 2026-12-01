@@ -12,6 +12,20 @@ export const dynamic = 'force-dynamic';
  * Monitors all multi-vendor shipments, courier AWBs, handling SLAs, and delayed dispatches.
  * Strictly protected by requireAdmin().
  */
+/** Money for a package the courier brought back: null when nothing was paid online. */
+function refundInfo(s: any): { state: string; amount: number | null; reason: string | null } | null {
+  if (s.status !== ShipmentStatus.RETURNED_TO_ORIGIN) return null;
+  const order = s.order;
+  if (!order || order.paymentMethod === 'COD') return null;
+  if (!['PAID', 'PARTIALLY_REFUNDED', 'REFUNDED'].includes(order.paymentStatus)) return null;
+  if (s.packageRefund) {
+    return { state: s.packageRefund.status, amount: Number(s.packageRefund.amount), reason: s.packageRefund.failureReason || null };
+  }
+  // The whole order came back: the order's own cancellation refund covers this package.
+  if (order.status === OrderStatus.CANCELLED) return { state: 'WITH_ORDER', amount: null, reason: null };
+  return { state: 'NONE', amount: null, reason: null };
+}
+
 export async function GET(request: Request) {
   try {
     await requireAdmin();
@@ -23,15 +37,17 @@ export async function GET(request: Request) {
     const limit = Math.min(100, parseInt(searchParams.get('limit') || '50', 10));
 
     try {
-      // Self-healing synchronization:
-      // Ensure vendor shipments reflect authoritative final Order states (DELIVERED, CANCELLED)
+      // Self-healing synchronization for older orders whose packages lag behind the order.
+      // Packages that already ended (delivered, cancelled, or brought back by the courier) are never
+      // changed: with per-package shipping an order can be delivered while one package came back.
+      const ENDED: ShipmentStatus[] = [ShipmentStatus.DELIVERED, ShipmentStatus.CANCELLED, ShipmentStatus.RETURNED_TO_ORIGIN];
       try {
         const outOfSyncDelivered = await prisma.order.findMany({
           where: {
             status: OrderStatus.DELIVERED,
             vendorShipments: {
               some: {
-                status: { not: ShipmentStatus.DELIVERED },
+                status: { notIn: ENDED },
               },
             },
           },
@@ -42,7 +58,7 @@ export async function GET(request: Request) {
           await prisma.vendorShipment.updateMany({
             where: {
               orderId: { in: outOfSyncDelivered.map((o) => o.id) },
-              status: { not: ShipmentStatus.DELIVERED },
+              status: { notIn: ENDED },
             },
             data: {
               status: ShipmentStatus.DELIVERED,
@@ -56,7 +72,7 @@ export async function GET(request: Request) {
             status: OrderStatus.CANCELLED,
             vendorShipments: {
               some: {
-                status: { not: ShipmentStatus.CANCELLED },
+                status: { notIn: ENDED },
               },
             },
           },
@@ -67,7 +83,7 @@ export async function GET(request: Request) {
           await prisma.vendorShipment.updateMany({
             where: {
               orderId: { in: outOfSyncCancelled.map((o) => o.id) },
-              status: { not: ShipmentStatus.CANCELLED },
+              status: { notIn: ENDED },
             },
             data: {
               status: ShipmentStatus.CANCELLED,
@@ -88,11 +104,14 @@ export async function GET(request: Request) {
         where,
         include: {
           vendor: { select: { id: true, storeName: true, isVerified: true } },
+          packageRefund: { select: { amount: true, status: true, failureReason: true } },
           order: {
             select: {
               id: true,
               orderNumber: true,
               status: true,
+              paymentMethod: true,
+              paymentStatus: true,
               shippingAddress: true,
               createdAt: true,
               user: { select: { name: true, email: true, phone: true } },
@@ -127,7 +146,9 @@ export async function GET(request: Request) {
         const shippedLateByHours = s.dispatchedAt && new Date(s.dispatchedAt).getTime() > shipBy.getTime() ? hoursPast(new Date(s.dispatchedAt).getTime()) : 0;
 
         let resolvedStatus = s.status;
-        if (s.order?.status === OrderStatus.DELIVERED) {
+        if (s.status === ShipmentStatus.RETURNED_TO_ORIGIN) {
+          resolvedStatus = ShipmentStatus.RETURNED_TO_ORIGIN;
+        } else if (s.order?.status === OrderStatus.DELIVERED) {
           resolvedStatus = ShipmentStatus.DELIVERED;
         } else if (s.order?.status === OrderStatus.CANCELLED) {
           resolvedStatus = ShipmentStatus.CANCELLED;
@@ -154,6 +175,8 @@ export async function GET(request: Request) {
           shipBy: shipBy.toISOString(),
           waitingToShip: waiting,
           dispatchTiming: timing,
+          returnReason: s.returnReason || null,
+          refund: refundInfo(s),
           shippedLateByHours,
           itemsCount: s.items.length,
           items: s.items.map((si: any) => ({

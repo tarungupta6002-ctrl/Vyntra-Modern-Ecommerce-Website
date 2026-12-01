@@ -70,7 +70,7 @@ export async function cancelOrderTx(
   }
 
   await tx.vendorShipment.updateMany({
-    where: { orderId, status: { notIn: [ShipmentStatus.DELIVERED, ShipmentStatus.CANCELLED] } },
+    where: { orderId, status: { notIn: [ShipmentStatus.DELIVERED, ShipmentStatus.CANCELLED, ShipmentStatus.RETURNED_TO_ORIGIN] } },
     data: { status: ShipmentStatus.CANCELLED },
   });
 
