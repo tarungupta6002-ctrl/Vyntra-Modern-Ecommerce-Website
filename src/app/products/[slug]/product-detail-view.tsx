@@ -783,6 +783,23 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
           </section>
         )}
 
+        {(product.legalInfo?.length ?? 0) > 0 && (
+          <section aria-labelledby="legal-info-title" className="space-y-4">
+            <h2 id="legal-info-title" className="text-lg font-semibold tracking-tight">
+              Legal &amp; manufacturer information
+            </h2>
+            <dl className="grid max-w-5xl grid-cols-1 overflow-hidden rounded-3xl border border-[#E3E6E6] sm:grid-cols-2">
+              {product.legalInfo!.map((row) => (
+                <div key={row.label} className="flex gap-4 border-b border-[#E3E6E6] px-5 py-3.5 last:border-b-0 sm:[&:nth-last-child(-n+2)]:border-b-0">
+                  <dt className="w-2/5 shrink-0 text-sm text-[#565959]">{row.label}</dt>
+                  <dd className="whitespace-pre-line text-sm">{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="text-xs text-[#565959]">Provided by the seller. Sold by {product.vendorName || 'the seller'}.</p>
+          </section>
+        )}
+
         {showSizeGuide && (
           <section id="size-chart" className="scroll-mt-[calc(var(--header-h,108px)+64px)]">
             <SizeChartTable

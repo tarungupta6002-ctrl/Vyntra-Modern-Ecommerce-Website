@@ -359,6 +359,8 @@ export async function POST(request: Request) {
       inventoryId: string;
       inventoryType: 'OFFER_INVENTORY' | 'PRODUCT_INVENTORY';
       isCustomized?: boolean;
+      hsnCode: string | null;
+      gstRatePercent: number | null;
     }
 
     const validatedOrderItems: ValidatedItem[] = [];
@@ -486,6 +488,8 @@ export async function POST(request: Request) {
         inventoryId,
         inventoryType,
         isCustomized: Boolean((product as any).isCustomized),
+        hsnCode: product.hsnCode || null,
+        gstRatePercent: product.gstRatePercent !== null ? Number(product.gstRatePercent) : null,
       });
     }
 
@@ -824,6 +828,8 @@ export async function POST(request: Request) {
                 payoutStatus: PayoutStatus.PENDING,
                 vendorPayoutId: null,
                 isCustomizedSnapshot: Boolean(item.isCustomized),
+                hsnCodeSnapshot: item.hsnCode,
+                gstRateSnapshot: item.gstRatePercent,
               },
             });
 

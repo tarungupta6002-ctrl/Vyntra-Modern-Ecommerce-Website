@@ -6,6 +6,7 @@ import { apiSuccess, apiError, handleApiError } from '@/lib/api-response';
 import { invalidateProduct } from '@/lib/cache-invalidation';
 import { validateListingAttributes } from '@/lib/catalog/category-path';
 import { sellerPublishChange, sellerPublishMessage } from '@/lib/catalog/product-review';
+import { parseCompliance } from '@/lib/catalog/compliance';
 
 export const dynamic = 'force-dynamic';
 
@@ -60,9 +61,25 @@ export async function PATCH(request: Request, context: RouteContext) {
       }
     }
 
+    const change = sellerPublishChange(currentState, nextPublished);
+    // Sending for review needs the legal, tax and package details.
+    if (change.reviewStatus === 'PENDING') {
+      const stored = await prisma.product.findUnique({ where: { id } });
+      const check = parseCompliance(
+        {
+          ...stored,
+          gstRatePercent: stored?.gstRatePercent != null ? Number(stored.gstRatePercent) : null,
+          packageLengthCm: stored?.packageLengthCm != null ? Number(stored.packageLengthCm) : null,
+          packageWidthCm: stored?.packageWidthCm != null ? Number(stored.packageWidthCm) : null,
+          packageHeightCm: stored?.packageHeightCm != null ? Number(stored.packageHeightCm) : null,
+        },
+        true
+      );
+      if (check.error) return apiError(`${check.error} Open the product to add them.`, 400, null, 'LISTING_DETAILS_REQUIRED');
+    }
     const updated = await prisma.product.update({
       where: { id },
-      data: sellerPublishChange(currentState, nextPublished),
+      data: change,
       select: { id: true, title: true, isPublished: true, reviewStatus: true, slug: true },
     });
 

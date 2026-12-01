@@ -57,6 +57,16 @@ interface AdminProduct {
   reviewSubmittedAt: string | null;
   changedAfterReviewAt?: string | null;
   changedFields?: string[];
+  listingDetails?: {
+    genericName: string | null;
+    netQuantity: string | null;
+    countryOfOrigin: string | null;
+    manufacturerDetails: string | null;
+    importerDetails: string | null;
+    hsnCode: string | null;
+    gstRatePercent: number | null;
+    packageWeightGrams: number | null;
+  };
   rating: number;
   reviewCount: number;
   category: { id: string; name: string; slug: string };
@@ -376,6 +386,22 @@ export default function AdminProductModerationPage() {
                             {prod.title}
                           </Link>
                           <span className="text-[11px] text-[#565959]">{prod.brand}</span>
+                          {prod.listingDetails && (
+                            <p className="mt-1 max-w-xs text-[11px] text-[#565959]" title={prod.listingDetails.manufacturerDetails || undefined}>
+                              {prod.listingDetails.hsnCode || prod.listingDetails.gstRatePercent !== null || prod.listingDetails.countryOfOrigin ? (
+                                [
+                                  prod.listingDetails.hsnCode && `HSN ${prod.listingDetails.hsnCode}`,
+                                  prod.listingDetails.gstRatePercent !== null && `GST ${prod.listingDetails.gstRatePercent}%`,
+                                  prod.listingDetails.countryOfOrigin && `Made in ${prod.listingDetails.countryOfOrigin}`,
+                                  prod.listingDetails.packageWeightGrams && `${(prod.listingDetails.packageWeightGrams / 1000).toLocaleString('en-IN')} kg`,
+                                ]
+                                  .filter(Boolean)
+                                  .join(' · ')
+                              ) : (
+                                <span className="font-semibold text-amber-700">Legal and tax details not given</span>
+                              )}
+                            </p>
+                          )}
                         </div>
                       </div>
                     </td>

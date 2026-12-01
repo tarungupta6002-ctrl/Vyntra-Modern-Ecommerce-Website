@@ -7,6 +7,7 @@ import { apiSuccess, apiError, handleApiError } from '@/lib/api-response';
 import { invalidateProduct } from '@/lib/cache-invalidation';
 import { Prisma } from '@prisma/client';
 import { contentChanges, sellerPublishChange, sellerPublishMessage } from '@/lib/catalog/product-review';
+import { parseCompliance } from '@/lib/catalog/compliance';
 import { optionMrp } from '@/lib/catalog/option-price';
 import { checkListingCategory, getCategoryPathSlugs, validateListingAttributes } from '@/lib/catalog/category-path';
 import { sanitizeSizeChart, sizeChartKindFor, type SizeChart } from '@/lib/catalog/size-chart';
@@ -132,6 +133,18 @@ export async function GET(request: Request, context: RouteContext) {
       isPublished: product.isPublished,
       reviewStatus: product.reviewStatus,
       reviewNote: product.reviewNote,
+      genericName: product.genericName,
+      netQuantity: product.netQuantity,
+      countryOfOrigin: product.countryOfOrigin,
+      manufacturerDetails: product.manufacturerDetails,
+      packerDetails: product.packerDetails,
+      importerDetails: product.importerDetails,
+      hsnCode: product.hsnCode,
+      gstRatePercent: product.gstRatePercent !== null ? Number(product.gstRatePercent) : null,
+      packageWeightGrams: product.packageWeightGrams,
+      packageLengthCm: product.packageLengthCm !== null ? Number(product.packageLengthCm) : null,
+      packageWidthCm: product.packageWidthCm !== null ? Number(product.packageWidthCm) : null,
+      packageHeightCm: product.packageHeightCm !== null ? Number(product.packageHeightCm) : null,
       isCustomized: Boolean((product as any).isCustomized),
       categoryId: product.categoryId,
       category: product.category,
@@ -187,6 +200,14 @@ export async function PUT(request: Request, context: RouteContext) {
         description: true,
         changedFields: true,
         images: { orderBy: { sortOrder: 'asc' }, select: { url: true } },
+        genericName: true,
+        netQuantity: true,
+        countryOfOrigin: true,
+        manufacturerDetails: true,
+        packerDetails: true,
+        importerDetails: true,
+        hsnCode: true,
+        gstRatePercent: true,
       },
     });
 
@@ -315,6 +336,19 @@ export async function PUT(request: Request, context: RouteContext) {
     const isCustomized = typeof body.isCustomized === 'boolean' ? body.isCustomized : undefined;
     const variantsInput = Array.isArray(body.variants) && body.variants.length > 0 ? body.variants : null;
 
+    // Legal, tax and package details: required when this save sends the listing for review.
+    // Older clients that don't send them leave the stored values alone.
+    const sendsCompliance = 'hsnCode' in body || 'countryOfOrigin' in body;
+    const submitting = 'reviewStatus' in reviewState && reviewState.reviewStatus === 'PENDING';
+    const compliance = parseCompliance(body, submitting);
+    if (sendsCompliance && compliance.error) return apiError(compliance.error, 400, null, 'LISTING_DETAILS_REQUIRED');
+    const legalKeys = ['genericName', 'netQuantity', 'countryOfOrigin', 'manufacturerDetails', 'packerDetails', 'importerDetails', 'hsnCode'] as const;
+    const legalChanged =
+      sendsCompliance &&
+      !!existingProduct &&
+      (legalKeys.some((k) => (existingProduct[k] || null) !== (compliance.data[k] || null)) ||
+        (existingProduct.gstRatePercent !== null ? Number(existingProduct.gstRatePercent) : null) !== compliance.data.gstRatePercent);
+
     // An approved listing stays approved when photos or descriptions change; note what changed so an
     // admin can look again. A listing going back to review is checked in full, so nothing is noted.
     const statusAfter = ('reviewStatus' in reviewState && reviewState.reviewStatus) || existingProduct?.reviewStatus;
@@ -325,6 +359,9 @@ export async function PUT(request: Request, context: RouteContext) {
             { subtitle, description: finalDescription, imageUrls: rawImages.length > 0 ? rawImages : null }
           )
         : [];
+    if (legalChanged && existingProduct?.reviewStatus === 'APPROVED' && statusAfter === 'APPROVED' && !isAdmin) {
+      changes.push('legal & tax details');
+    }
     const changeData =
       changes.length > 0
         ? { changedAfterReviewAt: new Date(), changedFields: Array.from(new Set([...(existingProduct?.changedFields || []), ...changes])) }
@@ -346,6 +383,7 @@ export async function PUT(request: Request, context: RouteContext) {
           categoryId,
           ...reviewState,
           ...changeData,
+          ...(sendsCompliance ? compliance.data : {}),
           ...(isCustomized !== undefined ? { isCustomized } : {}),
           ...(variantsInput ? { hasVariants: variantsInput.length > 1 } : {}),
           ...(attributesUpdate !== undefined ? { attributes: attributesUpdate } : {}),

@@ -24,7 +24,11 @@ interface InvoiceData {
     quantity: number;
     unitPrice: number;
     total: number;
+    hsn?: string | null;
+    gst?: { rate: number; taxable: number; tax: number; cgst: number; sgst: number; igst: number } | null;
   }>;
+  gstIncluded?: { cgst: number; sgst: number; igst: number };
+  itemsWithoutTax?: number;
   subtotal: number;
   discount: number;
   charges: Array<{ label: string; amount: number }>;
@@ -180,8 +184,10 @@ export function TaxInvoiceView({ orderId }: { orderId?: string; embedded?: boole
             <thead>
               <tr className="text-left text-xs text-stone-500">
                 <th className="pb-2 font-semibold">Item</th>
+                <th className="pb-2 font-semibold w-20">HSN</th>
                 <th className="pb-2 font-semibold text-right w-12">Qty</th>
                 <th className="pb-2 font-semibold text-right w-28">Unit price</th>
+                <th className="pb-2 font-semibold text-right w-32">GST (included)</th>
                 <th className="pb-2 font-semibold text-right w-28">Amount</th>
               </tr>
             </thead>
@@ -196,8 +202,21 @@ export function TaxInvoiceView({ orderId }: { orderId?: string; embedded?: boole
                         .join(', ')}
                     </p>
                   </td>
+                  <td className="py-3 pr-2 tabular-nums text-stone-600">{it.hsn || '—'}</td>
                   <td className="py-3 text-right tabular-nums">{it.quantity}</td>
                   <td className="py-3 text-right tabular-nums">{formatINR(it.unitPrice)}</td>
+                  <td className="py-3 text-right tabular-nums text-stone-600">
+                    {it.gst ? (
+                      <>
+                        {formatINR(it.gst.tax)}
+                        <span className="block text-xs">
+                          {it.gst.rate}% {it.gst.igst > 0 ? 'IGST' : it.gst.tax > 0 ? 'CGST + SGST' : ''}
+                        </span>
+                      </>
+                    ) : (
+                      'Not given'
+                    )}
+                  </td>
                   <td className="py-3 text-right tabular-nums font-medium">{formatINR(it.total)}</td>
                 </tr>
               ))}
@@ -227,12 +246,37 @@ export function TaxInvoiceView({ orderId }: { orderId?: string; embedded?: boole
               <dt>Total</dt>
               <dd className="tabular-nums">{formatINR(data.total)}</dd>
             </div>
+            {data.gstIncluded && data.gstIncluded.cgst + data.gstIncluded.sgst + data.gstIncluded.igst > 0 && (
+              <div className="pt-2 text-xs text-stone-600 space-y-0.5">
+                <p className="font-semibold">GST included in item prices</p>
+                {data.gstIncluded.cgst > 0 && (
+                  <p className="flex justify-between">
+                    <span>CGST</span>
+                    <span className="tabular-nums">{formatINR(data.gstIncluded.cgst)}</span>
+                  </p>
+                )}
+                {data.gstIncluded.sgst > 0 && (
+                  <p className="flex justify-between">
+                    <span>SGST</span>
+                    <span className="tabular-nums">{formatINR(data.gstIncluded.sgst)}</span>
+                  </p>
+                )}
+                {data.gstIncluded.igst > 0 && (
+                  <p className="flex justify-between">
+                    <span>IGST</span>
+                    <span className="tabular-nums">{formatINR(data.gstIncluded.igst)}</span>
+                  </p>
+                )}
+              </div>
+            )}
           </dl>
         </section>
 
         <div className="mt-8 pt-4 border-t border-stone-200 text-xs text-stone-500 leading-relaxed">
-          Item prices include applicable GST. This is an order invoice from Vyntra, not a GST tax invoice: it does not
-          list HSN codes or the tax breakup.
+          Item prices include GST. The GST shown is worked out from the HSN code and GST rate each seller gave
+          (CGST + SGST when the seller ships from your state, IGST otherwise), after any discount. Packaging and Cash on
+          Delivery fees are not part of it.
+          {(data.itemsWithoutTax ?? 0) > 0 && ' Some sellers have not given tax details for their items yet.'}
         </div>
       </article>
     </div>

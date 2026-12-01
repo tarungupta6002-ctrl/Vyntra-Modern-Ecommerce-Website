@@ -8,6 +8,7 @@ import { invalidateProduct } from '@/lib/cache-invalidation';
 import { Prisma } from '@prisma/client';
 import { sellerPublishChange, sellerPublishMessage } from '@/lib/catalog/product-review';
 import { optionMrp } from '@/lib/catalog/option-price';
+import { parseCompliance } from '@/lib/catalog/compliance';
 import { checkListingCategory, validateListingAttributes } from '@/lib/catalog/category-path';
 import { sanitizeSizeChart, sizeChartKindFor } from '@/lib/catalog/size-chart';
 
@@ -275,6 +276,10 @@ export async function POST(request: Request) {
     const reviewState = isAdminUser && wantsPublish
       ? { isPublished: true, reviewStatus: 'APPROVED' as const, reviewedAt: new Date(), reviewedById: auth.userId }
       : sellerPublishChange(null, wantsPublish);
+
+    // Legal, tax and package details: required when the listing is sent for review.
+    const compliance = parseCompliance(body, wantsPublish);
+    if (compliance.error) return apiError(compliance.error, 400, null, 'LISTING_DETAILS_REQUIRED');
     const isCustomized = Boolean(body.isCustomized);
     const description = body.description?.trim() || null;
     const subtitle = body.subtitle?.trim() || null;
@@ -361,6 +366,7 @@ export async function POST(request: Request) {
           discountPrice: originalPrice > price ? originalPrice : null,
           hasVariants: Boolean(variantsInput && variantsInput.length > 1),
           ...reviewState,
+          ...compliance.data,
           isCustomized,
           categoryId,
           vendorId: auth.vendorProfileId,

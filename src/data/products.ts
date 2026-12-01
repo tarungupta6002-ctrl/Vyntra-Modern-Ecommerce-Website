@@ -150,6 +150,8 @@ export interface DetailedProduct {
   }>;
   highlights?: string[];
   customSpecs?: Array<{ label: string; value: string }>;
+  /** Legal details the seller gave (generic name, origin, manufacturer...), shown as label/value rows. */
+  legalInfo?: Array<{ label: string; value: string }>;
   images: ProductImage[];
   colors: ProductColor[];
   sizeLabel: string;

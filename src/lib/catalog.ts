@@ -400,6 +400,16 @@ export function formatDetailedProduct(product: any, extras: DetailedProductExtra
     rawVariants: variants,
     highlights,
     customSpecs,
+    legalInfo: [
+      ['Generic name', product.genericName],
+      ['Net quantity', product.netQuantity],
+      ['Country of origin', product.countryOfOrigin],
+      ['Manufacturer', product.manufacturerDetails],
+      ['Packer', product.packerDetails],
+      ['Importer', product.importerDetails],
+    ]
+      .filter(([, v]) => typeof v === 'string' && v.trim())
+      .map(([label, value]) => ({ label: label as string, value: (value as string).trim() })),
     images,
     colors: Array.from(colorMap.values()),
     sizeLabel: chartKind ? 'Size' : 'Option',

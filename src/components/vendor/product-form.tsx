@@ -32,7 +32,9 @@ import {
   ChevronRight,
   RotateCcw,
   X,
+  ScrollText,
 } from 'lucide-react';
+import { COMMON_COUNTRIES, GST_RATES_CURRENT, GST_RATES_OLDER, hsnSuggestionFor } from '@/lib/catalog/compliance';
 import { formatINR } from '@/lib/utils';
 import { APlusData, cleanAplusText } from '@/types/aplus';
 import { APlusBuilder } from '@/components/vendor/aplus-builder';
@@ -90,8 +92,43 @@ export interface ProductFormProps {
 
 const DRAFT_STORAGE_KEY = 'vyntra_vendor_product_draft';
 
+/** Legal, tax and package fields as typed in the form (numbers kept as text). */
+interface ListingDetailsForm {
+  genericName: string;
+  netQuantity: string;
+  countryOfOrigin: string;
+  manufacturerDetails: string;
+  packerDetails: string;
+  importerDetails: string;
+  hsnCode: string;
+  gstRatePercent: string;
+  packageWeightGrams: string;
+  packageLengthCm: string;
+  packageWidthCm: string;
+  packageHeightCm: string;
+}
+
+const listingDetailsFrom = (d: any): ListingDetailsForm => {
+  const t = (v: unknown) => (v === null || v === undefined ? '' : String(v));
+  return {
+    genericName: t(d?.genericName),
+    netQuantity: t(d?.netQuantity),
+    countryOfOrigin: t(d?.countryOfOrigin),
+    manufacturerDetails: t(d?.manufacturerDetails),
+    packerDetails: t(d?.packerDetails),
+    importerDetails: t(d?.importerDetails),
+    hsnCode: t(d?.hsnCode),
+    gstRatePercent: t(d?.gstRatePercent),
+    packageWeightGrams: t(d?.packageWeightGrams),
+    packageLengthCm: t(d?.packageLengthCm),
+    packageWidthCm: t(d?.packageWidthCm),
+    packageHeightCm: t(d?.packageHeightCm),
+  };
+};
+
 interface ProductDraft {
   savedAt: string;
+  listingDetails?: ListingDetailsForm;
   title: string;
   subtitle: string;
   brand: string;
@@ -214,6 +251,10 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
 
   // Description & Highlights
   const [description, setDescription] = useState(initialData?.description || '');
+  const [listingDetails, setListingDetails] = useState<ListingDetailsForm>(() => listingDetailsFrom(initialData));
+  const setDetail =
+    (key: keyof ListingDetailsForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+      setListingDetails((d) => ({ ...d, [key]: e.target.value }));
   const [highlights, setHighlights] = useState<string[]>(
     Array.isArray(initialData?.highlights) && initialData.highlights.length > 0
       ? initialData.highlights
@@ -370,6 +411,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
           specs,
           aplusData,
           attributes,
+          listingDetails,
         };
         localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
         const now = new Date();
@@ -403,11 +445,13 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
     specs,
     aplusData,
     attributes,
+    listingDetails,
   ]);
 
   const handleRestoreDraft = () => {
     if (!existingDraft) return;
     if (existingDraft.title !== undefined) setTitle(existingDraft.title);
+    if (existingDraft.listingDetails) setListingDetails(listingDetailsFrom(existingDraft.listingDetails));
     if (existingDraft.subtitle !== undefined) setSubtitle(existingDraft.subtitle);
     if (existingDraft.brand !== undefined) setBrand(existingDraft.brand);
     if (existingDraft.categoryId !== undefined) setCategoryId(existingDraft.categoryId);
@@ -616,6 +660,10 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
 
   // Attributes that can differ per variant (e.g. AC capacity, energy rating) and those every variant sets.
   const variantDefs = React.useMemo(() => getVariantDefs(attributeTemplate), [attributeTemplate]);
+  const hsnSuggestion = React.useMemo(
+    () => hsnSuggestionFor((activeCategory?.trail || []).map((t) => t.slug)),
+    [activeCategory]
+  );
   // Options that differ in something that usually changes the price (storage, ton, litres...) but all cost the same.
   const samePriceWarning = React.useMemo(() => {
     if (variantDefs.length === 0 || variants.length < 2) return false;
@@ -1814,6 +1862,7 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
         attributes: attributeCheck.attributes,
         highlights: highlights.filter((h) => h.trim()),
         aplus: sanitizedAplus,
+        ...listingDetails,
         sizeChart:
           SIZE_CHART_COLUMNS[chartKind].length > 0
             ? { kind: chartKind, rows: chartSizes.map((size) => ({ size, values: chartValues[size] || [] })) }
@@ -3702,6 +3751,129 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
           <p className="text-xs text-[#565959]">
             Shown in the description section of the product page.
           </p>
+        </div>
+      </section>
+
+      {/* ===================================================================== */}
+      {/* Legal, tax and package details                                        */}
+      {/* ===================================================================== */}
+      <section className="bg-white rounded-xl border border-[#E3DDEA] p-6 shadow-sm space-y-6" aria-labelledby="listing-details-title">
+        <div className="flex items-center gap-2 pb-3 border-b border-[#E3DDEA]">
+          <ScrollText className="h-4 w-4 text-[#6A35A8]" aria-hidden="true" />
+          <div>
+            <h2 id="listing-details-title" className="text-base font-semibold text-[#0F1111]">Legal, tax and package details</h2>
+            <p className="text-sm text-[#565959]">
+              Required before you send the product for review. Legal details are shown to shoppers; HSN and GST go on invoices;
+              the package size is used for courier charges.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div className="space-y-1">
+            <label htmlFor="ld-generic" className="block text-sm font-semibold text-[#0F1111]">
+              Generic name <span className="text-[#B12704]">*</span>
+            </label>
+            <input id="ld-generic" value={listingDetails.genericName} onChange={setDetail('genericName')} maxLength={80} placeholder="What the product is, e.g. Laptop, T-shirt, Refrigerator" className={inputClass} />
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="ld-netqty" className="block text-sm font-semibold text-[#0F1111]">
+              Net quantity <span className="text-[#B12704]">*</span>
+            </label>
+            <input id="ld-netqty" value={listingDetails.netQuantity} onChange={setDetail('netQuantity')} maxLength={40} placeholder="e.g. 1 unit, Pack of 2, 500 g, 1 L" className={inputClass} />
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="ld-country" className="block text-sm font-semibold text-[#0F1111]">
+              Country of origin <span className="text-[#B12704]">*</span>
+            </label>
+            <input id="ld-country" list="ld-countries" value={listingDetails.countryOfOrigin} onChange={setDetail('countryOfOrigin')} maxLength={60} placeholder="Where it was made, e.g. India" className={inputClass} />
+            <datalist id="ld-countries">
+              {COMMON_COUNTRIES.map((c) => (
+                <option key={c} value={c} />
+              ))}
+            </datalist>
+          </div>
+          <div className="space-y-1 md:col-span-2">
+            <label htmlFor="ld-maker" className="block text-sm font-semibold text-[#0F1111]">
+              Manufacturer&apos;s name and address <span className="text-[#B12704]">*</span>
+            </label>
+            <textarea id="ld-maker" rows={2} value={listingDetails.manufacturerDetails} onChange={setDetail('manufacturerDetails')} maxLength={400} placeholder="As printed on the box, e.g. Acer India Pvt Ltd, Embassy Heights, Bengaluru 560025" className={inputClass} />
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="ld-packer" className="block text-sm font-semibold text-[#0F1111]">
+              Packer&apos;s name and address <span className="font-normal text-[#565959]">(if different)</span>
+            </label>
+            <textarea id="ld-packer" rows={2} value={listingDetails.packerDetails} onChange={setDetail('packerDetails')} maxLength={400} className={inputClass} />
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="ld-importer" className="block text-sm font-semibold text-[#0F1111]">
+              Importer&apos;s name and address{' '}
+              <span className="font-normal text-[#565959]">(required if made outside India)</span>
+            </label>
+            <textarea id="ld-importer" rows={2} value={listingDetails.importerDetails} onChange={setDetail('importerDetails')} maxLength={400} className={inputClass} />
+          </div>
+
+          <div className="space-y-1">
+            <label htmlFor="ld-hsn" className="block text-sm font-semibold text-[#0F1111]">
+              HSN code <span className="text-[#B12704]">*</span>
+            </label>
+            <input id="ld-hsn" inputMode="numeric" value={listingDetails.hsnCode} onChange={setDetail('hsnCode')} maxLength={8} placeholder="4, 6 or 8 digits, e.g. 8471" className={`${inputClass} tabular-nums`} />
+            {hsnSuggestion && listingDetails.hsnCode !== hsnSuggestion.code ? (
+              <p className="text-xs text-[#565959]">
+                Common HSN for {hsnSuggestion.label}: <span className="font-semibold tabular-nums text-[#0F1111]">{hsnSuggestion.code}</span>{' '}
+                <button
+                  type="button"
+                  onClick={() => setListingDetails((d) => ({ ...d, hsnCode: hsnSuggestion.code }))}
+                  className="font-semibold text-[#6A35A8] hover:underline"
+                >
+                  Use this
+                </button>
+                . Check it against your purchase bill or with your CA; some products use a longer or different code.
+              </p>
+            ) : (
+              <p className="text-xs text-[#565959]">The tax code for this kind of product. It is on your purchase bill, or ask your CA.</p>
+            )}
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="ld-gst" className="block text-sm font-semibold text-[#0F1111]">
+              GST rate <span className="text-[#B12704]">*</span>
+            </label>
+            <select id="ld-gst" value={listingDetails.gstRatePercent} onChange={setDetail('gstRatePercent')} className={inputClass}>
+              <option value="">Choose</option>
+              <optgroup label="Current rates">
+                {GST_RATES_CURRENT.map((r) => (
+                  <option key={r} value={String(r)}>
+                    {r}%
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="Older rates (check with your CA)">
+                {GST_RATES_OLDER.map((r) => (
+                  <option key={r} value={String(r)}>
+                    {r}%
+                  </option>
+                ))}
+              </optgroup>
+            </select>
+            <p className="text-xs text-[#565959]">Your price already includes GST; invoices show the GST inside it.</p>
+          </div>
+
+          <div className="space-y-1">
+            <label htmlFor="ld-weight" className="block text-sm font-semibold text-[#0F1111]">
+              Package weight (grams) <span className="text-[#B12704]">*</span>
+            </label>
+            <input id="ld-weight" type="number" min="1" step="1" inputMode="numeric" value={listingDetails.packageWeightGrams} onChange={setDetail('packageWeightGrams')} placeholder="With the box, e.g. 2600" className={`${inputClass} tabular-nums`} />
+          </div>
+          <div className="space-y-1">
+            <span className="block text-sm font-semibold text-[#0F1111]">
+              Package size (cm) <span className="font-normal text-[#565959]">(optional)</span>
+            </span>
+            <div className="grid grid-cols-3 gap-2">
+              <input type="number" min="1" step="0.1" aria-label="Package length in cm" value={listingDetails.packageLengthCm} onChange={setDetail('packageLengthCm')} placeholder="Length" className={`${inputClass} tabular-nums`} />
+              <input type="number" min="1" step="0.1" aria-label="Package width in cm" value={listingDetails.packageWidthCm} onChange={setDetail('packageWidthCm')} placeholder="Width" className={`${inputClass} tabular-nums`} />
+              <input type="number" min="1" step="0.1" aria-label="Package height in cm" value={listingDetails.packageHeightCm} onChange={setDetail('packageHeightCm')} placeholder="Height" className={`${inputClass} tabular-nums`} />
+            </div>
+          </div>
         </div>
       </section>
 

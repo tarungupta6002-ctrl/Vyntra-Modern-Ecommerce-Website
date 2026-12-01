@@ -459,6 +459,21 @@ model Product {
   // Content an approved listing's seller changed afterwards (photos, description...), for an admin to check.
   changedAfterReviewAt DateTime?
   changedFields        String[]  @default([])
+
+  // Legal details shown to shoppers (Legal Metrology / E-Commerce rules) and tax details for invoices
+  genericName         String?
+  netQuantity         String?
+  countryOfOrigin     String?
+  manufacturerDetails String?
+  packerDetails       String?
+  importerDetails     String?
+  hsnCode             String?
+  gstRatePercent      Decimal? @db.Decimal(5, 2)
+  // Package as shipped, for courier charges
+  packageWeightGrams  Int?
+  packageLengthCm     Decimal? @db.Decimal(7, 1)
+  packageWidthCm      Decimal? @db.Decimal(7, 1)
+  packageHeightCm     Decimal? @db.Decimal(7, 1)
   isCustomized  Boolean  @default(false) // NORMAL/READY-MADE vs CUSTOMIZED/MADE-TO-ORDER
   rating        Float    @default(0)
   reviewCount   Int      @default(0)
@@ -764,6 +779,9 @@ model OrderItem {
 
   deliveredAt          DateTime?
   isCustomizedSnapshot Boolean   @default(false)
+  // Tax details as they were when ordered, for the invoice
+  hsnCodeSnapshot      String?
+  gstRateSnapshot      Decimal?  @db.Decimal(5, 2)
 
   // Multi-Seller Additive Fields (Phase 13)
   vendorShipmentId String?

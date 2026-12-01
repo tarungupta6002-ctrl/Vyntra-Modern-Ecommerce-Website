@@ -2,6 +2,7 @@ import { requireAuth, handleAuthError } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { apiSuccess, apiError, handleApiError } from '@/lib/api-response';
 import { OrderStatus, PaymentMethod } from '@prisma/client';
+import { gstSplit, sameIndianState } from '@/lib/catalog/compliance';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,7 +30,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
         shippingAddress: true,
         items: {
           include: {
-            product: { select: { title: true, slug: true } },
+            product: { select: { title: true, slug: true, hsnCode: true, gstRatePercent: true } },
             vendor: {
               select: {
                 id: true,
@@ -87,6 +88,44 @@ export async function GET(_request: Request, { params }: RouteContext) {
     }
 
     const a = order.shippingAddress;
+
+    // GST inside each item's price, after its share of any order discount. HSN and rate come from the
+    // order (as sold) or, for older orders, from the product today.
+    const discountShare = (itemTotal: number) => (subtotal > 0 ? (discount * itemTotal) / subtotal : 0);
+    const taxTotals = { cgst: 0, sgst: 0, igst: 0 };
+    let itemsWithoutTax = 0;
+    const items = order.items.map((item) => {
+      const hsn = item.hsnCodeSnapshot || item.product?.hsnCode || null;
+      const rateRaw = item.gstRateSnapshot ?? item.product?.gstRatePercent ?? null;
+      const rate = rateRaw !== null ? Number(rateRaw) : null;
+      const total = Number(item.totalPrice);
+      const sellerState = item.vendor?.warehouses[0]?.state;
+      let gst: null | { rate: number; taxable: number; tax: number; cgst: number; sgst: number; igst: number } = null;
+      if (rate !== null) {
+        const net = Math.round((total - discountShare(total)) * 100) / 100;
+        const split = gstSplit(net, rate, sameIndianState(sellerState, a?.state));
+        gst = { rate, ...split };
+        taxTotals.cgst += split.cgst;
+        taxTotals.sgst += split.sgst;
+        taxTotals.igst += split.igst;
+      } else {
+        itemsWithoutTax += 1;
+      }
+      return {
+        id: item.id,
+        title: item.product?.title || 'Item',
+        seller: item.vendor?.storeName || null,
+        size: item.selectedSize || null,
+        color: item.selectedColor || null,
+        quantity: item.quantity,
+        unitPrice: Number(item.unitPrice),
+        total,
+        hsn,
+        gst,
+      };
+    });
+    const round = (n: number) => Math.round(n * 100) / 100;
+
     return apiSuccess({
       orderNumber: order.orderNumber,
       orderDate: order.createdAt.toISOString(),
@@ -102,16 +141,9 @@ export async function GET(_request: Request, { params }: RouteContext) {
           }
         : null,
       sellers: Array.from(sellers.values()),
-      items: order.items.map((item) => ({
-        id: item.id,
-        title: item.product?.title || 'Item',
-        seller: item.vendor?.storeName || null,
-        size: item.selectedSize || null,
-        color: item.selectedColor || null,
-        quantity: item.quantity,
-        unitPrice: Number(item.unitPrice),
-        total: Number(item.totalPrice),
-      })),
+      items,
+      gstIncluded: { cgst: round(taxTotals.cgst), sgst: round(taxTotals.sgst), igst: round(taxTotals.igst) },
+      itemsWithoutTax,
       subtotal,
       discount,
       charges,
