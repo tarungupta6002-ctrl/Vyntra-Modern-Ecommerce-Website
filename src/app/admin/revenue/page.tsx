@@ -266,7 +266,7 @@ export default function AdminRevenuePage() {
           <div className="flex items-center justify-between pb-4 border-b border-[#E3DDEA]">
             <div>
               <h2 className="font-headline font-bold text-base text-[#0F1111]">
-                Where Vyntra's revenue comes from
+                Where Vyntra&apos;s revenue comes from
               </h2>
               <p className="text-xs text-[#565959] mt-0.5">
                 Commission, packaging and COD fees, less refunds and gateway costs

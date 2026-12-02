@@ -168,7 +168,7 @@ export function AdminDisputeReviewModal({
             {/* Vendor Rejection Record */}
             <div className="p-3.5 bg-rose-50/70 border border-rose-200 rounded-lg space-y-1 text-xs">
               <span className="text-[11px] font-bold text-rose-900 block">
-                Seller's inspection result
+                Seller&apos;s inspection result
               </span>
               <p className="text-rose-950 font-medium">
                 {returnRequest.vendorNotes || returnRequest.qcFailedReason || 'Rejection record noted by seller.'}

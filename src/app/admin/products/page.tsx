@@ -380,8 +380,9 @@ export default function AdminProductModerationPage() {
                         </div>
                         <div className="min-w-0">
                           <Link
-                            href={`/products/${prod.slug}`}
+                            href={prod.isPublished ? `/products/${prod.slug}` : `/preview/products/${prod.id}`}
                             target="_blank"
+                            title={prod.isPublished ? 'View on storefront' : 'Preview how shoppers will see it'}
                             className="font-bold text-[#0F1111] hover:text-[#6A35A8] transition-colors truncate block max-w-xs"
                           >
                             {prod.title}

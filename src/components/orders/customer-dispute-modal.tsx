@@ -396,7 +396,7 @@ export function CustomerDisputeModal({
             <div className="p-3 bg-amber-50/70 border border-amber-200 rounded-lg flex items-start gap-2.5 text-xs text-amber-900">
               <CheckCircle2 className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
               <p className="leading-relaxed">
-                Our team reviews the seller's inspection notes and photos along with what you send, then decides. You'll see the decision on this return.
+                Our team reviews the seller&apos;s inspection notes and photos along with what you send, then decides. You&apos;ll see the decision on this return.
               </p>
             </div>
           </div>

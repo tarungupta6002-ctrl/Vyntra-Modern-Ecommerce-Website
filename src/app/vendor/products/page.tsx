@@ -807,9 +807,9 @@ function VendorProductsContent() {
                     <td className="py-3 px-4 text-right">
                       <div className="flex items-center justify-end gap-1.5">
                         <Link
-                          href={`/products/${prod.slug}`}
+                          href={prod.isPublished ? `/products/${prod.slug}` : `/preview/products/${prod.id}`}
                           target="_blank"
-                          title="View on Storefront"
+                          title={prod.isPublished ? 'View on Storefront' : 'Preview how shoppers will see it'}
                           className="p-1.5 rounded text-[#565959] hover:text-[#6A35A8] hover:bg-[#F1EDF6] transition-colors"
                         >
                           <Eye className="h-4 w-4" />

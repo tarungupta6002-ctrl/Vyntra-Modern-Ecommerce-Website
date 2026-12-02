@@ -71,8 +71,8 @@ export function QuickAddDialog({ slug, title, fallbackImage, onClose, onAdded }:
     };
   }, [onClose]);
 
-  const variants = product?.rawVariants || [];
-  const colors = product?.colors || [];
+  const variants = useMemo(() => product?.rawVariants || [], [product]);
+  const colors = useMemo(() => product?.colors || [], [product]);
   const colorNames = useMemo(
     () => (colors.length > 0 ? colors.map((c) => c.name) : Array.from(new Set(variants.map((v) => v.color).filter(Boolean) as string[]))),
     [colors, variants]

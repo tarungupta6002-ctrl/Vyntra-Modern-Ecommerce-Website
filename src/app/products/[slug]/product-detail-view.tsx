@@ -37,12 +37,14 @@ import { ImageLightbox } from '@/components/products/image-lightbox';
 
 interface ProductDetailViewProps {
   product: DetailedProduct;
+  /** Seller/admin preview of a listing that may not be live: nothing can be bought or saved. */
+  preview?: boolean;
 }
 
 const same = (a?: string | null, b?: string | null) => (a || '').trim().toLowerCase() === (b || '').trim().toLowerCase();
 const MAX_QTY = 5;
 
-export default function ProductDetailView({ product }: ProductDetailViewProps) {
+export default function ProductDetailView({ product, preview = false }: ProductDetailViewProps) {
   const router = useRouter();
   const { addItem, openCart } = useCartStore();
   const { getDefaultAddress, getSelectedAddress } = useAddressStore();
@@ -190,6 +192,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
   );
   const [wishlistBusy, setWishlistBusy] = useState(false);
   const toggleWishlist = async () => {
+    if (preview) return showToast('This is a preview. Shoppers can save it once it is live.');
     if (wishlistBusy) return;
     setWishlistBusy(true);
     try {
@@ -235,6 +238,10 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
 
   // ---- Cart ----
   const addOfferToCart = (offer: SellerOfferItem | undefined, qty: number): boolean => {
+    if (preview) {
+      showToast('This is a preview. Shoppers can buy it once it is live.');
+      return false;
+    }
     if (comboMissing) {
       showToast(`This ${optionLabel.toLowerCase()} and colour combination isn't available.`);
       return false;
@@ -270,10 +277,13 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
     return true;
   };
 
+  const previewNote = 'This is a preview. Shoppers can buy it once it is live.';
   const handleAddToCart = () => {
+    if (preview) return showToast(previewNote);
     if (addOfferToCart(selectedOffer, quantity)) showToast('Added to cart');
   };
   const handleBuyNow = () => {
+    if (preview) return showToast(previewNote);
     if (addOfferToCart(selectedOffer, quantity)) router.push('/checkout');
   };
 
@@ -333,7 +343,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
       <section className="mx-auto grid max-w-[1400px] grid-cols-1 gap-8 px-4 pb-12 pt-5 sm:px-6 lg:grid-cols-12 lg:gap-12">
         {/* ============ Gallery ============ */}
         <div className="lg:col-span-7">
-          <div className="lg:sticky lg:top-[calc(var(--header-h,108px)+16px)]">
+          <div className="lg:sticky" style={{ top: `calc(var(--header-h,108px) + ${preview ? 60 : 16}px)` }}>
             <div className="flex flex-col-reverse gap-3 md:flex-row">
               {images.length > 1 && (
                 <div className="hidden gap-2 md:flex md:flex-col" role="tablist" aria-label="Product photos">
@@ -740,7 +750,11 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
 
       {/* ============ Section tabs ============ */}
       {sections.length > 1 && (
-        <nav aria-label="Product sections" className="sticky top-[var(--header-h,108px)] z-20 border-y border-[#E9E3F0] bg-[#FCFAFE] transition-[top] duration-200">
+        <nav
+          aria-label="Product sections"
+          className="sticky z-20 border-y border-[#E9E3F0] bg-[#FCFAFE] transition-[top] duration-200"
+          style={{ top: `calc(var(--header-h,108px) + ${preview ? 44 : 0}px)` }}
+        >
           <div className="mx-auto flex max-w-[1400px] gap-1 overflow-x-auto px-4 py-2 no-scrollbar sm:px-6">
             <button
               type="button"

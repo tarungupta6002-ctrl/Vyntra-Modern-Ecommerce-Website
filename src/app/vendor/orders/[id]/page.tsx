@@ -395,7 +395,7 @@ export default function VendorOrderDetailPage({ params }: { params: { id: string
           </div>
           {isCod && (
             <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-              Cash on delivery: the courier collects {formatINR(order.vendorSubtotal)} for your items when they're delivered.
+              Cash on delivery: the courier collects {formatINR(order.vendorSubtotal)} for your items when they&apos;re delivered.
             </p>
           )}
         </aside>

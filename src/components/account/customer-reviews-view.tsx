@@ -265,7 +265,7 @@ export function CustomerReviewsView() {
           </div>
           <h3 className="font-headline font-bold text-base text-on-surface">No Reviews Yet</h3>
           <p className="text-xs text-on-surface-variant max-w-sm mx-auto leading-relaxed">
-            You haven't reviewed any purchased products yet. Once an order is delivered, you can write a review directly from your Orders tab.
+            You haven&apos;t reviewed any purchased products yet. Once an order is delivered, you can write a review directly from your Orders tab.
           </p>
           <div className="pt-2">
             <Link

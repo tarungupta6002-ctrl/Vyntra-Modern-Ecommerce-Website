@@ -168,6 +168,8 @@ const inputClass =
   'w-full rounded-lg border border-[#E3DDEA] bg-white px-3 py-2 text-sm focus:border-[#6A35A8] focus:outline-none focus:ring-1 focus:ring-[#6A35A8]';
 
 export function ProductForm({ mode, productId, initialData, embedded = false }: ProductFormProps) {
+  // Once the listing is saved, the seller can see how shoppers will see it, even before it is live.
+  const previewHref = mode !== 'create' && productId ? `/preview/products/${productId}` : null;
   const router = useRouter();
 
   // Basic Information
@@ -1958,6 +1960,12 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
           >
             Cancel
           </Link>
+          {previewHref && (
+            <a href={previewHref} target="_blank" rel="noopener noreferrer" title="Opens the saved listing in a new tab. Save first to see recent changes." className={vendorButton.secondary}>
+              <Eye className="h-4 w-4" aria-hidden="true" />
+              Preview
+            </a>
+          )}
           <button
             type="button"
             onClick={() => handleSubmit(false)}
@@ -3947,6 +3955,12 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
             >
               Cancel
             </Link>
+            {previewHref && (
+              <a href={previewHref} target="_blank" rel="noopener noreferrer" title="Opens the saved listing in a new tab. Save first to see recent changes." className={`${vendorButton.secondary} hidden sm:inline-flex`}>
+                <Eye className="h-4 w-4" aria-hidden="true" />
+                Preview
+              </a>
+            )}
             <button
               type="button"
               onClick={() => handleSubmit(false)}

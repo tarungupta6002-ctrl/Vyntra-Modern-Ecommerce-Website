@@ -434,20 +434,12 @@ export function formatDetailedProduct(product: any, extras: DetailedProductExtra
 }
 
 /**
- * Cached DB query layer using Next.js unstable_cache.
- * NO try/catch inside so DB errors throw and fallbacks are never cached.
+ * Loads one listing for the product page. NO try/catch inside so DB errors throw and fallbacks are
+ * never cached by the callers that cache it.
  */
-function getCachedProduct(slug: string): Promise<DetailedProduct | null> {
-  return unstable_cache(
-    async () => {
+async function fetchDetailedProduct(where: Prisma.ProductWhereInput): Promise<DetailedProduct | null> {
       const productFromDb = await prisma.product.findFirst({
-        where: {
-          OR: [{ slug }, { id: slug }],
-          isPublished: true,
-          vendor: {
-            status: 'APPROVED',
-          },
-        },
+        where,
         include: {
           category: {
             select: {
@@ -570,7 +562,12 @@ function getCachedProduct(slug: string): Promise<DetailedProduct | null> {
 
       const formatted = formatDetailedProduct(productFromDb, { ratingCounts, related });
       return JSON.parse(JSON.stringify(formatted));
-    },
+}
+
+/** The live listing for a slug (or id): published, from an approved seller. Cached for 5 minutes. */
+function getCachedProduct(slug: string): Promise<DetailedProduct | null> {
+  return unstable_cache(
+    () => fetchDetailedProduct({ OR: [{ slug }, { id: slug }], isPublished: true, vendor: { status: 'APPROVED' } }),
     // v4: honest formatter (no invented fallbacks), full star breakdown, related products
     ['detailed-product-v4', slug],
     {
@@ -578,6 +575,14 @@ function getCachedProduct(slug: string): Promise<DetailedProduct | null> {
       revalidate: 300,
     }
   )();
+}
+
+/**
+ * A listing as shoppers will see it, whether or not it is live yet (draft, in review, not approved).
+ * Never cached. The caller must have checked that the viewer owns the listing or is an admin.
+ */
+export function getDetailedProductForPreview(productId: string): Promise<DetailedProduct | null> {
+  return fetchDetailedProduct({ id: productId });
 }
 
 /**
