@@ -2,7 +2,7 @@
 
 import React, { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, Eye, EyeOff, MailCheck, RotateCcw, Truck, Wallet } from 'lucide-react';
 import { BrandLogo } from '@/components/layout/brand-logo';
 import { createClient } from '@/lib/supabase/client';
@@ -38,7 +38,6 @@ async function syncUser(accessToken: string | undefined, body: Record<string, un
 }
 
 function LoginContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const redirectParam = searchParams.get('redirect');
   const target = getSafeRedirect(redirectParam);
@@ -72,8 +71,9 @@ function LoginContent() {
   const finishSignIn = async () => {
     await useCartStore.getState().mergeGuestCart();
     await useCartStore.getState().syncWithDatabase();
-    router.push(target);
-    router.refresh();
+    // A full load, not router.push: signing in changes what the server renders, and a client
+    // navigation could leave the address on /login (so the header stayed hidden) with stale cached pages.
+    window.location.assign(target);
   };
 
   const handleSignIn = async (e: React.FormEvent) => {

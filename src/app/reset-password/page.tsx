@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { PASSWORD_HINT, passwordProblem } from '@/lib/password-rules';
@@ -13,7 +12,6 @@ import { CometSpinner } from '@/components/ui/loading-spinner';
  * with the one-time link). The user sets a new password here without the old one.
  */
 export default function ResetPasswordPage() {
-  const router = useRouter();
   const [status, setStatus] = useState<'checking' | 'ready' | 'no-session' | 'done'>('checking');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -57,10 +55,8 @@ export default function ResetPasswordPage() {
       return;
     }
     setStatus('done');
-    setTimeout(() => {
-      router.push('/account');
-      router.refresh();
-    }, 1500);
+    // Full load, as after signing in: the server should render the account with the new session.
+    setTimeout(() => window.location.assign('/account'), 1500);
   };
 
   const inputClass =
