@@ -6,7 +6,7 @@
  * a mobile filter drawer. Products come from the department's branch of the catalog tree.
  */
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import Image from '@/components/ui/safe-image';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -22,6 +22,7 @@ import {
   PackageOpen,
 } from 'lucide-react';
 import { CategoryProductCard, needsOptions } from '@/components/products/category-product-card';
+import { QuickAddDialog } from '@/components/products/quick-add-dialog';
 import { CategoryProductItem, useCategoryProducts } from '@/hooks/use-category-products';
 import { useCartStore } from '@/store/cart-store';
 import { useWishlistStore } from '@/store/wishlist-store';
@@ -520,10 +521,19 @@ export function DepartmentListing({ config }: { config: DepartmentConfig }) {
     router.replace(config.basePath, { scroll: false });
   };
 
+  // Listing with several sizes or colours: a popup to pick one before it goes in the cart.
+  const [quickAdd, setQuickAdd] = useState<CategoryProductItem | null>(null);
+  const closeQuickAdd = useCallback(() => setQuickAdd(null), []);
+  const handleQuickAdded = (productId: string) => {
+    setQuickAdd(null);
+    setAddedIds((prev) => ({ ...prev, [productId]: true }));
+    setTimeout(() => setAddedIds((prev) => ({ ...prev, [productId]: false })), 2000);
+    openCart();
+  };
+
   const handleAddToCart = (product: CategoryProductItem) => {
-    // Several sizes or colours: the shopper picks one on the product page.
     if (needsOptions(product)) {
-      router.push(`/products/${product.slug}`);
+      setQuickAdd(product);
       return;
     }
     addItem({
@@ -1080,6 +1090,16 @@ export function DepartmentListing({ config }: { config: DepartmentConfig }) {
             </div>
           </div>
         </div>
+      )}
+
+      {quickAdd && (
+        <QuickAddDialog
+          slug={quickAdd.slug}
+          title={quickAdd.title}
+          fallbackImage={quickAdd.image}
+          onClose={closeQuickAdd}
+          onAdded={handleQuickAdded}
+        />
       )}
     </div>
   );

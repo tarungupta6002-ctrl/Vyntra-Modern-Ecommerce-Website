@@ -6,7 +6,7 @@ import Image from '@/components/ui/safe-image';
 import { Star, Heart, Check, ShoppingCart } from 'lucide-react';
 import { CategoryProductItem } from '@/hooks/use-category-products';
 
-/** True when the listing has more than one size or colour, so the shopper must pick one on the product page. */
+/** True when the listing has more than one size or colour, so the shopper picks one in a popup before it goes in the cart. */
 export const needsOptions = (p: CategoryProductItem) =>
   (p.sizes?.length || 0) > 1 || (p.swatches?.length || 0) > 1;
 
@@ -210,8 +210,6 @@ export function CategoryProductCard({
               <Check className="h-3.5 w-3.5" />
               <span>Added to Cart</span>
             </>
-          ) : needsOptions(product) ? (
-            <span>Choose options</span>
           ) : (
             <>
               <ShoppingCart className="h-3.5 w-3.5" />
