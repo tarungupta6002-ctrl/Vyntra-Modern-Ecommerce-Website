@@ -1,35 +1,29 @@
 import { NextResponse } from 'next/server';
+import { requireAuth, handleAuthError } from '@/lib/auth';
 import { verifyRazorpaySignature } from '@/lib/razorpay';
-import { prisma } from '@/lib/prisma';
-import { PaymentStatus, OrderStatus } from '@prisma/client';
+import { checkRateLimit, rateLimitResponse } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
 /**
  * POST /api/verify-payment
- * Cryptographically verifies the Razorpay HMAC SHA256 payment signature.
- * 
- * Algorithm: HMAC-SHA256(order_id + "|" + payment_id, KEY_SECRET)
- * 
- * Request payload:
- * {
- *   razorpay_order_id: string,
- *   razorpay_payment_id: string,
- *   razorpay_signature: string,
- *   orderId?: string // Optional internal Vyntra Order ID to mark as PAID
- * }
+ * Checks the Razorpay payment signature (HMAC-SHA256 of order_id + "|" + payment_id) for a signed-in
+ * shopper, right after the payment window closes.
+ *
+ * It changes nothing in the database. An order is only ever marked paid by POST /api/checkout (which
+ * checks the signature, the captured status and the exact amount with Razorpay) and by the signed
+ * Razorpay webhook. A valid signature only proves that SOME payment happened, never which Vyntra order
+ * it pays for, so no order id is accepted here.
  */
 export async function POST(request: Request) {
   try {
-    const body = await request.json().catch(() => ({}));
-    const {
-      razorpay_order_id,
-      razorpay_payment_id,
-      razorpay_signature,
-      orderId,
-    } = body;
+    const auth = await requireAuth();
+    const rate = await checkRateLimit(`verify-payment:${auth.userId}`, 20, 60);
+    if (!rate.allowed) return rateLimitResponse(rate.resetInSeconds);
 
-    // Validate required fields
+    const body = await request.json().catch(() => ({}));
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = body;
+
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
       return NextResponse.json(
         {
@@ -40,11 +34,10 @@ export async function POST(request: Request) {
       );
     }
 
-    // Verify HMAC-SHA256 signature
     const isValid = verifyRazorpaySignature({
-      orderId: razorpay_order_id,
-      paymentId: razorpay_payment_id,
-      signature: razorpay_signature,
+      orderId: String(razorpay_order_id),
+      paymentId: String(razorpay_payment_id),
+      signature: String(razorpay_signature),
     });
 
     if (!isValid) {
@@ -58,51 +51,15 @@ export async function POST(request: Request) {
       );
     }
 
-    // If an internal Vyntra orderId was supplied, update its status in Prisma idempotently
-    let updatedOrder = null;
-    if (orderId) {
-      try {
-        const existing = await prisma.order.findUnique({ where: { id: orderId } });
-        if (existing && existing.paymentStatus === PaymentStatus.PAID) {
-          return NextResponse.json({
-            success: true,
-            message: 'Payment verified and order already marked as PAID.',
-            payment_id: razorpay_payment_id,
-            order_id: razorpay_order_id,
-            isPaid: true,
-            order: { id: existing.id, status: existing.status, paymentStatus: existing.paymentStatus },
-          });
-        }
-
-        updatedOrder = await prisma.order.update({
-          where: { id: orderId },
-          data: {
-            paymentStatus: PaymentStatus.PAID,
-            status: OrderStatus.CONFIRMED,
-            remittanceReference: razorpay_payment_id,
-          },
-        });
-      } catch (dbErr) {
-        console.warn('[Prisma Order update note]: Order ID was not found or already completed', orderId);
-      }
-    }
-
     return NextResponse.json({
       success: true,
-      message: 'Payment verified successfully and signature authenticated.',
+      message: 'Payment signature verified.',
       payment_id: razorpay_payment_id,
       order_id: razorpay_order_id,
-      isPaid: true,
-      order: updatedOrder ? { id: updatedOrder.id, status: updatedOrder.status, paymentStatus: updatedOrder.paymentStatus } : undefined,
     });
   } catch (error: any) {
+    if (error?.name === 'AuthError') return handleAuthError(error);
     console.error('[Razorpay verify-payment error]:', error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: error.message || 'Internal server error while verifying payment signature.',
-      },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, error: 'Could not verify the payment signature.' }, { status: 500 });
   }
 }

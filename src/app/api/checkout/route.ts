@@ -149,6 +149,11 @@ export async function POST(request: Request) {
         },
         include: { items: true },
       });
+      if (existingPaymentOrder && existingPaymentOrder.userId !== userId) {
+        // Never describe someone else's order to a caller who sends its payment id.
+        activeCheckoutLocks.delete(userId);
+        return apiError('This payment has already been used.', 409, null, 'PAYMENT_ALREADY_USED');
+      }
       if (existingPaymentOrder) {
         return apiSuccess(
           {
