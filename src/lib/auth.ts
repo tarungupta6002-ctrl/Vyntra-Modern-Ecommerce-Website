@@ -6,7 +6,10 @@ import { apiError } from '@/lib/api-response';
 export interface AuthContext {
   userId: string;
   email: string;
+  /** The role this session may act with. An admin without two-step verification is not an admin yet. */
   role: UserRole;
+  /** True for an admin account whose session has not passed two-step verification. */
+  adminNeedsMfa: boolean;
   dbUser: NonNullable<Awaited<ReturnType<typeof fetchDbUser>>>;
 }
 
@@ -75,10 +78,25 @@ export async function getAuthenticatedUser(): Promise<AuthContext | null> {
       return null;
     }
 
+    // Admin powers need two-step verification (an authenticator-app code on top of the password).
+    // Until then the session acts as the account's ordinary self (seller if it has a store, else
+    // customer), so every role check in the app denies admin access without having to know about it.
+    // getUser() above has validated this session's token, so its assurance level can be trusted.
+    let role: UserRole = dbUser.role;
+    let adminNeedsMfa = false;
+    if (role === UserRole.ADMIN || role === UserRole.SUPER_ADMIN) {
+      const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (assurance?.currentLevel !== 'aal2') {
+        adminNeedsMfa = true;
+        role = dbUser.vendorProfile ? UserRole.VENDOR : UserRole.CUSTOMER;
+      }
+    }
+
     return {
       userId: dbUser.id,
       email: dbUser.email,
-      role: dbUser.role,
+      role,
+      adminNeedsMfa,
       dbUser,
     };
   } catch (err) {
@@ -122,6 +140,10 @@ export async function requireRole(allowedRoles: UserRole[]): Promise<AuthContext
  * Guard requiring ADMIN or SUPER_ADMIN role.
  */
 export async function requireAdmin(): Promise<AuthContext> {
+  const auth = await requireAuth();
+  if (auth.adminNeedsMfa) {
+    throw new AuthError('Two-step verification is needed for admin actions. Open the Admin page and enter your code.', 403, 'MFA_REQUIRED');
+  }
   return await requireRole([UserRole.ADMIN, UserRole.SUPER_ADMIN]);
 }
 

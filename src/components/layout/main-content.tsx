@@ -8,6 +8,7 @@ export function isHeaderlessPath(pathname: string | null): boolean {
   return (
     pathname === '/login' ||
     pathname === '/signup' ||
+    pathname === '/two-step' ||
     Boolean(pathname?.startsWith('/admin')) ||
     Boolean(pathname?.startsWith('/vendor'))
   );

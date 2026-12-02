@@ -35,6 +35,8 @@ export async function GET() {
       email: auth.email,
       name: auth.dbUser.name,
       role: auth.role,
+      // For showing the Admin link only: opening it still asks an admin for the two-step code.
+      isAdminAccount: auth.adminNeedsMfa || auth.role === 'ADMIN' || auth.role === 'SUPER_ADMIN',
       isVendor,
       vendorProfile: profile
         ? {

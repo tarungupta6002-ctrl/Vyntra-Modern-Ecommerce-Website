@@ -25,6 +25,11 @@ export default async function AdminLayout({
     redirect('/login?redirect=/admin');
   }
 
+  // An admin account must pass two-step verification (or set it up the first time).
+  if (auth.adminNeedsMfa) {
+    redirect('/two-step?next=/admin');
+  }
+
   // Guard 2: Server-side role verification — strictly ADMIN or SUPER_ADMIN
   const isAdmin = auth.role === UserRole.ADMIN || auth.role === UserRole.SUPER_ADMIN;
 

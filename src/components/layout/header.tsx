@@ -119,7 +119,7 @@ export function Header({ initialUser = null, wishlistCount = 0 }: HeaderProps) {
         }
         const json = await res.json();
         setIsVendor(Boolean(json?.data?.isVendor && json?.data?.vendorProfile?.status === 'APPROVED'));
-        setIsAdmin(json?.data?.role === 'ADMIN' || json?.data?.role === 'SUPER_ADMIN');
+        setIsAdmin(Boolean(json?.data?.isAdminAccount));
       } catch {
         /* keep previous */
       }
