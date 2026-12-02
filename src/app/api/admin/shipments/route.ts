@@ -3,7 +3,7 @@ import { requireAdmin, handleAuthError } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { apiSuccess, handleApiError } from '@/lib/api-response';
 import { OrderStatus, ShipmentStatus } from '@prisma/client';
-import { dispatchState, shipByDate } from '@/lib/orders/dispatch';
+import { dispatchState, shipByDate, packageDispatchDays } from '@/lib/orders/dispatch';
 
 export const dynamic = 'force-dynamic';
 
@@ -124,7 +124,8 @@ export async function GET(request: Request) {
                   id: true,
                   quantity: true,
                   unitPrice: true,
-                  product: { select: { title: true } },
+                  dispatchDaysSnapshot: true,
+                  product: { select: { title: true, dispatchDays: true } },
                 },
               },
             },
@@ -138,9 +139,11 @@ export async function GET(request: Request) {
       const formatted = shipments.map((s: any) => {
         // Same ship-by rule sellers see: DISPATCH_WORKING_DAYS working days from the order.
         const placedAt = s.order?.createdAt || s.createdAt;
-        const shipBy = shipByDate(placedAt);
+        // Same ship-by rule sellers see: the longest promise among this package's items.
+        const days = packageDispatchDays(s.items.map((si: any) => si.orderItem).filter(Boolean));
+        const shipBy = shipByDate(placedAt, days);
         const waiting = s.status === ShipmentStatus.PENDING || s.status === ShipmentStatus.LABEL_CREATED;
-        const timing = waiting ? dispatchState(placedAt, new Date(now)).state : null;
+        const timing = waiting ? dispatchState(placedAt, new Date(now), days).state : null;
         const isDelayed = timing === 'late';
         const hoursPast = (t: number) => Math.max(0, Math.round((t - shipBy.getTime()) / (1000 * 3600)));
         const shippedLateByHours = s.dispatchedAt && new Date(s.dispatchedAt).getTime() > shipBy.getTime() ? hoursPast(new Date(s.dispatchedAt).getTime()) : 0;

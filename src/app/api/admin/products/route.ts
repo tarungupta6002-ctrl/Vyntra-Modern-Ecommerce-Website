@@ -180,6 +180,7 @@ export async function GET(request: Request) {
           hsnCode: prod.hsnCode,
           gstRatePercent: prod.gstRatePercent !== null ? Number(prod.gstRatePercent) : null,
           packageWeightGrams: prod.packageWeightGrams,
+          dispatchDays: prod.dispatchDays,
         },
         changedFields: prod.changedFields,
         rating: prod.rating,

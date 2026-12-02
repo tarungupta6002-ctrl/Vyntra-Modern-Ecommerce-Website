@@ -66,6 +66,7 @@ interface AdminProduct {
     hsnCode: string | null;
     gstRatePercent: number | null;
     packageWeightGrams: number | null;
+    dispatchDays?: number | null;
   };
   rating: number;
   reviewCount: number;
@@ -394,6 +395,7 @@ export default function AdminProductModerationPage() {
                                   prod.listingDetails.gstRatePercent !== null && `GST ${prod.listingDetails.gstRatePercent}%`,
                                   prod.listingDetails.countryOfOrigin && `Made in ${prod.listingDetails.countryOfOrigin}`,
                                   prod.listingDetails.packageWeightGrams && `${(prod.listingDetails.packageWeightGrams / 1000).toLocaleString('en-IN')} kg`,
+                                  prod.listingDetails.dispatchDays && `ships in ${prod.listingDetails.dispatchDays} working days`,
                                 ]
                                   .filter(Boolean)
                                   .join(' · ')

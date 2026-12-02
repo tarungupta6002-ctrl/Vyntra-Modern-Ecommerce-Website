@@ -3,7 +3,7 @@ import { requireVendor, handleAuthError } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { apiSuccess, apiError, handleApiError } from '@/lib/api-response';
 import { OrderItemStatus, Prisma } from '@prisma/client';
-import { dispatchState } from '@/lib/orders/dispatch';
+import { dispatchState, normalizeDispatchDays } from '@/lib/orders/dispatch';
 
 export const dynamic = 'force-dynamic';
 
@@ -66,6 +66,7 @@ export async function GET(request: Request) {
           product: {
             select: {
               id: true,
+              dispatchDays: true,
               title: true,
               brand: true,
               slug: true,
@@ -245,6 +246,8 @@ export async function GET(request: Request) {
         unitPrice: unitPriceNum,
         totalPrice: totalPriceNum,
         status: item.status,
+        // Working days the seller promised for this item (what it was when ordered).
+        dispatchDays: normalizeDispatchDays(item.dispatchDaysSnapshot ?? item.product?.dispatchDays ?? null),
         image:
           item.variant?.imageUrl ||
           item.product?.images[0]?.url ||
@@ -257,9 +260,10 @@ export async function GET(request: Request) {
     // Ship-by date for orders that still have this seller's items to send.
     const now = new Date();
     const formattedOrders = Array.from(ordersMap.values()).map((o) => {
-      const toShip = o.items.some((i: any) => i.status === 'PENDING' || i.status === 'PROCESSING');
-      if (!toShip) return { ...o, shipBy: null, dispatchState: null };
-      const d = dispatchState(o.createdAt, now);
+      const unshipped = o.items.filter((i: any) => i.status === 'PENDING' || i.status === 'PROCESSING');
+      if (unshipped.length === 0) return { ...o, shipBy: null, dispatchState: null };
+      // The package is due when its slowest item is: the longest promise among what is still to ship.
+      const d = dispatchState(o.createdAt, now, Math.max(...unshipped.map((i: any) => i.dispatchDays)));
       return { ...o, shipBy: d.shipBy.toISOString(), dispatchState: d.state };
     });
 

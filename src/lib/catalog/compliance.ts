@@ -98,6 +98,8 @@ export interface ComplianceInput {
   packageLengthCm: number | null;
   packageWidthCm: number | null;
   packageHeightCm: number | null;
+  /** Working days the seller needs to ship after an order; null = the standard. */
+  dispatchDays: number | null;
 }
 
 const text = (v: unknown, max: number) => {
@@ -128,6 +130,7 @@ export function parseCompliance(body: any, submitting: boolean): { data: Complia
     packageLengthCm: num(body?.packageLengthCm),
     packageWidthCm: num(body?.packageWidthCm),
     packageHeightCm: num(body?.packageHeightCm),
+    dispatchDays: num(body?.dispatchDays),
   };
 
   // Format checks apply whenever a value is given.
@@ -153,6 +156,10 @@ export function parseCompliance(body: any, submitting: boolean): { data: Complia
     if (v !== null && (Number.isNaN(v) || v <= 0 || v > 1000)) {
       return { data, error: `Package ${label} should be in cm, between 1 and 1000.` };
     }
+  }
+
+  if (data.dispatchDays !== null && (!Number.isInteger(data.dispatchDays) || data.dispatchDays < 1 || data.dispatchDays > 15)) {
+    return { data, error: 'Days to ship should be a whole number of working days between 1 and 15.' };
   }
 
   if (submitting) {

@@ -363,6 +363,7 @@ export async function POST(request: Request) {
       isCustomized?: boolean;
       hsnCode: string | null;
       gstRatePercent: number | null;
+      dispatchDays: number | null;
     }
 
     const validatedOrderItems: ValidatedItem[] = [];
@@ -492,6 +493,8 @@ export async function POST(request: Request) {
         isCustomized: Boolean((product as any).isCustomized),
         hsnCode: product.hsnCode || null,
         gstRatePercent: product.gstRatePercent !== null ? Number(product.gstRatePercent) : null,
+        // What the seller promised: the offer's handling days, or the product's own ship-within days.
+        dispatchDays: item.sellerOffer?.handlingDays ?? product.dispatchDays ?? null,
       });
     }
 
@@ -832,6 +835,7 @@ export async function POST(request: Request) {
                 isCustomizedSnapshot: Boolean(item.isCustomized),
                 hsnCodeSnapshot: item.hsnCode,
                 gstRateSnapshot: item.gstRatePercent,
+                dispatchDaysSnapshot: item.dispatchDays,
               },
             });
 

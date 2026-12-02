@@ -145,6 +145,7 @@ export async function GET(request: Request, context: RouteContext) {
       packageLengthCm: product.packageLengthCm !== null ? Number(product.packageLengthCm) : null,
       packageWidthCm: product.packageWidthCm !== null ? Number(product.packageWidthCm) : null,
       packageHeightCm: product.packageHeightCm !== null ? Number(product.packageHeightCm) : null,
+      dispatchDays: product.dispatchDays,
       isCustomized: Boolean((product as any).isCustomized),
       categoryId: product.categoryId,
       category: product.category,

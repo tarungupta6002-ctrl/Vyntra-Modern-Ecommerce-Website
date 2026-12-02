@@ -106,6 +106,7 @@ interface ListingDetailsForm {
   packageLengthCm: string;
   packageWidthCm: string;
   packageHeightCm: string;
+  dispatchDays: string;
 }
 
 const listingDetailsFrom = (d: any): ListingDetailsForm => {
@@ -123,6 +124,7 @@ const listingDetailsFrom = (d: any): ListingDetailsForm => {
     packageLengthCm: t(d?.packageLengthCm),
     packageWidthCm: t(d?.packageWidthCm),
     packageHeightCm: t(d?.packageHeightCm),
+    dispatchDays: t(d?.dispatchDays),
   };
 };
 
@@ -3878,6 +3880,24 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
               <input type="number" min="1" step="0.1" aria-label="Package width in cm" value={listingDetails.packageWidthCm} onChange={setDetail('packageWidthCm')} placeholder="Width" className={`${inputClass} tabular-nums`} />
               <input type="number" min="1" step="0.1" aria-label="Package height in cm" value={listingDetails.packageHeightCm} onChange={setDetail('packageHeightCm')} placeholder="Height" className={`${inputClass} tabular-nums`} />
             </div>
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="ld-dispatch" className="block text-sm font-semibold text-[#0F1111]">
+              Ship within <span className="font-normal text-[#565959]">(working days)</span>
+            </label>
+            <select id="ld-dispatch" value={listingDetails.dispatchDays} onChange={setDetail('dispatchDays')} className={inputClass}>
+              <option value="">Standard: 2 working days</option>
+              <option value="1">1 working day</option>
+              {[3, 4, 5, 6, 7, 10, 12, 15].map((n) => (
+                <option key={n} value={String(n)}>
+                  {n} working days
+                </option>
+              ))}
+            </select>
+            <p className="text-xs text-[#565959]">
+              How long you need to pack and hand the order to the courier, counted from the order date (Sundays don&apos;t count).
+              Choose longer only for items that take time to make or pack. You are expected to ship by that date; late shipments are flagged to Vyntra.
+            </p>
           </div>
         </div>
       </section>

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireVendor, handleAuthError } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { apiSuccess, apiError, handleApiError } from '@/lib/api-response';
-import { dispatchState } from '@/lib/orders/dispatch';
+import { dispatchState, packageDispatchDays } from '@/lib/orders/dispatch';
 
 export const dynamic = 'force-dynamic';
 
@@ -67,6 +67,7 @@ export async function GET(request: Request, context: RouteContext) {
             product: {
               select: {
                 id: true,
+                dispatchDays: true,
                 title: true,
                 brand: true,
                 slug: true,
@@ -111,7 +112,8 @@ export async function GET(request: Request, context: RouteContext) {
     ]);
     const onlySeller = existingOrder.items.every((it) => it.vendorId === vendorProfileId);
     const toShip = order.items.some((it) => it.status === 'PENDING' || it.status === 'PROCESSING');
-    const dispatch = toShip ? dispatchState(order.createdAt) : null;
+    const unshipped = order.items.filter((it) => it.status === 'PENDING' || it.status === 'PROCESSING');
+    const dispatch = toShip ? dispatchState(order.createdAt, new Date(), packageDispatchDays(unshipped)) : null;
 
     return apiSuccess({
       id: order.id,

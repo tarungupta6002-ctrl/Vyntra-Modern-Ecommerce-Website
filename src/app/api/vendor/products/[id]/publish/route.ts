@@ -72,6 +72,7 @@ export async function PATCH(request: Request, context: RouteContext) {
           packageLengthCm: stored?.packageLengthCm != null ? Number(stored.packageLengthCm) : null,
           packageWidthCm: stored?.packageWidthCm != null ? Number(stored.packageWidthCm) : null,
           packageHeightCm: stored?.packageHeightCm != null ? Number(stored.packageHeightCm) : null,
+          dispatchDays: stored?.dispatchDays ?? null,
         },
         true
       );

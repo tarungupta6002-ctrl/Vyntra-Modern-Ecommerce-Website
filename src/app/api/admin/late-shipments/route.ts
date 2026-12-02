@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { requireAdmin, handleAuthError } from '@/lib/auth';
 import { apiSuccess, handleApiError } from '@/lib/api-response';
-import { DISPATCH_WORKING_DAYS, dispatchState } from '@/lib/orders/dispatch';
+import { dispatchState, packageDispatchDays } from '@/lib/orders/dispatch';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,8 +10,8 @@ export async function GET() {
   try {
     await requireAdmin();
     const now = new Date();
-    // Nothing placed in the last DISPATCH_WORKING_DAYS days can be late yet.
-    const cutoff = new Date(now.getTime() - DISPATCH_WORKING_DAYS * 24 * 60 * 60 * 1000);
+    // Even a seller who promised 1 working day is not late within the first 24 hours.
+    const cutoff = new Date(now.getTime() - 24 * 60 * 60 * 1000);
 
     const items = await prisma.orderItem.findMany({
       where: {
@@ -20,6 +20,8 @@ export async function GET() {
       },
       select: {
         quantity: true,
+        dispatchDaysSnapshot: true,
+        product: { select: { dispatchDays: true } },
         vendorId: true,
         vendor: { select: { storeName: true } },
         order: { select: { id: true, orderNumber: true, createdAt: true } },
@@ -28,24 +30,33 @@ export async function GET() {
       take: 500,
     });
 
-    const late = new Map<string, { orderId: string; orderNumber: string; storeName: string; shipBy: string; units: number }>();
+    // A package (one seller's items in an order) is due when its slowest item is.
+    const packages = new Map<string, { orderId: string; orderNumber: string; storeName: string; placedAt: Date; units: number; items: typeof items }>();
     for (const it of items) {
-      const d = dispatchState(it.order.createdAt, now);
-      if (d.state !== 'late') continue;
       const key = `${it.order.id}:${it.vendorId}`;
-      const row = late.get(key);
-      if (row) row.units += it.quantity;
-      else
-        late.set(key, {
+      const pkg = packages.get(key);
+      if (pkg) {
+        pkg.units += it.quantity;
+        pkg.items.push(it);
+      } else {
+        packages.set(key, {
           orderId: it.order.id,
           orderNumber: it.order.orderNumber,
           storeName: it.vendor?.storeName || 'Seller',
-          shipBy: d.shipBy.toISOString(),
+          placedAt: it.order.createdAt,
           units: it.quantity,
+          items: [it],
         });
+      }
+    }
+    const late: Array<{ orderId: string; orderNumber: string; storeName: string; shipBy: string; units: number }> = [];
+    for (const pkg of Array.from(packages.values())) {
+      const d = dispatchState(pkg.placedAt, now, packageDispatchDays(pkg.items));
+      if (d.state !== 'late') continue;
+      late.push({ orderId: pkg.orderId, orderNumber: pkg.orderNumber, storeName: pkg.storeName, shipBy: d.shipBy.toISOString(), units: pkg.units });
     }
 
-    const rows = Array.from(late.values());
+    const rows = late;
     return apiSuccess({ count: rows.length, packages: rows.slice(0, 20) });
   } catch (err) {
     const authErr = handleAuthError(err);

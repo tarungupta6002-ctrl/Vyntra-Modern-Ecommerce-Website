@@ -340,7 +340,7 @@ export function formatDetailedProduct(product: any, extras: DetailedProductExtra
       originalPrice,
       discountPercent: originalPrice > sellingPrice ? Math.round(((originalPrice - sellingPrice) / originalPrice) * 100) : 0,
       stock: totalStock,
-      handlingDays: 0, // the listing has no dispatch time
+      handlingDays: product.dispatchDays ?? 0, // the seller's own ship-within promise; 0 = none stated
       estimatedDeliveryDays: 0,
       fulfillmentType: 'SELLER_FULFILLED',
       shipsFrom: primaryWarehouse ? `${primaryWarehouse.city}, ${primaryWarehouse.state}` : '',

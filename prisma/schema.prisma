@@ -473,6 +473,8 @@ model Product {
   packageLengthCm     Decimal? @db.Decimal(7, 1)
   packageWidthCm      Decimal? @db.Decimal(7, 1)
   packageHeightCm     Decimal? @db.Decimal(7, 1)
+  // Working days the seller needs to ship after an order (null = the standard 2 days)
+  dispatchDays        Int?
   isCustomized  Boolean  @default(false) // NORMAL/READY-MADE vs CUSTOMIZED/MADE-TO-ORDER
   rating        Float    @default(0)
   reviewCount   Int      @default(0)
@@ -783,7 +785,8 @@ model OrderItem {
 
   deliveredAt          DateTime?
   isCustomizedSnapshot Boolean   @default(false)
-  // Tax details as they were when ordered, for the invoice
+  // Ship-within days the seller had promised when ordered, and tax details as they were, for the invoice
+  dispatchDaysSnapshot Int?
   hsnCodeSnapshot      String?
   gstRateSnapshot      Decimal?  @db.Decimal(5, 2)
 
