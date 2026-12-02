@@ -1471,14 +1471,18 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
     setImageUrlInput('');
   };
 
+  // The first photo in the list is the cover: that order is what gets saved. So the badge always
+  // follows position, and "Make cover" moves the photo to the front.
+  const firstIsCover = <T extends { isPrimary: boolean }>(list: T[]): T[] => list.map((img, i) => ({ ...img, isPrimary: i === 0 }));
+
   const handleSetPrimaryImage = (index: number) => {
-    setImages((prev) =>
-      prev.map((img, i) => ({
-        ...img,
-        isPrimary: i === index,
-      }))
-    );
-    setActivePreviewIndex(index);
+    setImages((prev) => {
+      if (index <= 0 || index >= prev.length) return firstIsCover(prev);
+      const next = [...prev];
+      const [chosen] = next.splice(index, 1);
+      return firstIsCover([chosen, ...next]);
+    });
+    setActivePreviewIndex(0);
   };
 
   const handleMoveImage = (from: number, direction: 'up' | 'down') => {
@@ -1487,16 +1491,13 @@ export function ProductForm({ mode, productId, initialData, embedded = false }: 
     const reordered = [...images];
     const [moved] = reordered.splice(from, 1);
     reordered.splice(to, 0, moved);
-    setImages(reordered);
+    setImages(firstIsCover(reordered));
+    if (activePreviewIndex === from) setActivePreviewIndex(to);
   };
 
   const handleRemoveImage = (index: number) => {
     setImages((prev) => {
-      const filtered = prev.filter((_, i) => i !== index);
-      if (filtered.length > 0 && !filtered.some((img) => img.isPrimary)) {
-        filtered[0].isPrimary = true;
-      }
-      return filtered;
+      return firstIsCover(prev.filter((_, i) => i !== index));
     });
     if (activePreviewIndex >= images.length - 1) {
       setActivePreviewIndex(Math.max(0, images.length - 2));

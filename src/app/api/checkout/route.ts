@@ -14,6 +14,15 @@ export const dynamic = 'force-dynamic';
 // In-memory concurrency locks to prevent accidental rapid double-clicks per user
 const activeCheckoutLocks = new Set<string>();
 
+/** Razorpay's payment method names, as stored on orders. */
+const GATEWAY_METHODS: Record<string, PaymentMethod> = {
+  upi: PaymentMethod.UPI,
+  card: PaymentMethod.CARD,
+  emi: PaymentMethod.CARD,
+  netbanking: PaymentMethod.NETBANKING,
+  wallet: PaymentMethod.WALLET,
+};
+
 // Idempotency cache with 5-minute TTL
 interface CachedCheckoutResponse {
   orderId: string;
@@ -625,6 +634,10 @@ export async function POST(request: Request) {
       }
     }
 
+    // The method the shopper picked on our page is only a preference: inside the Razorpay window they
+    // can pay another way. Orders record what Razorpay says was actually used.
+    let paidWith: PaymentMethod = paymentMethod;
+
     // Step 4c: Authoritative Razorpay Payment Gateway Verification (Anti-Tampering)
     if (isOnlinePaid && body.razorpayPaymentId) {
       try {
@@ -680,6 +693,8 @@ export async function POST(request: Request) {
             'PAYMENT_NOT_CAPTURED'
           );
         }
+
+        paidWith = GATEWAY_METHODS[String(rzpPayment.method)] ?? paymentMethod;
 
         // 4. Exact Amount Matching (Anti-Tampering Protection)
         if (Number(rzpPayment.amount) !== expectedPaise) {
@@ -761,7 +776,7 @@ export async function POST(request: Request) {
             userId: userId!,
             status: OrderStatus.CONFIRMED,
             paymentStatus: isOnlinePaid ? PaymentStatus.PAID : PaymentStatus.PENDING,
-            paymentMethod,
+            paymentMethod: paidWith,
             subtotal,
             discount,
             shippingFee: totalShippingFee,
