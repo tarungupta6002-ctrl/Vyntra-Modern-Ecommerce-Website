@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
+  ArrowUp,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -741,6 +742,16 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
       {sections.length > 1 && (
         <nav aria-label="Product sections" className="sticky top-[var(--header-h,108px)] z-20 border-y border-[#E9E3F0] bg-[#FCFAFE] transition-[top] duration-200">
           <div className="mx-auto flex max-w-[1400px] gap-1 overflow-x-auto px-4 py-2 no-scrollbar sm:px-6">
+            <button
+              type="button"
+              onClick={() =>
+                window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+              }
+              className="mr-1 inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-[#0F1111] transition hover:bg-[#F7F8F8]"
+            >
+              <ArrowUp className="h-4 w-4" aria-hidden="true" />
+              Top
+            </button>
             {sections.map((s) => (
               <a key={s.id} href={`#${s.id}`} className="shrink-0 rounded-full px-4 py-2 text-sm font-medium text-[#565959] transition hover:bg-[#F7F8F8] hover:text-[#0F1111]">
                 {s.label}
