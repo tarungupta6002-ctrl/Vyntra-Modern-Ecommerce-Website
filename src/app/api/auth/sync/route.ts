@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   try {
     // Rate limit: 40 requests per minute per IP
     const clientIp = getClientIp(request);
-    const rateCheck = checkRateLimit(`auth-sync:${clientIp}`, 40, 60);
+    const rateCheck = await checkRateLimit(`auth-sync:${clientIp}`, 40, 60);
     if (!rateCheck.allowed) {
       return rateLimitResponse(rateCheck.resetInSeconds, 'Too many authentication sync requests. Please wait a moment.');
     }

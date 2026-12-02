@@ -32,7 +32,7 @@ export async function POST(_request: Request, { params }: RouteParams) {
   try {
     const admin = await requireAdmin();
 
-    const rate = checkRateLimit(`refund-retry:${admin.userId}`, 10, 60);
+    const rate = await checkRateLimit(`refund-retry:${admin.userId}`, 10, 60);
     if (!rate.allowed) return rateLimitResponse(rate.resetInSeconds, 'Too many refund retries. Please wait a moment.');
 
     const before = await prisma.cancellationRefund.findUnique({ where: { orderId: params.id } });

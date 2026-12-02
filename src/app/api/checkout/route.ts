@@ -67,7 +67,7 @@ export async function POST(request: Request) {
     userId = auth.userId;
 
     // Rate limiting: 15 checkout attempts per minute per user
-    const rateCheck = checkRateLimit(`checkout:${userId}`, 15, 60);
+    const rateCheck = await checkRateLimit(`checkout:${userId}`, 15, 60);
     if (!rateCheck.allowed) {
       return rateLimitResponse(rateCheck.resetInSeconds, 'Too many checkout attempts. Please wait a moment before trying again.');
     }

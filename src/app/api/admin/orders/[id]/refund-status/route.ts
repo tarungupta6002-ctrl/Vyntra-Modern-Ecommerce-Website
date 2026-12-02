@@ -18,7 +18,7 @@ interface RouteContext {
 export async function POST(_request: Request, { params }: RouteContext) {
   try {
     const admin = await requireAdmin();
-    const limit = checkRateLimit(`admin-refund-status:${admin.userId}`, 20, 60);
+    const limit = await checkRateLimit(`admin-refund-status:${admin.userId}`, 20, 60);
     if (!limit.allowed) return apiError('Too many checks. Wait a minute and try again.', 429, null, 'RATE_LIMITED');
 
     const order = await prisma.order.findUnique({ where: { id: params.id }, select: { id: true } });

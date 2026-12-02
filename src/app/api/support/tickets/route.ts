@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   try {
     const auth = await requireAuth();
 
-    const rate = checkRateLimit(`support-create:${auth.userId}`, 5, 3600);
+    const rate = await checkRateLimit(`support-create:${auth.userId}`, 5, 3600);
     if (!rate.allowed) {
       return rateLimitResponse(
         rate.resetInSeconds,

@@ -39,10 +39,16 @@ function fetchFirstOrder(): Promise<boolean | null> {
 export function useCartTotals() {
   const { items, couponCode, isCouponApplied, applyCoupon, removeCoupon } = useCartStore();
   const [isFirstOrder, setIsFirstOrder] = useState<boolean | null>(null);
+  // False while the first-order check is still running: the coupon box waits for it instead of flashing.
+  const [eligibilityKnown, setEligibilityKnown] = useState(false);
 
   useEffect(() => {
     let alive = true;
-    fetchFirstOrder().then((v) => alive && setIsFirstOrder(v));
+    fetchFirstOrder().then((v) => {
+      if (!alive) return;
+      setIsFirstOrder(v);
+      setEligibilityKnown(true);
+    });
     return () => {
       alive = false;
     };
@@ -117,6 +123,7 @@ export function useCartTotals() {
     packagingFee,
     total,
     isFirstOrder,
+    eligibilityKnown,
     shortOfCoupon,
     applyCode,
     removeCoupon: () => {

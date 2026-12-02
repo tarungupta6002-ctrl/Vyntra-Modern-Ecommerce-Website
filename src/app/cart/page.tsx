@@ -251,7 +251,7 @@ export default function CartPage() {
                     Remove
                   </button>
                 </div>
-              ) : t.isFirstOrder !== false ? (
+              ) : t.eligibilityKnown && t.isFirstOrder !== false ? (
                 <div className="space-y-2">
                   <form
                     className="flex gap-2"

@@ -13,7 +13,7 @@ export async function POST(request: Request, { params }: { params: { id: string 
   try {
     const auth = await requireAuth();
 
-    const rate = checkRateLimit(`support-reply:${auth.userId}`, 20, 3600);
+    const rate = await checkRateLimit(`support-reply:${auth.userId}`, 20, 3600);
     if (!rate.allowed) return rateLimitResponse(rate.resetInSeconds, 'Too many messages. Please wait a little before sending more.');
 
     const body = await request.json().catch(() => ({}));

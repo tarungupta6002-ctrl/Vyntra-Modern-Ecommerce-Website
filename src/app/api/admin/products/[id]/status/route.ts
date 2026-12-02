@@ -26,7 +26,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     const { id } = context.params;
 
     // Rate limiting: 60 admin moderation actions per minute per admin user
-    const rateCheck = checkRateLimit(`admin-prod-mod:${admin.userId}`, 60, 60);
+    const rateCheck = await checkRateLimit(`admin-prod-mod:${admin.userId}`, 60, 60);
     if (!rateCheck.allowed) {
       return rateLimitResponse(rateCheck.resetInSeconds, 'Admin moderation rate limit reached. Please slow down.');
     }

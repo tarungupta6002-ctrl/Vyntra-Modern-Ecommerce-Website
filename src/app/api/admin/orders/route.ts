@@ -17,7 +17,7 @@ export async function GET(request: Request) {
     const admin = await requireAdmin();
 
     // Rate limiting: 60 admin queries per minute
-    const rateCheck = checkRateLimit(`admin-orders:${admin.userId}`, 60, 60);
+    const rateCheck = await checkRateLimit(`admin-orders:${admin.userId}`, 60, 60);
     if (!rateCheck.allowed) {
       return rateLimitResponse(rateCheck.resetInSeconds, 'Admin API rate limit reached. Please wait a moment.');
     }

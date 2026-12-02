@@ -68,7 +68,7 @@ export function CartDrawer() {
     dismiss();
     router.push(href);
   };
-  const canOfferCoupon = !t.couponCode && t.isFirstOrder !== false && t.items.length > 0;
+  const canOfferCoupon = !t.couponCode && t.eligibilityKnown && t.isFirstOrder !== false && t.items.length > 0;
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-heading">

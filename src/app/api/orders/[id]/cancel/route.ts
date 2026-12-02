@@ -21,7 +21,7 @@ export async function POST(request: Request, context: RouteContext) {
     const { id } = context.params;
 
     // Rate limiting: 10 cancellation attempts per minute per user
-    const rateCheck = checkRateLimit(`cancel-order:${auth.userId}`, 10, 60);
+    const rateCheck = await checkRateLimit(`cancel-order:${auth.userId}`, 10, 60);
     if (!rateCheck.allowed) {
       return rateLimitResponse(rateCheck.resetInSeconds, 'Too many cancellation attempts. Please slow down.');
     }

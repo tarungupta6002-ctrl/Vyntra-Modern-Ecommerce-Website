@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
   if (tokens.length === 0) return apiSuccess(EMPTY);
 
   // Typeahead fires on every keystroke (debounced): allow ~2 req/sec per IP.
-  const rate = checkRateLimit(`search-suggest:${getClientIp(request)}`, 120, 60);
+  const rate = await checkRateLimit(`search-suggest:${getClientIp(request)}`, 120, 60);
   if (!rate.allowed) return rateLimitResponse(rate.resetInSeconds);
 
   try {

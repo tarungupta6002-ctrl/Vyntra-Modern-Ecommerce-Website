@@ -28,7 +28,7 @@ export async function POST(request: Request) {
 
     // Rate limiting: 5 onboarding submissions per 10 minutes per user / IP
     const clientIp = getClientIp(request);
-    const rateCheck = checkRateLimit(`onboard:${auth.userId}:${clientIp}`, 5, 600);
+    const rateCheck = await checkRateLimit(`onboard:${auth.userId}:${clientIp}`, 5, 600);
     if (!rateCheck.allowed) {
       return rateLimitResponse(rateCheck.resetInSeconds, 'Too many vendor application attempts. Please wait before retrying.');
     }

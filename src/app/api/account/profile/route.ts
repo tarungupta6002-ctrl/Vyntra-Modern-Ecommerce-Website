@@ -23,7 +23,7 @@ export async function GET() {
 export async function PATCH(request: Request) {
   try {
     const auth = await requireAuth();
-    const rate = checkRateLimit(`profile-update:${auth.userId}`, 20, 3600);
+    const rate = await checkRateLimit(`profile-update:${auth.userId}`, 20, 3600);
     if (!rate.allowed) return rateLimitResponse(rate.resetInSeconds, 'Too many changes. Please try again later.');
 
     const body = await request.json().catch(() => ({}));

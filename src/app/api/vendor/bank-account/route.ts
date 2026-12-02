@@ -42,7 +42,7 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const auth = await requireVendor();
-    const rate = checkRateLimit(`vendor-bank:${auth.vendorProfileId}`, 5, 3600);
+    const rate = await checkRateLimit(`vendor-bank:${auth.vendorProfileId}`, 5, 3600);
     if (!rate.allowed) return rateLimitResponse(rate.resetInSeconds, 'Too many changes. Please try again later.');
 
     const parsed = parseBankAccountInput(await request.json().catch(() => ({})));

@@ -18,7 +18,7 @@ async function ownAddress(id: string, vendorId: string) {
 export async function PATCH(request: Request, { params }: { params: { id: string } }) {
   try {
     const auth = await requireVendor();
-    const rate = checkRateLimit(`vendor-warehouse:${auth.vendorProfileId}`, 30, 3600);
+    const rate = await checkRateLimit(`vendor-warehouse:${auth.vendorProfileId}`, 30, 3600);
     if (!rate.allowed) return rateLimitResponse(rate.resetInSeconds, 'Too many changes. Please try again later.');
 
     const vendorId = auth.vendorProfileId;

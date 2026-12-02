@@ -16,6 +16,7 @@ import {
   ShoppingBag,
   Smartphone,
   Tag,
+  X,
 } from 'lucide-react';
 import { useCartStore } from '@/store/cart-store';
 import { useAddressStore, Address as SavedAddress, PINCODE_DIRECTORY } from '@/store/address-store';
@@ -58,6 +59,8 @@ export default function CheckoutPage() {
   const [addressDrawerOpen, setAddressDrawerOpen] = useState(false);
   const [isAddingNewAddress, setIsAddingNewAddress] = useState(false);
   const [isFirstOrder, setIsFirstOrder] = useState<boolean | null>(null);
+  // False while the first-order check is still running: the coupon offer waits for it instead of flashing.
+  const [eligibilityKnown, setEligibilityKnown] = useState(false);
 
   useEffect(() => {
     async function checkEligibility() {
@@ -70,7 +73,11 @@ export default function CheckoutPage() {
             removeCoupon();
           }
         }
-      } catch (e) {}
+      } catch (e) {
+      // Unknown: the server still checks the coupon when the order is placed.
+      } finally {
+        setEligibilityKnown(true);
+      }
     }
     checkEligibility();
   }, [isCouponApplied, removeCoupon]);
@@ -101,6 +108,10 @@ export default function CheckoutPage() {
 
   // Razorpay Gateway & Order Submission States
   const [isProcessing, setIsProcessing] = useState(false);
+  // Where an online payment is: the Razorpay window opening, us checking it, or us creating the order.
+  const [payStage, setPayStage] = useState<'opening' | 'verifying' | 'placing'>('opening');
+  // Shown on the page after a payment attempt that did not go through (the Razorpay window may be closed by then).
+  const [paymentNotice, setPaymentNotice] = useState<{ reason: string; tip: string | null } | null>(null);
   const [isOrderPlaced, setIsOrderPlaced] = useState(false);
   const isOrderPlacedRef = React.useRef(false);
 
@@ -405,6 +416,7 @@ export default function CheckoutPage() {
   // Place Order / Razorpay Standard Web Checkout
   const handlePlaceOrder = async () => {
     if (isProcessing || isOrderPlacedRef.current) return;
+    setPaymentNotice(null);
 
     if (items.length === 0) {
       showToast('Your cart is empty. Please add items before checkout.', 'error');
@@ -426,6 +438,7 @@ export default function CheckoutPage() {
 
     // 2. Online Payment via Razorpay Standard Checkout
     try {
+      setPayStage('opening');
       setIsProcessing(true);
       showToast('Opening the payment window…', 'info');
 
@@ -524,8 +537,9 @@ export default function CheckoutPage() {
         },
         handler: async function (response: any) {
           try {
+            setPayStage('verifying');
             setIsProcessing(true);
-            showToast('Confirming your payment…', 'info');
+            showToast('Verifying your payment…', 'info');
 
             // Step 3: Verify Payment Signature via Backend
             const verifyRes = await fetch('/api/verify-payment', {
@@ -544,7 +558,8 @@ export default function CheckoutPage() {
             }
 
             // Step 4: Finalize verified order in Prisma database
-            showToast('Payment confirmed! Finalizing your order...', 'success');
+            setPayStage('placing');
+            showToast('Payment verified. Placing your order…', 'success');
             await executeCheckout(chosenMethod, {
               razorpayOrderId: response.razorpay_order_id,
               razorpayPaymentId: response.razorpay_payment_id,
@@ -563,7 +578,12 @@ export default function CheckoutPage() {
       razorpayInstance.on('payment.failed', function (failedResponse: any) {
         console.error('[Razorpay payment failed]:', failedResponse.error);
         const reason = failedResponse.error?.description || 'Payment was declined by bank or UPI app.';
-        showToast(`Payment Failed: ${reason}`, 'error');
+        // A limit on the amount is the one failure the shopper can work around right away.
+        const tip = /maximum|exceed|limit/i.test(reason)
+          ? 'This amount is above what the payment method allows in one payment. Try a different payment method, or order some of the items separately.'
+          : null;
+        setPaymentNotice({ reason, tip });
+        showToast(`Payment failed: ${reason}`, 'error');
         setIsProcessing(false);
       });
 
@@ -637,8 +657,10 @@ export default function CheckoutPage() {
   const payLabel = isOrderPlaced
     ? 'Confirming order…'
     : isProcessing
-    ? paymentMethod === 'cod'
-      ? 'Placing order…'
+    ? paymentMethod === 'cod' || payStage === 'placing'
+      ? 'Placing your order…'
+      : payStage === 'verifying'
+      ? 'Verifying payment…'
       : 'Opening payment…'
     : paymentMethod === 'cod'
     ? `Place order · ${formatINR(finalPayable)}`
@@ -671,6 +693,27 @@ export default function CheckoutPage() {
             Online payments are handled by Razorpay
           </p>
         </div>
+
+        {paymentNotice && (
+          <div role="alert" className="mt-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-[#0F1111]">
+            <div className="flex items-start justify-between gap-3">
+              <p className="font-semibold text-[#B12704]">Your payment did not go through: {paymentNotice.reason}</p>
+              <button
+                type="button"
+                onClick={() => setPaymentNotice(null)}
+                aria-label="Dismiss"
+                className="shrink-0 rounded-full p-1 text-[#565959] hover:bg-rose-100"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-[#333838]">
+              <li>No order was placed, and your bag is exactly as you left it.</li>
+              <li>If your bank shows a deduction, it comes back to you automatically, usually within 5 to 7 working days.</li>
+              {paymentNotice.tip && <li>{paymentNotice.tip}</li>}
+            </ul>
+          </div>
+        )}
 
         <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* ============ Steps ============ */}
@@ -983,7 +1026,7 @@ export default function CheckoutPage() {
                     Remove
                   </button>
                 </div>
-              ) : isFirstOrder !== false && subtotal >= FIRST_ORDER_COUPON.minSubtotal ? (
+              ) : eligibilityKnown && isFirstOrder !== false && subtotal >= FIRST_ORDER_COUPON.minSubtotal ? (
                 <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#F7F8F8] px-4 py-3 text-sm">
                   <span className="flex items-center gap-2">
                     <Tag className="h-4 w-4 shrink-0 text-[#565959]" aria-hidden="true" />

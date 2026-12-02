@@ -24,7 +24,7 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const auth = await requireVendor();
-    const rate = checkRateLimit(`vendor-warehouse:${auth.vendorProfileId}`, 30, 3600);
+    const rate = await checkRateLimit(`vendor-warehouse:${auth.vendorProfileId}`, 30, 3600);
     if (!rate.allowed) return rateLimitResponse(rate.resetInSeconds, 'Too many changes. Please try again later.');
 
     const body = await request.json().catch(() => ({}));

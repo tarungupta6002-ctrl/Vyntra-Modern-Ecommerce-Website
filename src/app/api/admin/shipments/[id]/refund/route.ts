@@ -22,7 +22,7 @@ const inr = (n: number) => n.toLocaleString('en-IN', { style: 'currency', curren
 export async function POST(_request: Request, { params }: RouteContext) {
   try {
     const admin = await requireAdmin();
-    const limit = checkRateLimit(`admin-package-refund:${admin.userId}`, 10, 60);
+    const limit = await checkRateLimit(`admin-package-refund:${admin.userId}`, 10, 60);
     if (!limit.allowed) return apiError('Too many refund attempts. Wait a minute and try again.', 429, null, 'RATE_LIMITED');
 
     const shipment = await prisma.vendorShipment.findUnique({
