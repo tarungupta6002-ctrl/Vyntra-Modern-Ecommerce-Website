@@ -782,7 +782,8 @@ export function DepartmentListing({ config }: { config: DepartmentConfig }) {
           </div>
 
           {/* Category tiles with real product photos */}
-          <div className="mt-8 -mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto scrollbar-none">
+          {/* relative: keeps absolutely placed children (sr-only text) inside the swipe strip; without it they widen the whole page on phones */}
+          <div className="relative mt-8 -mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto scrollbar-none">
             <div
               className={`grid grid-flow-col auto-cols-[140px] sm:grid-flow-row sm:auto-cols-auto sm:grid-cols-4 gap-3 ${
                 TILES.length > 8 ? 'lg:grid-cols-9' : TILES.length > 6 ? 'lg:grid-cols-8' : 'lg:grid-cols-6'
