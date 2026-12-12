@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { assertCheckoutOffer, resolveCheckoutOffer } from '@/lib/checkout-offer';
 import { requireAuth, handleAuthError } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { apiSuccess, apiError, handleApiError } from '@/lib/api-response';
@@ -22,21 +22,6 @@ const GATEWAY_METHODS: Record<string, PaymentMethod> = {
   netbanking: PaymentMethod.NETBANKING,
   wallet: PaymentMethod.WALLET,
 };
-
-// Idempotency cache with 5-minute TTL
-interface CachedCheckoutResponse {
-  orderId: string;
-  orderNumber: string;
-  totalAmount: number;
-  status: OrderStatus;
-  paymentMethod: PaymentMethod;
-  paymentStatus: PaymentStatus;
-  itemCount: number;
-  trackingNumber: string | null;
-  courierPartner: string | null;
-  timestamp: number;
-}
-const idempotencyCache = new Map<string, CachedCheckoutResponse>();
 
 interface CheckoutRequestBody {
   paymentMethod?: 'COD' | 'UPI' | 'CARD' | 'NETBANKING' | 'cod';
@@ -70,6 +55,8 @@ interface CheckoutRequestBody {
 
 export async function POST(request: Request) {
   let userId: string | null = null;
+  let ownsCheckoutLock = false;
+  let createdNewOrder = false;
 
   try {
     const auth = await requireAuth();
@@ -82,36 +69,16 @@ export async function POST(request: Request) {
     }
 
     const body: CheckoutRequestBody = await request.json().catch(() => ({}));
-    const idempotencyKey = (
-      body.idempotencyKey ||
-      request.headers.get('idempotency-key') ||
-      request.headers.get('x-idempotency-key') ||
-      ''
-    ).trim();
-
-    // 0a. Check idempotency cache first
-    if (idempotencyKey) {
-      const cached = idempotencyCache.get(`${userId}:${idempotencyKey}`);
-      if (cached && Date.now() - cached.timestamp < 300000) {
-        return apiSuccess(
-          {
-            message: 'Order already confirmed. Idempotent submission suppressed.',
-            orderId: cached.orderId,
-            orderNumber: cached.orderNumber,
-            totalAmount: cached.totalAmount,
-            status: cached.status,
-            paymentMethod: cached.paymentMethod,
-            paymentStatus: cached.paymentStatus,
-            itemCount: cached.itemCount,
-            trackingNumber: cached.trackingNumber,
-            courierPartner: cached.courierPartner,
-            isDuplicateSuppressed: true,
-          },
-          undefined,
-          200
-        );
-      }
+    const rawKey = body.idempotencyKey || request.headers.get('idempotency-key') || request.headers.get('x-idempotency-key');
+    if (typeof rawKey !== 'string' || !rawKey.trim() || rawKey.length > 200) {
+      return apiError('A checkout request ID is required (maximum 200 characters).', 400);
     }
+    const idempotencyKey = rawKey.trim();
+    const priorOrder = await prisma.order.findUnique({
+      where: { userId_checkoutKey: { userId, checkoutKey: idempotencyKey } },
+      include: { items: true, vendorShipments: true },
+    });
+    if (priorOrder) return checkoutResponse(priorOrder, priorOrder.items.length, true);
 
     // 0b. Idempotency: Prevent overlapping concurrent checkouts for the same user
     if (activeCheckoutLocks.has(userId)) {
@@ -123,6 +90,7 @@ export async function POST(request: Request) {
       );
     }
     activeCheckoutLocks.add(userId);
+    ownsCheckoutLock = true;
 
     const rawMethod = (body.paymentMethod || 'COD').toUpperCase();
     const paymentMethod: PaymentMethod =
@@ -136,6 +104,9 @@ export async function POST(request: Request) {
         ? PaymentMethod.NETBANKING
         : PaymentMethod.COD;
 
+    if (paymentMethod === PaymentMethod.COD && (body.razorpayOrderId || body.razorpayPaymentId || body.razorpaySignature)) {
+      return apiError('Online payment references are not accepted for COD orders.', 400);
+    }
     let isOnlinePaid = false;
     if (paymentMethod !== PaymentMethod.COD) {
       const { razorpayOrderId, razorpayPaymentId, razorpaySignature } = body;
@@ -160,7 +131,6 @@ export async function POST(request: Request) {
       });
       if (existingPaymentOrder && existingPaymentOrder.userId !== userId) {
         // Never describe someone else's order to a caller who sends its payment id.
-        activeCheckoutLocks.delete(userId);
         return apiError('This payment has already been used.', 409, null, 'PAYMENT_ALREADY_USED');
       }
       if (existingPaymentOrder) {
@@ -209,7 +179,7 @@ export async function POST(request: Request) {
         where: { id: body.addressId },
       });
 
-      if (existingAddress) {
+      if (existingAddress && !existingAddress.isOrderSnapshot) {
         if (existingAddress.userId !== userId) {
           return apiError('The selected shipping address does not belong to your account.', 403);
         }
@@ -269,21 +239,23 @@ export async function POST(request: Request) {
           if (parsedQty <= 0) continue;
 
           const validated = await validateAndResolveVariant(cItem.productId, cItem.variantId);
-          if (validated.availableStock > 0) {
-            const finalQty = Math.min(parsedQty, validated.availableStock);
+          const selectedOffer = await resolveCheckoutOffer(validated.product.id, validated.variant.id, cItem.sellerOfferId, cItem.offerVariantId);
+          const stock = selectedOffer ? Math.max(0, (selectedOffer.variant.inventories[0]?.quantity || 0) - (selectedOffer.variant.inventories[0]?.reservedQuantity || 0)) : validated.availableStock;
+          if (stock > 0) {
+            const finalQty = Math.min(parsedQty, stock);
             await prisma.cartItem.upsert({
               where: {
                 cartId_productId_variantId_sellerKey: {
                   cartId: userCart.id,
                   productId: validated.product.id,
                   variantId: validated.variant.id,
-                  sellerKey: cItem.sellerOfferId || '',
+                  sellerKey: selectedOffer?.offer.id || '',
                 },
               },
               update: {
                 quantity: finalQty,
-                sellerOfferId: cItem.sellerOfferId || null,
-                offerVariantId: cItem.offerVariantId || null,
+                sellerOfferId: selectedOffer?.offer.id || null,
+                offerVariantId: selectedOffer?.variant.id || null,
                 selectedSize:
                   validated.product.title?.toLowerCase().includes('saree') ||
                   validated.product.title?.toLowerCase().includes('shawl') ||
@@ -295,9 +267,9 @@ export async function POST(request: Request) {
                 cartId: userCart.id,
                 productId: validated.product.id,
                 variantId: validated.variant.id,
-                sellerOfferId: cItem.sellerOfferId || null,
-                sellerKey: cItem.sellerOfferId || '',
-                offerVariantId: cItem.offerVariantId || null,
+                sellerOfferId: selectedOffer?.offer.id || null,
+                sellerKey: selectedOffer?.offer.id || '',
+                offerVariantId: selectedOffer?.variant.id || null,
                 quantity: finalQty,
                 selectedSize:
                   validated.product.title?.toLowerCase().includes('saree') ||
@@ -310,7 +282,7 @@ export async function POST(request: Request) {
             });
           }
         } catch (e) {
-          console.warn('[Checkout auto-sync item warn]:', e);
+          return apiError(e instanceof Error ? e.message : 'Invalid cart item.', 400);
         }
       }
     }
@@ -384,6 +356,9 @@ export async function POST(request: Request) {
     let subtotal = 0;
 
     for (const item of cart.items) {
+      try { assertCheckoutOffer(item); } catch (err) {
+        return apiError((err as Error).message, 400);
+      }
       const product = item.product;
       const variant = item.variant;
 
@@ -454,7 +429,7 @@ export async function POST(request: Request) {
         inventoryId = inv.id;
         inventoryType = 'OFFER_INVENTORY';
         availableStock = Math.max(0, inv.quantity - inv.reservedQuantity);
-      } else if (variant.inventories.length > 0) {
+      } else if (!item.offerVariant && variant.inventories.length > 0) {
         const inv = variant.inventories[0];
         inventoryId = inv.id;
         inventoryType = 'PRODUCT_INVENTORY';
@@ -592,48 +567,6 @@ export async function POST(request: Request) {
       Number((subtotal - discount + packagingFee + codFee + totalShippingFee).toFixed(2))
     );
 
-    // Step 4b: Database-level Duplicate Suppression (catches rapid duplicate clicks/retries within 15s)
-    const recentDuplicateOrder = await prisma.order.findFirst({
-      where: {
-        userId,
-        createdAt: { gte: new Date(Date.now() - 15000) },
-        totalAmount,
-        status: OrderStatus.CONFIRMED,
-      },
-      include: {
-        items: true,
-      },
-      orderBy: { createdAt: 'desc' },
-    });
-
-    if (recentDuplicateOrder) {
-      const matchesAllItems = validatedOrderItems.every((vItem) =>
-        recentDuplicateOrder.items.some(
-          (oItem) => oItem.productId === vItem.productId && oItem.quantity === vItem.quantity
-        )
-      );
-
-      if (matchesAllItems && recentDuplicateOrder.items.length === validatedOrderItems.length) {
-        return apiSuccess(
-          {
-            message: 'Order already confirmed. Duplicate request safely suppressed.',
-            orderId: recentDuplicateOrder.id,
-            orderNumber: recentDuplicateOrder.orderNumber,
-            totalAmount: Number(recentDuplicateOrder.totalAmount),
-            status: recentDuplicateOrder.status,
-            paymentMethod: recentDuplicateOrder.paymentMethod,
-            paymentStatus: recentDuplicateOrder.paymentStatus,
-            itemCount: recentDuplicateOrder.items.length,
-            trackingNumber: recentDuplicateOrder.trackingNumber,
-            courierPartner: recentDuplicateOrder.courierPartner,
-            isDuplicateSuppressed: true,
-          },
-          undefined,
-          200
-        );
-      }
-    }
-
     // The method the shopper picked on our page is only a preference: inside the Razorpay window they
     // can pay another way. Orders record what Razorpay says was actually used.
     let paidWith: PaymentMethod = paymentMethod;
@@ -643,6 +576,10 @@ export async function POST(request: Request) {
       try {
         const expectedPaise = Math.round(totalAmount * 100);
         const razorpay = getRazorpayClient();
+        const gatewayOrder = await razorpay.orders.fetch(body.razorpayOrderId!);
+        if (gatewayOrder.notes?.userId !== userId || gatewayOrder.currency !== 'INR' || Number(gatewayOrder.amount) !== expectedPaise) {
+          return apiError('Payment order does not belong to this checkout.', 400);
+        }
         let rzpPayment: any = await razorpay.payments.fetch(body.razorpayPaymentId);
 
         // 1. Currency Verification
@@ -656,7 +593,7 @@ export async function POST(request: Request) {
         }
 
         // 2. Order ID Verification
-        if (rzpPayment.order_id && body.razorpayOrderId && rzpPayment.order_id !== body.razorpayOrderId) {
+        if (rzpPayment.order_id !== body.razorpayOrderId) {
           return apiError(
             `Payment order ID mismatch. Gateway order "${rzpPayment.order_id}" does not match checkout order "${body.razorpayOrderId}".`,
             400,
@@ -725,6 +662,14 @@ export async function POST(request: Request) {
 
     const createdOrder = await prisma.$transaction(
       async (tx) => {
+        // Serialize checkout commits for this user across all server instances.
+        await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
+        const retry = await tx.order.findUnique({
+          where: { userId_checkoutKey: { userId: userId!, checkoutKey: idempotencyKey } },
+          include: { items: true, vendorShipments: true },
+        });
+        if (retry) return retry;
+
         // 5a-1: Database transaction level replay protection
         if (body.razorpayPaymentId) {
           const txDuplicate = await tx.order.findFirst({
@@ -736,9 +681,17 @@ export async function POST(request: Request) {
             },
           });
           if (txDuplicate) {
+            if (txDuplicate.userId !== userId) throw new Error('This payment has already been used.');
             return txDuplicate;
           }
         }
+
+        // A different checkout may have consumed or changed the cart while payment was verified.
+        const currentItems = await tx.cartItem.findMany({ where: { cartId: userCart.id } });
+        if (currentItems.length !== cart.items.length || cart.items.some((item) => !currentItems.some((current) =>
+          current.id === item.id && current.quantity === item.quantity && current.variantId === item.variantId &&
+          current.sellerOfferId === item.sellerOfferId && current.offerVariantId === item.offerVariantId
+        ))) throw new Error('Your cart changed during checkout. Please refresh and try again.');
 
         // 5a-2: Atomic conditional inventory decrement for each item
         for (const item of validatedOrderItems) {
@@ -769,10 +722,16 @@ export async function POST(request: Request) {
           }
         }
 
+        const address = await tx.address.findFirst({ where: { id: shippingAddressId!, userId: userId!, isOrderSnapshot: false } });
+        if (!address) throw new Error('Delivery address is no longer available.');
+        const { id: addressId, createdAt: addressCreatedAt, updatedAt: addressUpdatedAt, ...addressData } = address;
+        const snapshot = await tx.address.create({ data: { ...addressData, isDefault: false, isOrderSnapshot: true } });
+
         // 5b: Create the Single Parent Order
         const order = await tx.order.create({
           data: {
             orderNumber,
+            checkoutKey: idempotencyKey,
             userId: userId!,
             status: OrderStatus.CONFIRMED,
             paymentStatus: isOnlinePaid ? PaymentStatus.PAID : PaymentStatus.PENDING,
@@ -782,7 +741,7 @@ export async function POST(request: Request) {
             shippingFee: totalShippingFee,
             tax,
             totalAmount,
-            shippingAddressId,
+            shippingAddressId: snapshot.id,
             courierPartner: null,
             trackingNumber: null,
             remittanceReference: body.razorpayPaymentId || null,
@@ -895,6 +854,7 @@ export async function POST(request: Request) {
           },
         });
 
+        createdNewOrder = true;
         return fullOrder || order;
       },
       {
@@ -914,41 +874,9 @@ export async function POST(request: Request) {
 
     // Order confirmation email. Runs once per created order: duplicate submissions and
     // replayed payments return earlier above. Never throws.
-    await sendOrderEmail(createdOrder.id, 'confirmed');
+    if (createdNewOrder) await sendOrderEmail(createdOrder.id, 'confirmed');
 
-    if (idempotencyKey) {
-      idempotencyCache.set(`${userId}:${idempotencyKey}`, {
-        orderId: createdOrder.id,
-        orderNumber: createdOrder.orderNumber,
-        totalAmount: Number(createdOrder.totalAmount),
-        status: createdOrder.status,
-        paymentMethod: createdOrder.paymentMethod,
-        paymentStatus: createdOrder.paymentStatus,
-        itemCount: validatedOrderItems.length,
-        trackingNumber: createdOrder.trackingNumber,
-        courierPartner: createdOrder.courierPartner,
-        timestamp: Date.now(),
-      });
-    }
-
-    return apiSuccess(
-      {
-        message: 'Order placed successfully!',
-        orderId: createdOrder.id,
-        orderNumber: createdOrder.orderNumber,
-        totalAmount: Number(createdOrder.totalAmount),
-        status: createdOrder.status,
-        paymentMethod: createdOrder.paymentMethod,
-        paymentStatus: createdOrder.paymentStatus,
-        itemCount: validatedOrderItems.length,
-        shipmentCount: (createdOrder as any).vendorShipments?.length || 1,
-        vendorShipments: (createdOrder as any).vendorShipments || [],
-        trackingNumber: createdOrder.trackingNumber,
-        courierPartner: createdOrder.courierPartner,
-      },
-      undefined,
-      201
-    );
+    return checkoutResponse(createdOrder, validatedOrderItems.length, !createdNewOrder);
   } catch (err: any) {
     if (err.name === 'AuthError') {
       return handleAuthError(err);
@@ -956,8 +884,19 @@ export async function POST(request: Request) {
     console.error('[Checkout Error]:', err);
     return handleApiError(err);
   } finally {
-    if (userId) {
+    if (userId && ownsCheckoutLock) {
       activeCheckoutLocks.delete(userId);
     }
   }
+}
+
+function checkoutResponse(order: any, itemCount: number, duplicate: boolean) {
+  return apiSuccess({
+    message: duplicate ? 'Order already processed.' : 'Order placed successfully!',
+    orderId: order.id, orderNumber: order.orderNumber, totalAmount: Number(order.totalAmount),
+    status: order.status, paymentMethod: order.paymentMethod, paymentStatus: order.paymentStatus,
+    itemCount, shipmentCount: order.vendorShipments?.length || 1, vendorShipments: order.vendorShipments || [],
+    trackingNumber: order.trackingNumber, courierPartner: order.courierPartner,
+    isDuplicateSuppressed: duplicate,
+  }, undefined, duplicate ? 200 : 201);
 }

@@ -14,7 +14,7 @@ export async function GET() {
     const auth = await requireAuth();
 
     const addresses = await prisma.address.findMany({
-      where: { userId: auth.userId },
+      where: { userId: auth.userId, isOrderSnapshot: false },
       orderBy: [
         { isDefault: 'desc' },
         { createdAt: 'desc' },
@@ -78,7 +78,7 @@ export async function POST(req: Request) {
       : 'HOME';
 
     const existingCount = await prisma.address.count({
-      where: { userId: auth.userId },
+      where: { userId: auth.userId, isOrderSnapshot: false },
     });
 
     const shouldBeDefault = isDefault || existingCount === 0;

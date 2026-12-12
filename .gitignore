@@ -43,3 +43,6 @@ tsconfig.tsbuildinfo
 
 # production build run beside the dev server
 /.next-build/
+
+.vercel
+.env*

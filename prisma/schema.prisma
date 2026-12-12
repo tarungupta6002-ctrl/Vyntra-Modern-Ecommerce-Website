@@ -401,6 +401,7 @@ model Address {
   country       String      @default("India")
   addressType   AddressType @default(HOME)
   isDefault     Boolean     @default(false)
+  isOrderSnapshot Boolean   @default(false)
 
   orders Order[]
 
@@ -707,6 +708,7 @@ model CuratedBoardItem {
 model Order {
   id          String @id @default(cuid())
   orderNumber String @unique
+  checkoutKey String?
   userId      String
   user        User   @relation(fields: [userId], references: [id])
 
@@ -747,6 +749,7 @@ model Order {
   updatedAt DateTime @updatedAt
 
   @@index([orderNumber])
+  @@unique([userId, checkoutKey])
   @@index([userId])
   @@index([status])
 }

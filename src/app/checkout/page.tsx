@@ -32,6 +32,7 @@ let razorpayLoadingPromise: Promise<boolean> | null = null;
 
 export default function CheckoutPage() {
   const router = useRouter();
+  const checkoutAttempt = React.useRef<{ fingerprint: string; key: string } | null>(null);
   const [mounted, setMounted] = useState(false);
 
   const {
@@ -363,7 +364,13 @@ export default function CheckoutPage() {
         };
       });
 
-      const idempotencyKey = `idemp_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+      // Keep the key when retrying an uncertain network result; a changed basket is a new intent.
+      const fingerprint = JSON.stringify({ clientItems, shippingAddressPayload, chosenMethod,
+        coupon: isCouponApplied ? couponCode : '', paymentId: razorpayData?.razorpayPaymentId });
+      if (checkoutAttempt.current?.fingerprint !== fingerprint) {
+        checkoutAttempt.current = { fingerprint, key: crypto.randomUUID() };
+      }
+      const idempotencyKey = checkoutAttempt.current.key;
 
       const res = await fetch('/api/checkout', {
         method: 'POST',

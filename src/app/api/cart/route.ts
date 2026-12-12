@@ -1,3 +1,4 @@
+import { resolveCheckoutOffer } from '@/lib/checkout-offer';
 import { NextResponse } from 'next/server';
 import { getAuthenticatedUser, requireAuth, handleAuthError } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
@@ -65,25 +66,9 @@ export async function POST(request: Request) {
             rawItem.variantId
           );
 
-          let activeSellerOffer: any = null;
-          let activeOfferVariant: any = null;
-
-          if (rawItem.sellerOfferId) {
-            activeSellerOffer = await prisma.sellerOffer.findFirst({
-              where: { id: rawItem.sellerOfferId, productId: validated.product.id, status: 'ACTIVE' },
-              include: {
-                offerVariants: {
-                  where: rawItem.offerVariantId
-                    ? { id: rawItem.offerVariantId }
-                    : { productVariantId: validated.variant.id },
-                  include: { inventories: true },
-                },
-              },
-            });
-            if (activeSellerOffer && activeSellerOffer.offerVariants.length > 0) {
-              activeOfferVariant = activeSellerOffer.offerVariants[0];
-            }
-          }
+          const selectedOffer = await resolveCheckoutOffer(validated.product.id, validated.variant.id, rawItem.sellerOfferId, rawItem.offerVariantId);
+          const activeSellerOffer = selectedOffer?.offer;
+          const activeOfferVariant = selectedOffer?.variant;
 
           const itemStock = activeOfferVariant
             ? activeOfferVariant.inventories.reduce(
@@ -174,29 +159,14 @@ export async function POST(request: Request) {
     const validated = await validateAndResolveVariant(productId, variantId);
 
     // Resolve SellerOffer & OfferVariant if this is a multi-seller offer
-    let activeSellerOffer: any = null;
-    let activeOfferVariant: any = null;
-
-    if (sellerOfferId) {
-      activeSellerOffer = await prisma.sellerOffer.findFirst({
-        where: { id: sellerOfferId, productId: validated.product.id, status: 'ACTIVE' },
-        include: {
-          vendor: { select: { id: true, storeName: true, status: true } },
-          offerVariants: {
-            where: offerVariantId
-              ? { id: offerVariantId }
-              : { productVariantId: validated.variant.id },
-            include: {
-              inventories: { select: { quantity: true, reservedQuantity: true } },
-            },
-          },
-        },
-      });
-
-      if (activeSellerOffer && activeSellerOffer.offerVariants.length > 0) {
-        activeOfferVariant = activeSellerOffer.offerVariants[0];
-      }
+    let selectedOffer;
+    try {
+      selectedOffer = await resolveCheckoutOffer(validated.product.id, validated.variant.id, sellerOfferId, offerVariantId);
+    } catch (err) {
+      return apiError((err as Error).message, 400);
     }
+    const activeSellerOffer = selectedOffer?.offer;
+    const activeOfferVariant = selectedOffer?.variant;
 
     const availableStock = activeOfferVariant
       ? activeOfferVariant.inventories.reduce(

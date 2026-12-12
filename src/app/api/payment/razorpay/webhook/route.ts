@@ -1,7 +1,8 @@
 import { applyReturnRefundWebhook } from '@/lib/payments/return-refund';
 import { applyPackageRefundWebhook } from '@/lib/payments/package-refund';
 import { NextResponse } from 'next/server';
-import { verifyRazorpayWebhookSignature } from '@/lib/razorpay';
+import { createHash } from 'crypto';
+import { getRazorpayClient, verifyRazorpayWebhookSignature } from '@/lib/razorpay';
 import { prisma } from '@/lib/prisma';
 import { PaymentStatus, OrderStatus } from '@prisma/client';
 import { applyRefundWebhook } from '@/lib/payments/cancellation-refund';
@@ -18,6 +19,7 @@ export const dynamic = 'force-dynamic';
 // ==============================================================================
 
 export async function POST(request: Request) {
+  let eventId: string | undefined;
   try {
     // 1. Extract raw body text and signature header
     const rawBody = await request.text();
@@ -56,10 +58,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const eventId =
+    eventId =
       eventPayload.id ||
       request.headers.get('x-razorpay-event-id') ||
-      `evt_${Date.now()}`;
+      `sha256_${createHash('sha256').update(rawBody).digest('hex')}`;
     const eventType = eventPayload.event;
 
     // 4. Database-level Event ID Uniqueness & Duplicate Webhook Protection
@@ -78,145 +80,57 @@ export async function POST(request: Request) {
     // 5. Handle supported events
     if (eventType === 'payment.captured' || eventType === 'order.paid') {
       const paymentEntity = eventPayload.payload?.payment?.entity;
-      const orderEntity = eventPayload.payload?.order?.entity;
-
       const paymentId = paymentEntity?.id;
-      const razorpayOrderId = paymentEntity?.order_id || orderEntity?.id;
-      const amountPaise = paymentEntity?.amount || orderEntity?.amount;
-
-      if (!paymentId) {
-        console.warn('[Razorpay Webhook Warning]: Event missing payment ID entity.');
-        // Still record event in database for audit trail
-        await prisma.paymentWebhookEvent.create({
-          data: {
-            eventId,
-            eventType,
-            status: 'FAILED',
-            payload: eventPayload,
-          },
-        }).catch(() => {});
-
-        return NextResponse.json({ success: true, message: 'Event ignored: Missing payment ID' }, { status: 200 });
+      const razorpayOrderId = paymentEntity?.order_id;
+      if (typeof paymentId !== 'string' || typeof razorpayOrderId !== 'string' ||
+          paymentEntity.status !== 'captured' || paymentEntity.currency !== 'INR' ||
+          !Number.isSafeInteger(paymentEntity.amount) || paymentEntity.amount <= 0) {
+        return NextResponse.json({ success: false, error: 'Invalid captured payment entity' }, { status: 400 });
       }
 
-      // Check if an order with this payment ID already exists in Vyntra database
-      const existingOrderByPayment = await prisma.order.findFirst({
-        where: {
-          OR: [
-            { razorpayPaymentId: paymentId },
-            { remittanceReference: paymentId },
-          ],
-        },
-      });
-
-      // Race condition resolution: Frontend callback already processed this payment
-      if (existingOrderByPayment) {
-        // Record event in DB ledger
-        await prisma.paymentWebhookEvent.create({
-          data: {
-            eventId,
-            eventType,
-            paymentId,
-            orderId: existingOrderByPayment.id,
-            status: 'PROCESSED',
-            payload: eventPayload,
-          },
-        }).catch(() => {});
-
-        if (existingOrderByPayment.paymentStatus === PaymentStatus.PAID) {
-          console.log(`[Razorpay Webhook]: Order ${existingOrderByPayment.orderNumber} already marked as PAID by frontend callback.`);
-          return NextResponse.json(
-            { success: true, message: 'Order already fulfilled and verified by checkout handler' },
-            { status: 200 }
-          );
-        }
-
-        // If order was created but paymentStatus was pending, confirm it now atomically
-        await prisma.order.update({
-          where: { id: existingOrderByPayment.id },
-          data: {
-            paymentStatus: PaymentStatus.PAID,
-            status: OrderStatus.CONFIRMED,
-            razorpayPaymentId: paymentId,
-          },
-        });
-        console.log(`[Razorpay Webhook]: Updated Order ${existingOrderByPayment.orderNumber} to PAID status.`);
-        return NextResponse.json({ success: true, message: 'Order payment status updated to PAID' }, { status: 200 });
-      }
-
-      // Check if any order has matching Razorpay order ID
-      let matchedOrder = null;
-      if (razorpayOrderId) {
-        matchedOrder = await prisma.order.findFirst({
-          where: {
-            OR: [
-              { razorpayOrderId },
-              { remittanceReference: razorpayOrderId },
-              { trackingNumber: razorpayOrderId },
-            ],
-          },
-        });
-      }
-
-      if (matchedOrder) {
-        // Transactional update: Record webhook event and update order atomically
-        await prisma.$transaction(async (tx) => {
-          await tx.paymentWebhookEvent.create({
-            data: {
-              eventId,
-              eventType,
-              paymentId,
-              orderId: matchedOrder.id,
-              status: 'PROCESSED',
-              payload: eventPayload,
-            },
-          });
-
-          await tx.order.update({
-            where: { id: matchedOrder.id },
-            data: {
+      // Gateway order notes bind the payment to the authenticated checkout owner.
+      const gatewayOrder = await getRazorpayClient().orders.fetch(razorpayOrderId);
+      await prisma.$transaction(async (tx) => {
+        const matched = await tx.order.findFirst({ where: { razorpayOrderId } });
+        let ledgerStatus = 'UNMATCHED_RECONCILED';
+        if (matched) {
+          await tx.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${matched.id} FOR UPDATE`;
+          const order = await tx.order.findUniqueOrThrow({ where: { id: matched.id } });
+          const valid = order.paymentMethod !== 'COD' && gatewayOrder.notes?.userId === order.userId &&
+            gatewayOrder.currency === 'INR' && Number(gatewayOrder.amount) === paymentEntity.amount &&
+            Math.round(Number(order.totalAmount) * 100) === paymentEntity.amount &&
+            (!order.razorpayPaymentId || order.razorpayPaymentId === paymentId);
+          if (!valid) {
+            ledgerStatus = 'FAILED';
+          } else if (order.paymentStatus === PaymentStatus.PAID) {
+            ledgerStatus = 'PROCESSED';
+          } else if (order.paymentStatus === PaymentStatus.PENDING &&
+              ([OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.PROCESSING] as OrderStatus[]).includes(order.status)) {
+            await tx.order.update({ where: { id: order.id }, data: {
               paymentStatus: PaymentStatus.PAID,
-              status: OrderStatus.CONFIRMED,
-              remittanceReference: paymentId,
-              razorpayPaymentId: paymentId,
-            },
-          });
-        });
-
-        console.log(`[Razorpay Webhook]: Reconciled Order ${matchedOrder.orderNumber} with payment ID ${paymentId}`);
-        return NextResponse.json({ success: true, message: 'Order reconciled and verified successfully' }, { status: 200 });
-      }
-
-      // Safety rule: Never fabricate arbitrary orders from unknown webhook payloads
-      // Log in database webhook ledger for merchant reconciliation audit
-      await prisma.paymentWebhookEvent.create({
-        data: {
-          eventId,
-          eventType,
-          paymentId,
-          status: 'UNMATCHED_RECONCILED',
-          payload: eventPayload,
-        },
-      }).catch(() => {});
-
-      console.log(
-        `[Razorpay Webhook Unmatched Reconcile]: Payment ${paymentId} (${amountPaise} paise) captured for Gateway Order ${razorpayOrderId || 'N/A'}. No matching Vyntra order in database yet. Logged for merchant audit.`
-      );
-
-      return NextResponse.json(
-        {
-          success: true,
-          message: 'Webhook received. Payment noted for reconciliation in database ledger without fabricating unverified order.',
-        },
-        { status: 200 }
-      );
+              status: order.status === OrderStatus.PENDING ? OrderStatus.CONFIRMED : order.status,
+              razorpayPaymentId: paymentId, remittanceReference: paymentId,
+            } });
+            ledgerStatus = 'PROCESSED';
+          } else {
+            // Late captures on cancelled/refunded orders need merchant reconciliation, never revival.
+            ledgerStatus = 'FAILED';
+          }
+        }
+        // If either write fails, neither is committed, allowing gateway retries.
+        await tx.paymentWebhookEvent.create({ data: {
+          eventId: eventId!, eventType, paymentId, orderId: matched?.id,
+          status: ledgerStatus, payload: eventPayload,
+        } });
+      });
+      return NextResponse.json({ success: true, message: 'Payment event recorded.' }, { status: 200 });
     }
 
     if (eventType === 'payment.failed') {
       const paymentEntity = eventPayload.payload?.payment?.entity;
       await prisma.paymentWebhookEvent.create({
         data: {
-          eventId,
+          eventId: eventId!,
           eventType,
           paymentId: paymentEntity?.id || null,
           status: 'PAYMENT_FAILED_LOGGED',
@@ -239,7 +153,7 @@ export async function POST(request: Request) {
         (await applyPackageRefundWebhook(refundEntity, eventType));
       await prisma.paymentWebhookEvent.create({
         data: {
-          eventId,
+          eventId: eventId!,
           eventType,
           paymentId: refundEntity?.payment_id || null,
           status: matched ? 'PROCESSED' : 'UNMATCHED_RECONCILED',
@@ -255,7 +169,7 @@ export async function POST(request: Request) {
     // Default acknowledgement for other unhandled events
     await prisma.paymentWebhookEvent.create({
       data: {
-        eventId,
+        eventId: eventId!,
         eventType,
         status: 'ACKNOWLEDGED',
         payload: eventPayload,
@@ -265,7 +179,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, message: `Event ${eventType} acknowledged` }, { status: 200 });
   } catch (error: any) {
     // Check if error is unique constraint violation (concurrent duplicate webhook event)
-    if (error?.code === 'P2002') {
+    if (error?.code === 'P2002' && eventId && await prisma.paymentWebhookEvent.findUnique({ where: { eventId } }).catch(() => null)) {
       console.log('[Razorpay Webhook]: Concurrent duplicate event caught by database unique constraint.');
       return NextResponse.json(
         { success: true, message: 'Concurrent duplicate event safely suppressed by database' },

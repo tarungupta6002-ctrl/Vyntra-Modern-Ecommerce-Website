@@ -24,7 +24,7 @@ export async function PATCH(req: Request, { params }: RouteParams) {
       where: { id },
     });
 
-    if (!existingAddress) {
+    if (!existingAddress || existingAddress.isOrderSnapshot) {
       return apiError('Address not found.', 404);
     }
 
@@ -97,7 +97,7 @@ export async function DELETE(req: Request, { params }: RouteParams) {
       where: { id },
     });
 
-    if (!existingAddress) {
+    if (!existingAddress || existingAddress.isOrderSnapshot) {
       return apiError('Address not found.', 404);
     }
 

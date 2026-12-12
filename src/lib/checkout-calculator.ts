@@ -1,3 +1,4 @@
+import { assertCheckoutOffer, resolveCheckoutOffer } from '@/lib/checkout-offer';
 import { prisma } from '@/lib/prisma';
 import { OrderStatus, PaymentMethod } from '@prisma/client';
 import { validateAndResolveVariant } from '@/lib/cart';
@@ -108,35 +109,37 @@ export async function calculateTrustedCheckoutAmount({
         if (parsedQty <= 0) continue;
 
         const validated = await validateAndResolveVariant(cItem.productId, cItem.variantId);
-        if (validated.availableStock > 0) {
-          const finalQty = Math.min(parsedQty, validated.availableStock);
+        const selectedOffer = await resolveCheckoutOffer(validated.product.id, validated.variant.id, cItem.sellerOfferId, cItem.offerVariantId);
+        const stock = selectedOffer ? Math.max(0, (selectedOffer.variant.inventories[0]?.quantity || 0) - (selectedOffer.variant.inventories[0]?.reservedQuantity || 0)) : validated.availableStock;
+        if (stock > 0) {
+          const finalQty = Math.min(parsedQty, stock);
           await prisma.cartItem.upsert({
             where: {
               cartId_productId_variantId_sellerKey: {
                 cartId: userCart.id,
                 productId: validated.product.id,
                 variantId: validated.variant.id,
-                sellerKey: cItem.sellerOfferId || '',
+                sellerKey: selectedOffer?.offer.id || '',
               },
             },
             update: {
               quantity: finalQty,
-              sellerOfferId: cItem.sellerOfferId || null,
-              offerVariantId: cItem.offerVariantId || null,
+              sellerOfferId: selectedOffer?.offer.id || null,
+              offerVariantId: selectedOffer?.variant.id || null,
             },
             create: {
               cartId: userCart.id,
               productId: validated.product.id,
               variantId: validated.variant.id,
-              sellerOfferId: cItem.sellerOfferId || null,
-              sellerKey: cItem.sellerOfferId || '',
-              offerVariantId: cItem.offerVariantId || null,
+              sellerOfferId: selectedOffer?.offer.id || null,
+              sellerKey: selectedOffer?.offer.id || '',
+              offerVariantId: selectedOffer?.variant.id || null,
               quantity: finalQty,
             },
           });
         }
       } catch (err) {
-        console.warn('[Auto-sync item skipped]:', cItem.productId, err);
+        throw new CheckoutCalculationError(err instanceof Error ? err.message : 'Invalid cart item.');
       }
     }
   }
@@ -154,7 +157,7 @@ export async function calculateTrustedCheckoutAmount({
           },
           variant: {
             include: {
-              inventories: true,
+              inventories: { orderBy: { createdAt: 'asc' } },
             },
           },
           sellerOffer: {
@@ -164,7 +167,7 @@ export async function calculateTrustedCheckoutAmount({
           },
           offerVariant: {
             include: {
-              inventories: true,
+              inventories: { orderBy: { createdAt: 'asc' } },
             },
           },
         },
@@ -184,6 +187,9 @@ export async function calculateTrustedCheckoutAmount({
   let subtotal = 0;
 
   for (const item of cart.items) {
+    try { assertCheckoutOffer(item); } catch (err) {
+      throw new CheckoutCalculationError((err as Error).message);
+    }
     const product = item.product;
     const variant = item.variant;
 
@@ -252,7 +258,7 @@ export async function calculateTrustedCheckoutAmount({
       inventoryId = inv.id;
       inventoryType = 'OFFER_INVENTORY';
       availableStock = Math.max(0, inv.quantity - inv.reservedQuantity);
-    } else if (variant.inventories.length > 0) {
+    } else if (!item.offerVariant && variant.inventories.length > 0) {
       const inv = variant.inventories[0];
       inventoryId = inv.id;
       inventoryType = 'PRODUCT_INVENTORY';
