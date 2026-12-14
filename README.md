@@ -133,7 +133,8 @@ The production build downloads the configured Google font, so it needs network a
 - Checkout requires an idempotency key. A user-scoped database constraint and transaction locking protect retries across server instances.
 - COD requests reject online payment references.
 - Online checkout verifies the payment signature, gateway-order ownership, currency, amount, and captured status.
-- Payment webhook updates and their event records are committed together so failed updates can be retried.
+- For captured-payment events (`payment.captured` and `order.paid`), the order update and event record are committed together so a failed update can be retried.
+- For refund events (`refund.processed` and `refund.failed`), the refund is updated before the event record is written. If writing that record fails, the error is suppressed and the handler returns HTTP 200, so Razorpay does not retry that event.
 - Each new order receives an address snapshot. Editing a saved address does not change that order's delivery details.
 - Return and dispute deadline helpers use Indian Standard Time calendar calculations.
 
